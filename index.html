@@ -516,7 +516,7 @@
   function icon(draw) { const g = gblank(16, 16); draw(g); return g; }
   const ICON_ART = {
     gold: icon(g => { gEllipse(g, 7.5, 7.5, 6, 6, 'y'); gRing(g, 7.5, 7.5, 3.3, 4.3, 'o'); gRect(g, 7, 5, 8, 10, 'O'); }),
-    orb: icon(g => { gEllipse(g, 7.5, 8, 5.5, 5.5, 'R'); gEllipse(g, 6, 6.5, 2, 1.5, 'r'); gPix(g, 5, 6, 'w'); }),
+    orb: icon(g => { gEllipse(g, 7.5, 8, 5.5, 5.5, 'u'); gEllipse(g, 6, 6.5, 2, 1.5, 'b'); gPix(g, 5, 6, 'w'); }),   // 경험치 구슬 (파랑)
     twig: icon(g => { gLine(g, 3, 13, 12, 3, 'B', 2); gLine(g, 7, 8, 4, 5, 'B'); gEllipse(g, 11, 3.5, 2.5, 1.5, 'n'); gEllipse(g, 4, 4, 1.5, 1.5, 'n'); }),
     gel: icon(g => { gEllipse(g, 7.5, 10, 5, 4.5, 'n'); gRect(g, 7, 3, 8, 5, 'n'); gRect(g, 6, 5, 9, 6, 'n'); gPix(g, 5, 9, 'e'); gPix(g, 6, 8, 'e'); }),
     hide: icon(g => { gRect(g, 3, 4, 12, 12, 'c'); gPix(g, 3, 4, '.'); gPix(g, 12, 12, '.'); gPix(g, 12, 4, '.'); gPix(g, 3, 12, '.');
@@ -616,6 +616,9 @@
   const gradeColor = gi => GRADES[gi].color;
   // 받는 피해 = 공격 대미지 × 100 ÷ (100 + 방어력) → 소수점 첫째 자리에서 반올림, 최소 1
   function takenDamage(atk, def) { return Math.max(1, Math.round(atk * 100 / (100 + def))); }
+  // 착용 레벨 (댓글: 각 레벨에 맞는 무기) — 이 레벨이 되어야 그 등급의 무기·방어구를 장착하고 방어구를 제작할 수 있음
+  const GRADE_REQ = [1, 5, 10, 16, 22, 30];
+  function gradeReqOk(gi) { return lv.n >= GRADE_REQ[gi]; }
 
   // ===== 강화 (무기·투구·갑옷·바지, 0강~10강, 항상 성공) =====
   const ENH_MAX = 10;
@@ -628,6 +631,7 @@
   // 전투력(CP) = 기준거리 5칸, 1칸 크기 정지 표적에게 들어가는 초당 대미지
   //   투사체·산탄: 대미지 × 탄 개수 × 명중계수 × 공속 / 레이저: 초당 대미지 / 파동: 1회 대미지 × 공속
   // 강화표는 N강 CP가 0강 × (1 + 0.2N)에서 ±3% 안, 10강은 정확히 3배가 되게 맞춰 둠
+  // 레이저(레이저건·숲의 심판)는 판정을 초당 10번 → 5번, 1번 대미지 2배로 바꿈 (전투력은 같음 — 댓글: '몇 대 맞으면 죽는지'를 다른 무기와 맞춤)
   const KIND_NAME = { shot: '투사체', spread: '산탄', laser: '레이저', wave: '파동' };
   const SKILLS = {
     stun:  { name: '스턴탄',     cd: 12, desc: '맞은 적을 2초 스턴' },
@@ -644,7 +648,7 @@
     { id: 'twin',     name: '쌍권총',          grade: 2, kind: 'shot',   acc: 1,   icon: 'twin',     color: '160,210,255',
       table: [[10,2,5],[12,2,5],[14,2,5],[16,2,5],[12,3,5],[13,3,5],[15,3,5],[16,3,5],[13,4,5],[14,4,5],[15,4,5]] },
     { id: 'laser',    name: '레이저건',        grade: 3, kind: 'laser',  acc: 1,   icon: 'laser',    color: '255,107,240', skill: 'focus',
-      table: [[15,1,10],[18,1,10],[21,1,10],[24,1,10],[27,1,10],[30,1,10],[33,1,10],[36,1,10],[39,1,10],[42,1,10],[45,1,10]] },
+      table: [[30,1,5],[36,1,5],[42,1,5],[48,1,5],[54,1,5],[60,1,5],[66,1,5],[72,1,5],[78,1,5],[84,1,5],[90,1,5]] },
     { id: 'revolver', name: '스턴 리볼버',     grade: 3, kind: 'shot',   acc: 1,   icon: 'revolver', color: '255,236,140', skill: 'stun',
       table: [[50,1,3],[60,1,3],[70,1,3],[80,1,3],[90,1,3],[100,1,3],[110,1,3],[60,2,3],[65,2,3],[70,2,3],[75,2,3]] },
     { id: 'cannon',   name: '황금 플라즈마 캐논', grade: 4, kind: 'shot', acc: 1,   icon: 'cannon',   color: '255,240,160', skill: 'stun',
@@ -654,11 +658,11 @@
     { id: 'wrath',    name: '군주의 분노',     grade: 5, kind: 'wave',   acc: 1,   icon: 'wrath',    color: '255,110,90',  skill: 'shock',
       table: [[200,1,2.5],[240,1,2.5],[280,1,2.5],[320,1,2.5],[360,1,2.5],[400,1,2.5],[440,1,2.5],[480,1,2.5],[520,1,2.5],[560,1,2.5],[600,1,2.5]] },
     { id: 'judge',    name: '숲의 심판',       grade: 5, kind: 'laser',  acc: 1,   icon: 'judge',    color: '140,255,170', skill: 'focus',
-      table: [[50,1,10],[60,1,10],[70,1,10],[80,1,10],[90,1,10],[100,1,10],[110,1,10],[120,1,10],[130,1,10],[140,1,10],[150,1,10]] }
+      table: [[100,1,5],[120,1,5],[140,1,5],[160,1,5],[180,1,5],[200,1,5],[220,1,5],[240,1,5],[260,1,5],[280,1,5],[300,1,5]] }
   ];
   const WPN = {};
   for (const d of WEAPON_DEFS) WPN[d.id] = d;
-  const WEAPON_CHAIN = ['pistol', 'smg', 'shotgun', 'laser', 'cannon'];   // 아이템·뽑기의 '무기 업그레이드' 순서
+  const WEAPON_CHAIN = ['pistol', 'smg', 'shotgun', 'laser', 'cannon', 'judge'];   // 레벨 보상 무기 순서 (Lv.1 · 5 · 10 · 16 · 22 · 30)
   const LASER = { range: 8, width: 12 };   // 레이저 사거리 8칸
   const WAVE = { r: 4 };                   // 파동 반경 4칸
   function wStat(it, lv) { const r = it.def.table[lv === undefined ? it.lv : lv]; return { dmg: r[0], cnt: r[1], rate: r[2] }; }
@@ -721,13 +725,15 @@
   function goldBonus() { return accSum('gold'); }
   function recalcStats() {
     const old = player.maxHp;
-    player.maxHp = player.hpBase + accSum('hp');
+    player.maxHp = maxHpWith(pick.hpN, pick.heartN);
     if (player.maxHp > old) player.hp += player.maxHp - old;
     player.hp = Math.min(player.hp, player.maxHp);
     player.speed = BASE_SPEED * (1 + PICK.speedStep * pick.speedN + accSum('spd'));
   }
-  // 장착 / 해제 (무기는 늘 하나를 듦)
+  function maxHpWith(hpN, heartN) { return Math.round(levelHp(lv.n) * (1 + PICK.hpPct * hpN + JP.heartPct * heartN)) + accSum('hp'); }
+  // 장착 / 해제 (무기는 늘 하나를 듦) — 착용 레벨이 안 되는 무기·방어구는 장착 안 됨 (false)
   function toggleEquip(it) {
+    if (it.type !== 'acc' && !isEquipped(it) && !gradeReqOk(itemGrade(it))) return false;
     if (it.type === 'wpn') { equip.weapon = it; gun.cooldown = 0; }
     else if (it.type === 'arm') equip[it.slot] = equip[it.slot] === it ? null : it;
     else {
@@ -736,25 +742,40 @@
       else { const e = equip.acc.indexOf(null); equip.acc[e >= 0 ? e : 1] = it; }
     }
     recalcStats();
+    return true;
   }
 
-  // ===== 숲 시드 적 8종 (HP·공격·방어·사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
+  // ===== 숲 시드 적 8종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
+  // 댓글: 레벨 시스템 — 적도 레벨이 있고, 체력·공격력은 적 레벨로 정해짐 (보통 적은 내 레벨 ±1)
+  //   hits: 그 레벨에 맞는 무기(레벨 보상 무기 + 알맞은 강화)로 몇 대 맞으면 쓰러지는지 — 보통 적 약 20대, 보스 약 100대 (±50% 안)
+  //   atk: Lv.1일 때 공격력 (레벨이 오르면 내 최대 체력과 같은 비율로 오름) · def: 방어력 · exp: 경험치 배율
   const ENEMY_DEFS = [
-    { id: 'squirrel', name: '다람쥐',     grade: 0, hp: 30,    atk: 3,  def: 0,  range: 1, speed: 2.0, gold: 10,   p: 0.01,     kind: 'melee',  r: 16, foot: 2, art: () => ART_SQUIRREL, drop: [['twig', 0.3]] },
-    { id: 'slime',    name: '숲 슬라임',  grade: 0, hp: 45,    atk: 4,  def: 2,  range: 1, speed: 1.2, gold: 10,   p: 0.008,    kind: 'melee',  r: 18, foot: 0, art: () => ART_SLIME,    drop: [['gel', 0.3]] },
-    { id: 'boar',     name: '멧돼지',     grade: 1, hp: 120,   atk: 8,  def: 5,  range: 1, speed: 1.5, gold: 25,   p: 0.002,    kind: 'charge', r: 20, foot: 2, art: () => ART_BOAR,     drop: [['hide', 0.25]] },
-    { id: 'archer',   name: '고블린 궁수', grade: 1, hp: 90,   atk: 6,  def: 3,  range: 5, speed: 1.4, gold: 25,   p: 0.0015,   kind: 'arrow',  r: 18, foot: 3, art: () => ART_ARCHER,   drop: [['iron', 0.25]] },
-    { id: 'wolf',     name: '회색 늑대',  grade: 2, hp: 300,   atk: 12, def: 10, range: 1, speed: 2.6, gold: 60,   p: 0.0003,   kind: 'melee',  r: 20, foot: 3, art: () => ART_WOLF,     drop: [['fang', 0.2]],      wpn: 0.02, acc: 0.01 },
-    { id: 'shaman',   name: '버섯 주술사', grade: 3, hp: 900,  atk: 18, def: 15, range: 4, speed: 1.0, gold: 150,  p: 0.00005,  kind: 'pool',   r: 19, foot: 2, art: () => ART_SHAMAN,   drop: [['spore', 0.15]],    wpn: 0.05, acc: 0.01 },
-    { id: 'trent',    name: '고대 트렌트', grade: 4, hp: 4000, atk: 30, def: 30, range: 3, speed: 0.8, gold: 500,  p: 0.000008, kind: 'melee',  r: 40, foot: 3, art: artTrent,           drop: [['heartwood', 0.3]], wpn: 0.1,  acc: 0.01, boss: 'mid' },
-    { id: 'lord',     name: '숲의 군주',  grade: 5, hp: 25000, atk: 50, def: 50, range: 6, speed: 1.2, gold: 5000, p: 0.000001, kind: 'arrow',  r: 60, foot: 4, art: artLord,            drop: [['heart', 0.05]],    wpn: 0.03, acc: 0.01, boss: 'final' }
+    { id: 'squirrel', name: '다람쥐',     grade: 0, hits: 17,  atk: 6,  def: 0,  range: 1, speed: 2.0, gold: 10,   exp: 1,   p: 0.01,     kind: 'melee',  r: 16, foot: 2, art: () => ART_SQUIRREL, drop: [['twig', 0.3]], skill: '도토리 던지기' },
+    { id: 'slime',    name: '숲 슬라임',  grade: 0, hits: 20,  atk: 7,  def: 2,  range: 1, speed: 1.2, gold: 10,   exp: 1,   p: 0.008,    kind: 'melee',  r: 18, foot: 0, art: () => ART_SLIME,    drop: [['gel', 0.3]], skill: '점프 덮치기' },
+    { id: 'boar',     name: '멧돼지',     grade: 1, hits: 24,  atk: 12, def: 5,  range: 1, speed: 1.5, gold: 25,   exp: 1.5, p: 0.002,    kind: 'charge', r: 20, foot: 2, art: () => ART_BOAR,     drop: [['hide', 0.25]], skill: '분노 (체력 50% 아래)' },
+    { id: 'archer',   name: '고블린 궁수', grade: 1, hits: 20, atk: 8,  def: 3,  range: 5, speed: 1.4, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'arrow',  r: 18, foot: 3, art: () => ART_ARCHER,   drop: [['iron', 0.25]], skill: '3연발 화살' },
+    { id: 'wolf',     name: '회색 늑대',  grade: 2, hits: 26,  atk: 14, def: 10, range: 1, speed: 2.6, gold: 60,   exp: 3,   p: 0.0003,   kind: 'melee',  r: 20, foot: 3, art: () => ART_WOLF,     drop: [['fang', 0.2]],      wpn: 0.02, acc: 0.01, skill: '울부짖기 (주변 적 강화)' },
+    { id: 'shaman',   name: '버섯 주술사', grade: 3, hits: 28, atk: 10, def: 15, range: 4, speed: 1.0, gold: 150,  exp: 5,   p: 0.00005,  kind: 'pool',   r: 19, foot: 2, art: () => ART_SHAMAN,   drop: [['spore', 0.15]],    wpn: 0.05, acc: 0.01, skill: '치유 포자 (주변 적 회복)' },
+    { id: 'trent',    name: '고대 트렌트', grade: 4, hits: 100, atk: 25, def: 30, range: 3, speed: 0.8, gold: 150,  exp: 5,   p: 0.000008, kind: 'melee',  r: 40, foot: 3, art: artTrent,           drop: [['heartwood', 0.3]], wpn: 0.1,  acc: 0.01, boss: 'mid', skill: '뿌리 가시 · 소환' },
+    { id: 'lord',     name: '숲의 군주',  grade: 5, hits: 100, atk: 45, def: 50, range: 6, speed: 1.2, gold: 1000, exp: 30,  p: 0.000001, kind: 'arrow',  r: 60, foot: 4, art: artLord,            drop: [['heart', 0.05]],    wpn: 0.03, acc: 0.01, boss: 'final', skill: '유도 마력구 · 광폭화' }
   ];
-  // 댓글: 몬스터 스폰률 5배 · 몬스터 스탯(HP·공격력·방어력) 3배 — 위 표의 기본값에 곱함
-  const MON_BOOST = { spawn: 5, stat: 3 };
-  for (const d of ENEMY_DEFS) {
-    d.p *= MON_BOOST.spawn;
-    d.hp *= MON_BOOST.stat; d.atk *= MON_BOOST.stat; d.def *= MON_BOOST.stat;
+  // 댓글(11/28): 몬스터 스폰률 5배 — 위 표의 출현확률에 곱함 (스탯 3배는 이번 댓글의 레벨 밸런스 '약 20대 · 약 100대'로 대신함)
+  const MON_BOOST = { spawn: 5 };
+  for (const d of ENEMY_DEFS) d.p *= MON_BOOST.spawn;
+  // 적 레벨: 보통 적은 내 레벨 ±1, 중간 보스는 내 레벨 +1, 최종 보스는 고정 (Lv.30, 스테이지마다 +10)
+  function lordLevel() { return LEVEL.lordLv + LEVEL.lordStep * (stage.n - 1); }
+  function enemyLevel(d) {
+    if (d.boss === 'final') return lordLevel();
+    if (d.boss === 'mid') return lv.n + 1;
+    return Math.max(1, lv.n + [-1, 0, 0, 1][Math.floor(Math.random() * 4)]);
   }
+  // 기준 전투력 = 그 레벨에 맞는 무기(레벨 보상 무기 + 알맞은 강화) × 레벨 공격력 × 능력 몇 개 — 적 체력은 이것으로 정함
+  //   (무기는 Mythic 10강, 능력은 거의 다 모은 정도에서 더 오르지 않음 → 그 뒤로는 레벨 공격력만큼만 같이 오름: 성장이 갑자기 막히지 않게)
+  function refCP(L) { return BAL.gear0 * Math.min(Math.pow(BAL.gearGrow, L - 1), BAL.gearCap) * levelAtkMul(L) * Math.min(1 + BAL.pickGrow * (L - 1), BAL.pickCap); }
+  // 방어력으로 덜 아픈 만큼을 빼고 정해서, 방어력이 있어도 'hits'대 맞으면 쓰러짐
+  function enemyHp(d, L) { return d.hits * refCP(L) / BAL.refRate * 100 / (100 + d.def); }
+  // 처음 몇 레벨은 적 공격력을 줄여 줌 (Lv.1 50% → Lv.6부터 100%) — AI 플레이에서 시작하자마자 1분에 한 번꼴로 쓰러져서
+  function enemyAtk(d, L) { return d.atk * levelScale(L) * Math.min(1, 0.5 + 0.1 * (L - 1)); }
   const EN = {};
   for (const d of ENEMY_DEFS) EN[d.id] = d;
   const enemySprites = {};
@@ -784,11 +805,14 @@
     const free = SPAWN_RULE.cap - monsters.length;
     const min2 = (SPAWN_RULE.minDist * TILE) ** 2;
     const bossUp = monsters.some(m => m.def.boss);
+    // 보스 출현 레벨: 중간 보스는 Lv.5부터, 최종 보스는 군주 레벨(Lv.30)이 되면 — 그때부터는 중간 보스 대신 군주가 나옴
+    const lordOk = lordAwake(), midOk = lv.n >= LEVEL.midLv && !lordOk;
+    const defs = ENEMY_DEFS.filter(d => d.boss === 'final' ? lordOk : d.boss === 'mid' ? midOk : true);
     const hits = [], bossHits = [];
     for (const idx of floorTiles) {
       const cx = (idx % TILES + 0.5) * TILE, cy = (Math.floor(idx / TILES) + 0.5) * TILE;
       if ((cx - player.x) ** 2 + (cy - player.y) ** 2 < min2) continue;
-      for (const d of ENEMY_DEFS) if (Math.random() < d.p) (d.boss ? bossHits : hits).push({ d, cx, cy });
+      for (const d of defs) if (Math.random() < d.p * (d.boss === 'final' ? LEVEL.lordCall : 1)) (d.boss ? bossHits : hits).push({ d, cx, cy });
     }
     // 굴려서 나온 수가 빈자리보다 많으면: 보스(Legendary·Mythic, 동시에 1마리)를 먼저 넣고 나머지는 무작위로
     const out = [];
@@ -799,9 +823,11 @@
     return out.length;
   }
   function spawnEnemy(d, x, y) {
-    const a = Math.random() * Math.PI * 2, hp = d.hp * stage.hpMul, rangePx = d.range * TILE;
+    const L = enemyLevel(d);
+    const a = Math.random() * Math.PI * 2, hp = enemyHp(d, L) * stage.hpMul, rangePx = d.range * TILE;
     const m = {
-      def: d, x, y, r: d.r, hp, maxHp: hp, atk: d.atk, defense: d.def,
+      def: d, lv: L, x, y, r: d.r, hp, maxHp: hp, atk: enemyAtk(d, L), defense: d.def,
+      skCd: 1.5 + Math.random() * 3, buffT: 0, rage: false,
       speed: d.speed * TILE * stageGrow(STAGE.spdGrow),
       vx: Math.cos(a), vy: Math.sin(a), turn: 1 + Math.random() * 2, face: Math.cos(a) < 0 ? -1 : 1,
       hit: 0, t: Math.random() * 10, state: 'wander', st: 0, atkCd: Math.random(), ax: 0, ay: 1, dealt: false,
@@ -822,7 +848,7 @@
   }
   // 스턴: 보스는 짧아짐(중간보스 50%, 최종보스 25%), 돌진·특수 패턴 중에는 스턴·넉백 완전 면역
   const STUN_MUL = { mid: 0.5, final: 0.25 };
-  function ccImmune(m) { return !!m.pat || m.state === 'charge' || m.state === 'cwind'; }
+  function ccImmune(m) { return !!m.pat || m.state === 'charge' || m.state === 'cwind' || m.state === 'leap'; }
   function stunMonster(m, sec) {
     if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return; }
     const s = sec * (m.def.boss ? STUN_MUL[m.def.boss] : 1);
@@ -894,7 +920,6 @@
     walkTime: 0,
     hp: 100,
     maxHp: 100,
-    hpBase: 100,     // 기본 최대 체력 (능력으로 늘어남 · 악세서리는 따로 더함)
     invuln: 0,       // 맞은 직후 잠깐 무적
     hurt: 0,         // 맞았을 때 붉게 깜빡임
     kbx: 0, kby: 0   // 맞았을 때 밀려남
@@ -934,22 +959,23 @@
   const gun = { cooldown: 0, rate: 0.18, bulletSpeed: 720, bulletLife: 0.75, recoil: 0 };
   const bullets = [];
 
-  // ===== 무기 업그레이드 (아이템을 먹을 때 일정 확률로 다음 단계 무기 — 권총 C → 기관총 U → 샷건 R → 레이저건 E → 캐논 L) =====
-  const WEAPON_UPGRADE_CHANCE = 0.2;
+  // ===== 무기 업그레이드 — 레벨 보상: 착용 레벨이 되면 다음 단계 무기를 받음 =====
+  //   권총 C(Lv.1) → 기관총 U(Lv.5) → 샷건 R(Lv.10) → 레이저건 E(Lv.16) → 캐논 L(Lv.22) → 숲의 심판 M(Lv.30)
+  //   (전에는 구슬을 먹을 때 20% 확률 → 댓글: 구슬 먹으면 전투력이 급증하는 현상 차단)
   const weapon = { tier: 0, fx: 0 };
   function curWeapon() { return equip.weapon.def; }
-  function tryUpgradeWeapon() {
-    if (weapon.tier >= WEAPON_CHAIN.length - 1) return;
-    if (Math.random() >= WEAPON_UPGRADE_CHANCE) return;
-    upgradeWeapon();
+  function grantChainWeapons() {
+    while (weapon.tier < WEAPON_CHAIN.length - 1 && lv.n >= GRADE_REQ[WPN[WEAPON_CHAIN[weapon.tier + 1]].grade]) upgradeWeapon();
   }
   function upgradeWeapon() {
     if (weapon.tier >= WEAPON_CHAIN.length - 1) return;
     weapon.tier++;
     weapon.fx = 1;
     const it = addWeapon(WPN[WEAPON_CHAIN[weapon.tier]]);   // 0강으로 가방에 들어옴
-    if (it.def.grade >= equip.weapon.def.grade) toggleEquip(it);   // 지금 무기보다 등급이 낮지 않으면 바로 듦
-    floats.push({ x: player.x, y: player.y - player.r - 36, t: 0, text: '무기 업그레이드! → ' + it.def.name, color: it.def.color });
+    // 지금 무기(강화 포함)보다 전투력이 낮지 않으면 바로 들고, 아니면 가방에 넣어 둠
+    const better = weaponCP(it.def, 0) >= weaponCP(equip.weapon.def, equip.weapon.lv);
+    if (better) toggleEquip(it);
+    floats.push({ x: player.x, y: player.y - player.r - 36, t: 0, text: 'Lv.' + lv.n + ' 보상 무기! ' + it.def.name + (better ? '' : ' (가방에 넣음)'), color: it.def.color });
   }
 
   // ===== 스테이지 (최종 보스를 잡으면 포탈이 열리고, 들어가면 다음 스테이지) =====
@@ -962,7 +988,7 @@
       mon: { fill: '#3b3a48', angry: '#6a3a4a', stroke: '#0f0e15' }, color: '255,150,80' }
   ];
   const STAGE = {
-    hpGrow: 0.5,    // 다음 스테이지 몬스터 체력: 들어갈 때 내 공격력 기준 +50%씩
+    hpGrow: 0.1,    // 스테이지마다 몬스터 체력 +10% (레벨 기준 체력에 곱함 — 예전 '내 공격력 기준'은 구슬 공격력이 없어져서 바꿈)
     dmgGrow: 0.5,   // 스테이지마다 몬스터 공격력 +50%
     spdGrow: 0.15   // 스테이지마다 몬스터 속도 +15%
   };
@@ -1040,8 +1066,8 @@
     summonEvery: 5,   // 초마다 소환
     summonCount: 2,   // 한 번에 소환하는 수
     maxMinions: 8,    // 보스 한 마리당 살아 있을 수 있는 작은 몹 수
-    // 패턴
-    patterns: ['fan', 'ring', 'charge', 'slam'],
+    // 패턴 (+ 댓글: 보스 스킬 '뿌리 가시')
+    patterns: ['fan', 'ring', 'charge', 'slam', 'roots'],
     patEvery: 2.6, patRange: 560,
     fanShots: 5, fanSpread: 0.2, fanVolleys: 2,
     ringShots: 12, rings: 1,
@@ -1051,7 +1077,7 @@
   };
   // ===== 최종 보스 = 숲의 군주 — 플레이어를 쫓아오며 패턴 =====
   const FINAL = {
-    patterns: ['fan', 'ring', 'charge', 'slam'],
+    patterns: ['fan', 'ring', 'charge', 'slam', 'homing'],   // + 댓글: 보스 스킬 '유도 마력구' (체력 50% 아래에선 광폭화)
     patEvery: 1.6, patRange: 700,
     fanShots: 7, fanSpread: 0.16, fanVolleys: 4,
     ringShots: 20, rings: 2,
@@ -1063,11 +1089,29 @@
   // ===== 보스 원거리 탄 / 패턴 =====
   const enemyShots = [];
   const PAT = { fanWind: 0.5, fanGap: 0.22, ringWind: 0.7, ringGap: 0.35, chargeWind: 0.7, chargeDur: 0.5, slamWind: 0.9 };
+  // ===== 댓글: 적 스킬 · 보스 스킬 =====
+  const SK = {
+    minLv: 3,                                                                          // 적 Lv.3부터 스킬 사용 (시작 직후는 기본 공격만)
+    acorn:  { range: 5, wind: 0.45, cd: 5, speed: 300, mul: 0.7 },                     // 다람쥐: 도토리 던지기 (1.5~5칸)
+    leap:   { range: 4, wind: 0.6, dur: 0.45, cd: 6, r: 1.1, mul: 1.2 },               // 슬라임: 점프 덮치기 (예고 원에 내려앉음)
+    rage:   { at: 0.5, spd: 1.4, atk: 1.3, cd: 0.6 },                                  // 멧돼지: 체력 50% 아래면 분노 (빨라지고 세짐)
+    volley: { every: 3, spread: 0.22 },                                                // 고블린 궁수: 3번째 화살마다 3연발
+    howl:   { range: 6, wind: 0.6, cd: 14, r: 6, dur: 5, spd: 1.3, atk: 1.25 },        // 회색 늑대: 울부짖기 (6칸 안 적 5초 강화)
+    heal:   { look: 8, r: 5, wind: 0.7, cd: 9, pct: 0.2, boss: 0.04 }                  // 버섯 주술사: 치유 포자 (5칸 안 적 회복)
+  };
+  const ROOTS = { n: 4, spread: 2.5, r: 0.9, cast: 0.3, wind: 1.0, mul: 0.8 };          // 고대 트렌트: 뿌리 가시 (예고 1초 뒤 솟음)
+  const HOMING = { n: 3, speed: 170, turn: 2.2, life: 4.5, r: 11, mul: 0.6, color: '255,90,200' };   // 숲의 군주: 유도 마력구
+  const LORD_RAGE = { at: 0.5, pat: 0.65, shot: 1.2, spd: 1.25 };                    // 숲의 군주: 체력 50% 아래면 광폭화
+  const rootSpikes = [];
+  const monRings = [];   // 울부짖기 · 치유 포자 퍼지는 원
+  function atkOf(m) { return m.atk * (m.buffT > 0 ? SK.howl.atk : 1) * (m.rage && !m.final ? SK.rage.atk : 1); }
+  function spdOf(m) { return m.speed * (m.buffT > 0 ? SK.howl.spd : 1) * (m.rage ? (m.final ? LORD_RAGE.spd : SK.rage.spd) : 1); }
   function bossShoot(m, B, a) {
+    const sp = B.shotSpeed * (m.rage ? LORD_RAGE.shot : 1);
     enemyShots.push({
       x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r,
-      vx: Math.cos(a) * B.shotSpeed, vy: Math.sin(a) * B.shotSpeed,
-      r: B.shotR, life: 3.5, dmg: Math.round(m.atk * 0.5), color: B.shotColor
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      r: B.shotR, life: 3.5, dmg: Math.round(atkOf(m) * 0.5), color: B.shotColor
     });
   }
   // 패턴 진행 중이면 true (그동안 평소 이동/근접 공격은 쉼)
@@ -1108,18 +1152,39 @@
         m.y += Math.sin(m.aim) * B.chargeSpeed * dt;
         if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r) {
           m.dealt = true;
-          hurtPlayer(m.atk, m.x, m.y);
+          hurtPlayer(atkOf(m), m.x, m.y);
         }
       } else done = m.pt >= PAT.chargeWind + PAT.chargeDur + 0.35;
     } else if (m.pat === 'slam') {
       // 내려찍기 (넓은 범위)
       if (!m.dealt && m.pt >= PAT.slamWind) {
         m.dealt = true; m.slamFx = 1;
-        if (pd < B.slamR + player.r) hurtPlayer(m.atk, m.x, m.y);
+        if (pd < B.slamR + player.r) hurtPlayer(atkOf(m), m.x, m.y);
       }
       done = m.pt >= PAT.slamWind + 0.35;
+    } else if (m.pat === 'roots') {
+      // 뿌리 가시: 내 발밑과 주변에 예고 원 → 1초 뒤 솟아오름
+      if (!m.fired && m.pt >= ROOTS.cast) {
+        m.fired = 1;
+        for (let i = 0; i < ROOTS.n; i++) {
+          const a = Math.random() * Math.PI * 2, d = i === 0 ? 0 : (0.6 + Math.random() * 0.4) * ROOTS.spread * TILE;
+          rootSpikes.push({ x: player.x + Math.cos(a) * d, y: player.y + Math.sin(a) * d, r: ROOTS.r * TILE, t: 0, wind: ROOTS.wind, hit: false, dmg: Math.round(atkOf(m) * ROOTS.mul) });
+        }
+      }
+      done = m.pt >= ROOTS.cast + 0.5;
+    } else if (m.pat === 'homing') {
+      // 유도 마력구: 천천히 나를 따라오는 구슬 3개
+      if (!m.fired && m.pt >= 0.5) {
+        m.fired = 1;
+        for (let i = 0; i < HOMING.n; i++) {
+          const a = toP + (i - (HOMING.n - 1) / 2) * 0.7;
+          enemyShots.push({ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * HOMING.speed, vy: Math.sin(a) * HOMING.speed,
+            r: HOMING.r, life: HOMING.life, dmg: Math.round(atkOf(m) * HOMING.mul), color: HOMING.color, homing: true });
+        }
+      }
+      done = m.pt >= 0.9;
     }
-    if (done) { m.pat = null; m.patCd = B.patEvery * (0.7 + Math.random() * 0.6); }
+    if (done) { m.pat = null; m.patCd = B.patEvery * (0.7 + Math.random() * 0.6) * (m.rage ? LORD_RAGE.pat : 1); }
     return true;
   }
   // 트렌트가 부르는 작은 몹: 다람쥐·슬라임 (동시 최대 마리 수를 넘지 않음)
@@ -1131,99 +1196,164 @@
   }
   rebuildFloorTiles();
 
-  // ===== 아이템 (몬스터가 죽으면 떨어짐, 먹으면 공격력이 2배씩 = 기하급수) =====
+  // ===== 경험치 구슬 (몬스터가 죽으면 떨어짐, 먹으면 경험치) =====
+  // 댓글: '먹으면 공격력 ×2'였던 구슬(전투력이 지수함수로 급증)을 없애고 경험치 구슬로 바꿈
   const items = [];
   const floats = [];
-  const power = { level: 0, dmg: 1, flash: 0 };
+  const power = { flash: 0 };
   const UNITS = ['', '만', '억', '조', '경', '해', '자', '양', '구', '간', '정', '재', '극'];
   function fmtPower(n) {
     if (!isFinite(n)) return '∞';
     if (n < 10000) return String(Math.round(n * 10) / 10);
     const u = Math.floor(Math.log10(n) / 4);
-    if (u >= UNITS.length) return '2^' + power.level;
+    if (u >= UNITS.length) return n.toExponential(2);
     const v = n / Math.pow(10000, u);
     return (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10) + UNITS[u];
   }
-  // ===== 30초마다 능력 선택 (여러 능력 중 무작위 3장) + 가끔 잭팟 =====
+
+  // ===== 레벨 (댓글: 레벨 시스템 도입 · 성장 속도 제한) =====
+  // 몬스터를 잡으면 경험치 구슬 → 먹으면 경험치 → 레벨 업마다 공격력 +5%(더하기)·최대 체력 +10·능력 하나 고르기
+  const LEVEL = {
+    max: 99,
+    atkStep: 0.05,              // 레벨 1당 공격력 +5% (Lv.1 기준에 더함 — 곱해서 불어나지 않음)
+    hpBase: 100, hpStep: 10,    // 최대 체력 = 100 + (레벨 - 1) × 10
+    midLv: 5,                   // 중간 보스(고대 트렌트)는 Lv.5부터 나옴
+    lordLv: 30, lordStep: 10,   // 최종 보스(숲의 군주)는 Lv.30이 되면 나옴 (다음 스테이지마다 +10)
+    lordCall: 20,               // 군주가 깨어나면 출현 확률 20배 (금방 나타나게)
+    lordTime: 7200              // 댓글: 최종 보스까지 최소 2시간 — 첫 군주는 플레이 2시간(7200초)이 지나야 깨어남 (보통은 Lv.30이 그보다 늦게 옴)
+  };
+  // 밸런스 기준값 — 헤드리스 브라우저에서 AI 자동 플레이를 돌려 보며 맞춘 값
+  //   gear0·gearGrow: 레벨에 맞는 무기의 전투력 (Lv.1 권총 50 → 레벨마다 ×gearGrow)
+  //   pickGrow: 레벨 업 능력으로 오르는 몫 · refRate: '1대' 기준 (초당 맞히는 횟수)
+  const BAL = { gear0: 50, gearGrow: 1.075, gearCap: 30, pickGrow: 0.04, pickCap: 2.5, refRate: 3.4 };
+  // 레벨 업에 필요한 경험치 = 보통 적 경험치 × 처치 수(레벨이 오를수록 천천히 늘어남)
+  const EXPK = { a: 4, b: 8.6, c: 0 };
+  const lv = { n: 1, exp: 0, fx: 0 };
+  const play = { t: 0, lordWoke: false };   // 플레이 시간(초) — 메뉴·능력 선택 화면에서는 멈춤
+  // 최종 보스가 나올 수 있는지: 군주 레벨이 되고, 첫 스테이지에서는 플레이 2시간도 지났을 때
+  function lordAwake() { return lv.n >= lordLevel() && (stage.n > 1 || play.t >= LEVEL.lordTime); }
+  function lordWaitMin() { return Math.max(0, Math.ceil((LEVEL.lordTime - play.t) / 60)); }
+  function levelAtkMul(L) { return 1 + LEVEL.atkStep * (L - 1); }
+  function levelScale(L) { return 1 + LEVEL.hpStep / LEVEL.hpBase * (L - 1); }   // 적 공격력도 이 비율로 오름
+  function levelHp(L) { return LEVEL.hpBase + LEVEL.hpStep * (L - 1); }
+  function expUnit(L) { return 5 + L; }   // 보통 적(Lv.L) 한 마리 경험치
+  function killsFor(L) { return Math.round(EXPK.a + EXPK.b * (L - 1) + EXPK.c * (L - 1) * (L - 1)); }
+  function expNeed(L) { return expUnit(L) * killsFor(L); }
+  function gainExp(n) {
+    if (lv.n >= LEVEL.max) return;
+    lv.exp += n;
+    while (lv.n < LEVEL.max && lv.exp >= expNeed(lv.n)) { lv.exp -= expNeed(lv.n); levelUp(); }
+  }
+  function levelUp() {
+    lv.n++; lv.fx = 1; power.flash = 1;
+    recalcStats();   // 최대 체력이 늘어난 만큼 체력도 참
+    pick.pending++;  // 레벨 업마다 능력 하나
+    banner.text = '레벨 업! Lv.' + lv.n; banner.t = 2.2; banner.color = '140,220,255';
+    floats.push({ x: player.x, y: player.y - player.r - 50, t: 0, text: 'LEVEL UP!', color: '140,220,255' });
+    grantChainWeapons();
+    if (lv.n === lordLevel() && !lordAwake()) { banner.text = 'Lv.' + lv.n + ' — 숲의 군주가 ' + lordWaitMin() + '분 뒤 깨어난다'; banner.t = 3.5; banner.color = '255,170,110'; }
+  }
+  const pct = x => Math.round(x * 100) + '%';
+
+  // ===== 레벨이 오를 때마다 능력 선택 (여러 능력 중 무작위 3장) + 가끔 잭팟 =====
+  // 댓글: 성장 속도 제한 — 전에는 30초마다 고르고 데미지 +50%·연사 ×0.85가 끝없이 쌓였음
+  //        → 레벨 업마다 1번, 능력마다 최대 횟수, 연사는 곱하지 않고 더함
   const PICK = {
-    every: 30,          // 초
-    dmgStep: 0.5,       // 데미지 선택 1번당 +50%
-    hpStep: 30,         // 체력 선택 1번당 최대 체력 +30 (그만큼 회복) — 기본 체력이 10 → 100이 되어 10배
-    rateStep: 0.85,     // 연사 선택 1번당 발사 간격 ×0.85
+    dmgStep: 0.05, dmgMax: 8,      // 데미지 +5%씩 (최대 8번 = +40%)
+    hpPct: 0.15, hpMax: 6,         // 최대 체력 +15%씩 (레벨 체력 기준, 최대 6번)
+    rateStep: 0.05, rateMax: 8,    // 공격 속도 +5%씩 (최대 8번 = +40%)
     minRate: 0.03,
-    jackpotChance: 0.1, // 잭팟 확률 10% — 좋은 능력 3장 중에서 고름
-    speedStep: 0.12,    // 이동 속도 선택 1번당 +12%
-    speedMax: 5,
-    regenBase: 8,       // 체력 재생: 처음엔 8초마다 10 회복
-    regenAmt: 10,
-    regenStep: 0.75,    // 다시 고를 때마다 간격 ×0.75
-    magnetStep: 110     // 아이템 자석: 선택 1번당 끌어오는 범위 +110
+    jackpotChance: 0.1,            // 잭팟 확률 10% — 좋은 능력 3장 중에서 고름
+    speedStep: 0.12, speedMax: 5,  // 이동 속도 +12%씩 (최대 5번)
+    pierceMax: 2,                  // 관통 최대 2마리
+    regenBase: 8, regenPct: 0.05, regenStep: 0.8, regenMax: 5,   // 체력 재생: 8초마다 최대 체력 5% → 고를 때마다 간격 ×0.8 (최대 5번)
+    magnetStep: 110, magnetMax: 5  // 아이템 자석: 범위 +110씩 (최대 5번)
   };
   const BASE_SPEED = player.speed;
   const pick = {
-    t: 0, open: false, openT: 0, sel: 0, dmgN: 0, hpN: 0, rateN: 0,
+    open: false, openT: 0, sel: 0, pending: 0, dmgN: 0, hpN: 0, rateN: 0,
     jackpot: false, cards: [],
-    speedN: 0, pierceN: 0, regenN: 0, regenT: 0, magnetN: 0,
+    speedN: 0, pierceN: 0, regenN: 0, regenT: 0, magnetN: 0, heartN: 0,
     bladeN: 0, bladeA: 0, extraShots: 0, homing: false, boltN: 0, boltT: 0
   };
   function dmgMul() { return 1 + PICK.dmgStep * pick.dmgN; }
-  function playerMul() { return power.dmg * dmgMul(); }
-  // 탄 1발(레이저 1틱 · 파동 1회) 대미지 = 무기 강화표 대미지 × 공격력 아이템 × 능력 (집중 레이저 중에는 2배)
+  function playerMul() { return levelAtkMul(lv.n) * dmgMul(); }
+  // 탄 1발(레이저 1틱 · 파동 1회) 대미지 = 무기 강화표 대미지 × 레벨 공격력 × 능력 (집중 레이저 중에는 2배)
   function playerDmg() { return wStat(equip.weapon).dmg * playerMul() * (skill.focusT > 0 ? 2 : 1); }
-  // 다음 공격까지 걸리는 시간 = 1 ÷ 공속 (연사 능력 1번당 ×0.85)
-  function fireRate() { return Math.max(PICK.minRate, 1 / wStat(equip.weapon).rate * Math.pow(PICK.rateStep, pick.rateN)); }
+  // 다음 공격까지 걸리는 시간 = 1 ÷ (공속 × (1 + 공격 속도 능력))
+  function fireRate() { return Math.max(PICK.minRate, 1 / (wStat(equip.weapon).rate * (1 + PICK.rateStep * pick.rateN))); }
   function totalShots() { return wStat(equip.weapon).cnt + (equip.weapon.def.kind === 'wave' ? 0 : pick.extraShots); }
   function regenEvery(n) { return Math.max(1, PICK.regenBase * Math.pow(PICK.regenStep, n - 1)); }
+  function regenAmt() { return Math.max(1, Math.round(player.maxHp * PICK.regenPct)); }
   function magnetRange() { return PICK.magnetStep * pick.magnetN; }
   function sayPick(text, color) { floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text, color }); }
 
-  // 잭팟 능력 수치
-  const BLADE = { orbit: 74, r: 13, spin: 3.6, cd: 0.25, first: 3, more: 2, max: 9 };
-  const BOLT = { every: 1.5, range: 360, mul: 3, first: 3, more: 2, max: 4 };
+  // 잭팟 능력 수치 (댓글: 급성장 차단 — 칼날·번개는 전투력에 비례하는 작은 대미지, 총알은 +1발씩 최대 +2(1발마다 전체 대미지 +15%), 번개 1번만,
+  //   유도탄은 천천히 꺾임, 관통탄은 뚫을 때마다 대미지 절반, 황금 심장은 %) — AI 자동 플레이에서 이 능력들이 겹치면 처치 속도가 6배까지 뛰어서 줄임
+  // '총알 +1발': 탄이 늘어도 한 번 쏠 때 전체 대미지는 +15%씩만 늘게 탄 하나의 대미지를 나눔 (예전: 탄 수만큼 그대로 몇 배)
+  function shotScale() {
+    const c = wStat(equip.weapon).cnt, e = equip.weapon.def.kind === 'wave' ? 0 : pick.extraShots;
+    return e ? (1 + JP.shotBonus * e) * c / (c + e) : 1;
+  }
+  const BLADE = { orbit: 74, r: 13, spin: 3.6, cd: 0.25, first: 3, more: 2, max: 9, mul: 0.06 };   // 1번 벨 때 전투력(초당 대미지)의 6%
+  const BOLT = { every: 2, range: 360, mul: 0.15, first: 3, more: 2, max: 1 };                      // 1번 칠 때 전투력의 15%
+  const JP = { shotsMax: 2, shotBonus: 0.15, heartPct: 0.3, heartMax: 2 };
+  const PIERCE_KEEP = 0.5;                        // 관통탄: 뚫고 지나갈 때마다 대미지 절반
+  const HOMING_SHOT = { turn: 4, range: 240 };    // 유도탄: 초당 꺾는 각도(라디안) · 찾는 거리
   const bolts = [];
 
-  // 평소 능력 (기존 3개 + 새 능력)
+  // 평소 능력
   const PICK_OPTIONS = [
-    { title: '데미지 증가', desc: () => '공격력 +50%  (지금 ×' + dmgMul() + ' → ×' + (dmgMul() + PICK.dmgStep) + ')', color: '255,140,90',
-      apply() { pick.dmgN++; sayPick('데미지 증가! ×' + dmgMul(), this.color); } },
-    { title: '체력 증가', desc: () => '최대 체력 +' + PICK.hpStep + '  (' + player.maxHp + ' → ' + (player.maxHp + PICK.hpStep) + ')', color: '120,230,140',
+    { title: '데미지 증가', desc: () => '공격력 +' + pct(PICK.dmgStep) + '  (지금 +' + pct(PICK.dmgStep * pick.dmgN) + ' · ' + pick.dmgN + '/' + PICK.dmgMax + '번)', color: '255,140,90',
+      can: () => pick.dmgN < PICK.dmgMax,
+      apply() { pick.dmgN++; sayPick('데미지 증가! +' + pct(PICK.dmgStep * pick.dmgN), this.color); } },
+    { title: '체력 증가', desc: () => '최대 체력 +' + pct(PICK.hpPct) + '  (' + player.maxHp + ' → ' + maxHpWith(pick.hpN + 1, pick.heartN) + ')', color: '120,230,140',
+      can: () => pick.hpN < PICK.hpMax,
       apply() {
         pick.hpN++;
-        player.hpBase += PICK.hpStep;
-        recalcStats();
-        player.hp = Math.min(player.maxHp, player.hp + PICK.hpStep);
-        sayPick('최대 체력 +' + PICK.hpStep, this.color);
+        recalcStats();   // 늘어난 만큼 체력도 참
+        sayPick('최대 체력 +' + pct(PICK.hpPct), this.color);
       } },
-    { title: '총 쏘는 속도 증가', desc: () => '연사 속도 +' + Math.round((1 / PICK.rateStep - 1) * 100) + '%', color: '120,200,255',
-      apply() { pick.rateN++; sayPick('연사 속도 증가!', this.color); } },
+    { title: '공격 속도 증가', desc: () => '공격 속도 +' + pct(PICK.rateStep) + '  (지금 +' + pct(PICK.rateStep * pick.rateN) + ' · ' + pick.rateN + '/' + PICK.rateMax + '번)', color: '120,200,255',
+      can: () => pick.rateN < PICK.rateMax,
+      apply() { pick.rateN++; sayPick('공격 속도 증가!', this.color); } },
     { title: '이동 속도 증가', desc: () => '걷는 속도 +' + Math.round(PICK.speedStep * 100) + '%' + (pick.speedN ? '  (지금 +' + Math.round(PICK.speedStep * pick.speedN * 100) + '%)' : ''), color: '255,220,110',
       can: () => pick.speedN < PICK.speedMax,
       apply() { pick.speedN++; recalcStats(); sayPick('이동 속도 증가!', this.color); } },
-    { title: '관통탄', desc: () => '총알이 몬스터를 ' + (pick.pierceN + 1) + '마리 더 뚫고 지나감', color: '200,170,255',
+    { title: '관통탄', desc: () => '총알이 몬스터를 ' + (pick.pierceN + 1) + '마리 더 뚫고 지나감 (뚫을 때마다 대미지 절반, 최대 ' + PICK.pierceMax + ')', color: '200,170,255',
+      can: () => pick.pierceN < PICK.pierceMax,
       apply() { pick.pierceN++; sayPick('관통탄! +' + pick.pierceN, this.color); } },
-    { title: '체력 재생', desc: () => (Math.round(regenEvery(pick.regenN + 1) * 10) / 10) + '초마다 체력 ' + PICK.regenAmt + '씩 회복', color: '90,220,190',
+    { title: '체력 재생', desc: () => (Math.round(regenEvery(pick.regenN + 1) * 10) / 10) + '초마다 최대 체력의 ' + pct(PICK.regenPct) + ' 회복', color: '90,220,190',
+      can: () => pick.regenN < PICK.regenMax,
       apply() { pick.regenN++; pick.regenT = 0; sayPick('체력 재생!', this.color); } },
-    { title: '아이템 자석', desc: () => '떨어진 아이템을 끌어옴  (범위 ' + (magnetRange() + PICK.magnetStep) + ')', color: '255,120,150',
+    { title: '아이템 자석', desc: () => '떨어진 구슬·아이템을 끌어옴  (범위 ' + (magnetRange() + PICK.magnetStep) + ')', color: '255,120,150',
+      can: () => pick.magnetN < PICK.magnetMax,
       apply() { pick.magnetN++; sayPick('아이템 자석!', this.color); } }
   ];
 
   // 잭팟 능력 (10% 확률로 이 중에서 3장)
   const JACKPOT_OPTIONS = [
-    { title: '회전 칼날', desc: () => pick.bladeN ? '도는 칼날 +' + BLADE.more + '개  (지금 ' + pick.bladeN + '개)' : '몸 주위를 도는 칼날 ' + BLADE.first + '개가 적을 벰', color: '255,214,90',
+    { title: '회전 칼날', desc: () => pick.bladeN ? '도는 칼날 +' + BLADE.more + '개  (지금 ' + pick.bladeN + '개)' : '몸 주위를 도는 칼날 ' + BLADE.first + '개가 적을 벰 (1번에 전투력의 ' + pct(BLADE.mul) + ')', color: '255,214,90',
       can: () => pick.bladeN < BLADE.max,
       apply() { pick.bladeN = Math.min(BLADE.max, pick.bladeN ? pick.bladeN + BLADE.more : BLADE.first); sayPick('잭팟! 회전 칼날', this.color); } },
-    { title: '총알 +2발', desc: () => '한 번 쏠 때 총알이 2발 더 나감' + (pick.extraShots ? '  (지금 +' + pick.extraShots + ')' : ''), color: '255,170,70',
-      can: () => pick.extraShots < 8,
-      apply() { pick.extraShots += 2; sayPick('잭팟! 총알 +2발', this.color); } },
+    { title: '총알 +1발', desc: () => '총알이 1발 더 나가고 한 번 쏠 때 대미지 +' + pct(JP.shotBonus) + ' (최대 +' + JP.shotsMax + '발)' + (pick.extraShots ? '  (지금 +' + pick.extraShots + ')' : ''), color: '255,170,70',
+      can: () => pick.extraShots < JP.shotsMax,
+      apply() { pick.extraShots += 1; sayPick('잭팟! 총알 +1발', this.color); } },
     { title: '유도탄', desc: () => '총알이 가까운 몬스터를 따라감', color: '120,232,255',
       can: () => !pick.homing,
       apply() { pick.homing = true; sayPick('잭팟! 유도탄', this.color); } },
-    { title: '번개', desc: () => pick.boltN ? '번개 맞는 적 +' + BOLT.more + '마리  (지금 ' + boltTargets() + '마리)' : BOLT.every + '초마다 가까운 적 ' + BOLT.first + '마리에 번개',
+    { title: '번개', desc: () => pick.boltN ? '번개 맞는 적 +' + BOLT.more + '마리  (지금 ' + boltTargets() + '마리)' : BOLT.every + '초마다 가까운 적 ' + BOLT.first + '마리에 번개 (전투력의 ' + pct(BOLT.mul) + ')',
       color: '170,200,255',
       can: () => pick.boltN < BOLT.max,
       apply() { pick.boltN++; pick.boltT = 0.3; sayPick('잭팟! 번개', this.color); } },
-    { title: '황금 심장', desc: () => '최대 체력 +100, 체력 전부 회복', color: '255,110,110',
-      apply() { player.hpBase += 100; recalcStats(); player.hp = player.maxHp; sayPick('잭팟! 최대 체력 +100', this.color); } }
+    { title: '황금 심장', desc: () => '최대 체력 +' + pct(JP.heartPct) + ', 체력 전부 회복', color: '255,110,110',
+      can: () => pick.heartN < JP.heartMax,
+      apply() { pick.heartN++; recalcStats(); player.hp = player.maxHp; sayPick('잭팟! 최대 체력 +' + pct(JP.heartPct), this.color); } }
+  ];
+  // 능력을 거의 다 모아서 고를 게 모자라면 나오는 카드
+  const FALLBACK_OPTIONS = [
+    { title: '체력 회복', desc: () => '체력을 전부 회복', color: '120,230,140', apply() { player.hp = player.maxHp; sayPick('체력 회복!', this.color); } },
+    { title: '골드 주머니', desc: () => '골드 +' + (lv.n * 50) + 'G', color: '255,214,90', apply() { giveGold(lv.n * 50, player.x, player.y); } }
   ];
   function boltTargets() { return BOLT.first + BOLT.more * Math.max(0, pick.boltN - 1); }
 
@@ -1237,8 +1367,9 @@
     pick.open = true; pick.openT = 0; pick.sel = 0;
     pick.jackpot = Math.random() < PICK.jackpotChance;
     pick.cards = rollCards(pick.jackpot ? JACKPOT_OPTIONS : PICK_OPTIONS, 3);
-    // 잭팟 능력을 거의 다 모았으면 남는 칸은 평소 능력으로 채움
+    // 잭팟 능력을 거의 다 모았으면 남는 칸은 평소 능력으로, 그것도 모자라면 회복·골드 카드로 채움
     if (pick.cards.length < 3) pick.cards = pick.cards.concat(rollCards(PICK_OPTIONS, 3 - pick.cards.length, pick.cards));
+    if (pick.cards.length < 3) pick.cards = pick.cards.concat(rollCards(FALLBACK_OPTIONS, 3 - pick.cards.length));
     for (const k in keys) keys[k] = false;
     stickEnd();
     fireBtn.pressed = false; fireBtn.id = null;
@@ -1353,12 +1484,14 @@
 
   // ===== 아이템 뽑기 (코인을 내고 무작위 아이템 하나) =====
   const GACHA = {
-    cost: 10,      // 한 번 뽑는 데 드는 골드
+    base: 100, grow: 1.2,    // 가격: 100G부터 뽑을 때마다 ×1.2 (10G 단위) — 댓글: 골드로 끝없이 강해지는 것 막기
     legend: 0.1,   // 전설 10% — 잭팟 능력 중 하나
-    rare: 0.3,     // 희귀 30% — 평소 능력 또는 무기 업그레이드 중 하나
-                   // 나머지 60%는 일반 — 공격력 아이템 (몬스터가 떨어뜨리는 것과 같음, 공격력 ×2)
+    rare: 0.3,     // 희귀 30% — 평소 능력 또는 무기 강화 +1
+                   // 나머지 60%는 일반 — 경험치 물약 (지금 레벨 필요 경험치의 expPct) — 전에는 공격력 ×2
+    expPct: 0.15,
     roll: 1.2      // 뽑는 연출 시간 (초)
   };
+  function gachaCost() { return round10(GACHA.base * Math.pow(GACHA.grow, gacha.count)); }
   const RARITY = [
     { name: '일반', stars: '★', color: '200,210,225' },
     { name: '희귀', stars: '★★', color: '110,190,255' },
@@ -1370,14 +1503,14 @@
     if (rar === 2) return JACKPOT_OPTIONS.filter(avail).map(o => ({ rar: 2, title: o.title, desc: o.desc(), color: o.color, apply: () => o.apply() }));
     if (rar === 1) {
       const pool = PICK_OPTIONS.filter(avail).map(o => ({ rar: 1, title: o.title, desc: o.desc(), color: o.color, apply: () => o.apply() }));
-      if (weapon.tier < WEAPON_CHAIN.length - 1) {
-        const cw = WPN[WEAPON_CHAIN[weapon.tier]], nw = WPN[WEAPON_CHAIN[weapon.tier + 1]];
-        pool.push({ rar: 1, title: '무기 업그레이드', desc: cw.name + ' → ' + nw.name + ' (' + GRADES[nw.grade].name + ')', color: nw.color, apply: upgradeWeapon });
-      }
+      const w = equip.weapon;
+      if (w.lv < ENH_MAX) pool.push({ rar: 1, title: '무기 강화 +1', desc: w.def.name + ' +' + w.lv + ' → +' + (w.lv + 1) + ' (골드 없이)', color: w.def.color,
+        apply() { if (w.lv < ENH_MAX) { w.lv++; weapon.fx = 1; } } });
       return pool;
     }
-    return [{ rar: 0, title: '공격력 아이템', desc: '공격력 ×2  (' + fmtPower(playerDmg()) + ' → ' + fmtPower(playerDmg() * 2) + ')', color: '255,120,90',
-      apply() { const t = weapon.tier; eatItem(); if (weapon.tier > t) this.bonus = '보너스! 무기 업그레이드 → ' + WPN[WEAPON_CHAIN[weapon.tier]].name; } }];
+    const n = Math.max(1, Math.round(expNeed(lv.n) * GACHA.expPct));
+    return [{ rar: 0, title: '경험치 물약', desc: '경험치 +' + n + '  (Lv.' + lv.n + ' 필요 경험치의 ' + pct(GACHA.expPct) + ')', color: '140,220,255',
+      apply() { gainExp(n); } }];
   }
   function rollGachaPrize() {
     const r = Math.random();
@@ -1388,7 +1521,7 @@
   }
   let GACHA_NAMES = null;
   function gachaRandomName() {
-    if (!GACHA_NAMES) GACHA_NAMES = ['공격력 아이템', '무기 업그레이드'].concat(PICK_OPTIONS.map(o => o.title), JACKPOT_OPTIONS.map(o => o.title));
+    if (!GACHA_NAMES) GACHA_NAMES = ['경험치 물약', '무기 강화 +1'].concat(PICK_OPTIONS.map(o => o.title), JACKPOT_OPTIONS.map(o => o.title));
     let n;
     do { n = GACHA_NAMES[Math.floor(Math.random() * GACHA_NAMES.length)]; } while (n === gacha.name);
     return n;
@@ -1404,8 +1537,9 @@
   function closeGacha() { if (gacha.state !== 'roll') gacha.open = false; }   // 뽑는 중에는 닫히지 않음
   function pullGacha() {
     if (!gacha.open || gacha.state === 'roll') return;
-    if (wallet.gold < GACHA.cost) { gachaMsg('골드가 부족해요 (' + (GACHA.cost - wallet.gold) + 'G 더 필요)', '255,110,100'); gacha.shake = 1; return; }
-    wallet.gold -= GACHA.cost;
+    const cost = gachaCost();
+    if (wallet.gold < cost) { gachaMsg('골드가 부족해요 (' + (cost - wallet.gold) + 'G 더 필요)', '255,110,100'); gacha.shake = 1; return; }
+    wallet.gold -= cost;
     gacha.prize = rollGachaPrize();
     gacha.state = 'roll'; gacha.rt = 0; gacha.tick = 0; gacha.msgT = 0; gacha.fx = 0;
   }
@@ -1448,9 +1582,10 @@
   }
   function goNextStage() {
     stage.n++;
-    // 다음 스테이지 몬스터는 들어가는 순간의 내 공격력에 맞춰 단단해짐
-    stage.hpMul = Math.max(1, playerMul()) * stageGrow(STAGE.hpGrow);
-    monsters.length = 0; enemyShots.length = 0; bullets.length = 0;
+    // 다음 스테이지 몬스터는 레벨 기준 체력에서 스테이지마다 +10%
+    stage.hpMul = stageGrow(STAGE.hpGrow);
+    play.lordWoke = false;   // 다음 스테이지 군주가 깨어날 때 다시 알림
+    monsters.length = 0; enemyShots.length = 0; bullets.length = 0; rootSpikes.length = 0; monRings.length = 0;
     items.length = 0; loots.length = 0; poofs.length = 0; bolts.length = 0; floats.length = 0;
     pools.length = 0; corpses.length = 0; waves.length = 0; shocks.length = 0;
     portal = null; warn.t = 0; warn.boss = null;
@@ -1472,6 +1607,12 @@
     m.hp -= takenDamage(dmg, m.defense);   // 적도 같은 공식으로 방어력만큼 덜 아픔
     m.hit = 0.12;
     if (!ccImmune(m)) { m.x += kx; m.y += ky; }
+    // 멧돼지 분노 · 숲의 군주 광폭화 (체력 50% 아래)
+    if (m.hp > 0 && !m.rage && (m.def.id === 'boar' || m.final) && m.hp < m.maxHp * (m.final ? LORD_RAGE.at : SK.rage.at)) {
+      m.rage = true;
+      if (m.final) { banner.text = '⚠ ' + m.def.name + ' 광폭화!'; banner.t = 2.5; banner.color = '255,90,80'; }
+      else floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '분노!', color: '255,90,70' });
+    }
     if (m.hp > 0) return;
     const j = monsters.indexOf(m);
     if (j < 0) return;
@@ -1481,7 +1622,7 @@
     poofs.push({ x: m.x, y: m.y, t: 0 });
     corpses.push({ sp: enemySprite(d), x: m.x, y: m.y, r: m.r, flip: m.face < 0, t: 0 });   // 사망 3프레임
     dex[d.id].seen = true; dex[d.id].kills++;
-    items.push({ x: m.x, y: m.y, r: 11, t: 0 });
+    items.push({ x: m.x, y: m.y, r: d.boss ? 15 : 11, t: 0, exp: Math.max(1, Math.round(expUnit(m.lv) * d.exp)) });   // 경험치 구슬
     // 골드는 처치 즉시 (스테이지 번호만큼 곱함 · 행운의 동전 +15%)
     giveGold(Math.round(d.gold * stage.n * (1 + goldBonus())), m.x, m.y);
     for (const [id, p] of d.drop) if (Math.random() < p) dropLoot(m.x, m.y, 'mat', id);
@@ -1499,12 +1640,9 @@
     }
   }
 
-  function eatItem() {
-    power.level++;
-    power.dmg = Math.pow(2, power.level);
-    power.flash = 1;
-    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '공격력 ×2 → ' + fmtPower(playerDmg()) });
-    tryUpgradeWeapon();
+  function eatItem(it) {
+    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '+' + it.exp + ' EXP', color: '140,220,255' });
+    gainExp(it.exp);
   }
 
 
@@ -1514,13 +1652,13 @@
   const laser = { on: false, t: 0 };
   const waves = [];
   function fireWeapon() {
-    const it = equip.weapon, wd = it.def, dmg = playerDmg();
+    const it = equip.weapon, wd = it.def, dmg = playerDmg() * shotScale();
     if (wd.kind === 'laser') { laserTick(dmg); return; }
     if (wd.kind === 'wave') { wavePulse(dmg); return; }
     gun.recoil = 1;
     const n = totalShots(), base = Math.atan2(player.dirY, player.dirX), px = -player.dirY, py = player.dirX;
     const mx = player.x + player.dirX * (player.r + 14), my = player.y + player.dirY * (player.r + 14);
-    const thick = 4 + Math.min(power.level, 8);
+    const thick = 4 + Math.min(Math.floor((lv.n - 1) / 4), 8);
     for (let s = 0; s < n; s++) {
       const off = s - (n - 1) / 2;
       let a, lat, w;
@@ -1568,7 +1706,7 @@
   }
   function effectiveCP() {
     const wd = equip.weapon.def, n = wd.kind === 'wave' ? 1 : totalShots();
-    return playerDmg() * n * wd.acc / fireRate();
+    return playerDmg() * shotScale() * n * wd.acc / fireRate();
   }
 
   // ===== 적 공격 (근접 · 돌진 · 화살 · 독장판) =====
@@ -1577,16 +1715,84 @@
   const CHARGE = { trigger: 4, wind: 0.6, dur: 0.5, speed: 9, cd: 2 };   // 멧돼지 돌진 (시작 거리·속도는 칸)
   const pools = [];
   const corpses = [];
-  function enemyFire(m) {
-    const a = Math.atan2(player.y - m.y, player.x - m.x), orb = !!m.final;
+  function enemyFire(m, off) {
+    const a = Math.atan2(player.y - m.y, player.x - m.x) + (off || 0), orb = !!m.final;
     const sp = orb ? 300 : ARROW.speed, life = (m.def.range + 2) * TILE / sp;
     enemyShots.push({
       x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      r: orb ? 9 : 5, life, dmg: m.atk, color: orb ? '200,120,255' : '230,200,150', arrow: !orb
+      r: orb ? 9 : 5, life, dmg: atkOf(m), color: orb ? '200,120,255' : '230,200,150', arrow: !orb
     });
+  }
+  // 주술사: 5칸 안에 다친 적이 있는지
+  function healNeeded(m) {
+    const R = SK.heal.r * TILE;
+    for (const o of monsters) if (o.hp < o.maxHp * 0.8 && Math.abs(o.x - m.x) < R && Math.abs(o.y - m.y) < R && Math.hypot(o.x - m.x, o.y - m.y) < R) return true;
+    return false;
   }
   function updateMonsterAttack(m, dt, pdx, pdy, pd) {
     const k = m.def.kind, edge = pd - player.r - m.r, rangePx = m.def.range * TILE;
+    // ----- 댓글: 일반 적 스킬 (기본 공격보다 먼저, 스킬마다 쿨타임) -----
+    if (m.state === 'wander' && m.skCd <= 0 && !m.minion && m.lv >= SK.minLv) {
+      const id = m.def.id, et = edge / TILE;
+      if (id === 'squirrel' && et > 1.5 && et < SK.acorn.range) { m.state = 'toss'; m.st = 0; }
+      else if (id === 'slime' && et > 0.8 && et < SK.leap.range) { m.state = 'leapWind'; m.st = 0; m.tx = player.x; m.ty = player.y; }
+      else if (id === 'wolf' && et < SK.howl.range) { m.state = 'howl'; m.st = 0; }
+      else if (id === 'shaman' && et < SK.heal.look) { if (healNeeded(m)) { m.state = 'heal'; m.st = 0; } else m.skCd = 0.5; }
+    }
+    if (m.state === 'toss') {
+      // 다람쥐: 도토리 던지기
+      m.st += dt; m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
+      if (m.st >= SK.acorn.wind) {
+        const a = Math.atan2(pdy, pdx), sp = SK.acorn.speed;
+        enemyShots.push({ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          r: 6, life: (SK.acorn.range + 2) * TILE / sp, dmg: Math.round(atkOf(m) * SK.acorn.mul), color: '190,130,70' });
+        m.state = 'wander'; m.skCd = SK.acorn.cd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, 0.6);
+      }
+      return true;
+    }
+    if (m.state === 'leapWind') {
+      // 슬라임: 점프 덮치기 — 예고 원(내가 있던 자리)을 보여 준 뒤
+      m.st += dt;
+      const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy) || 1; m.vx = dx / d; m.vy = dy / d;
+      if (m.st >= SK.leap.wind) { m.state = 'leap'; m.st = 0; m.lx = m.x; m.ly = m.y; }
+      return true;
+    }
+    if (m.state === 'leap') {
+      // 날아가서 내려앉을 때 원 안에 있으면 피해
+      m.st += dt;
+      const t = Math.min(1, m.st / SK.leap.dur);
+      m.x = m.lx + (m.tx - m.lx) * t; m.y = m.ly + (m.ty - m.ly) * t;
+      if (t >= 1) {
+        if (Math.hypot(player.x - m.tx, player.y - m.ty) < SK.leap.r * TILE + player.r * 0.6) hurtPlayer(atkOf(m) * SK.leap.mul, m.x, m.y);
+        poofs.push({ x: m.x, y: m.y, t: 0 });
+        m.state = 'wander'; m.skCd = SK.leap.cd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, 0.8);
+      }
+      return true;
+    }
+    if (m.state === 'howl') {
+      // 늑대: 울부짖기 — 주변 적이 5초 동안 빨라지고 세짐
+      m.st += dt; m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
+      if (m.st >= SK.howl.wind) {
+        const R = SK.howl.r * TILE;
+        for (const o of monsters) if (Math.hypot(o.x - m.x, o.y - m.y) < R) o.buffT = SK.howl.dur;
+        monRings.push({ x: m.x, y: m.y, t: 0, r: R, color: '255,170,80' });
+        floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '울부짖기!', color: '255,170,80' });
+        m.state = 'wander'; m.skCd = SK.howl.cd;
+      }
+      return true;
+    }
+    if (m.state === 'heal') {
+      // 주술사: 치유 포자 — 주변 적 회복 (보스는 조금만)
+      m.st += dt;
+      if (m.st >= SK.heal.wind) {
+        const R = SK.heal.r * TILE;
+        for (const o of monsters) if (o.hp < o.maxHp && Math.hypot(o.x - m.x, o.y - m.y) < R) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * (o.def.boss ? SK.heal.boss : SK.heal.pct));
+        monRings.push({ x: m.x, y: m.y, t: 0, r: R, color: '120,230,120' });
+        floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '치유 포자!', color: '120,230,120' });
+        m.state = 'wander'; m.skCd = SK.heal.cd;
+      }
+      return true;
+    }
     if (m.state === 'wander' && m.atkCd <= 0) {
       if (k === 'melee' && edge < rangePx) { m.state = 'windup'; m.st = 0; m.dealt = false; m.ax = pdx / (pd || 1); m.ay = pdy / (pd || 1); }
       else if (k === 'arrow' && edge < rangePx) { m.state = 'aim'; m.st = 0; }
@@ -1608,20 +1814,26 @@
       const hb = hitboxOf(m);
       if (!m.dealt && Math.hypot(player.x - hb.x, player.y - hb.y) < hb.r + player.r) {
         m.dealt = true;
-        hurtPlayer(m.atk, m.x, m.y);
+        hurtPlayer(atkOf(m), m.x, m.y);
       }
       if (m.st >= ATK.active) { m.state = 'wander'; m.atkCd = ATK.cooldown; m.turn = 0.5 + Math.random(); }
       return true;
     }
     if (m.state === 'aim') {
       m.st += dt; m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
-      if (m.st >= ARROW.wind) { enemyFire(m); m.state = 'wander'; m.atkCd = m.final ? 1.2 : ARROW.cd; }
+      if (m.st >= ARROW.wind) {
+        m.shots = (m.shots || 0) + 1;
+        // 고블린 궁수: 3번째마다 3연발
+        if (m.def.id === 'archer' && m.shots % SK.volley.every === 0) for (let s = -1; s <= 1; s++) enemyFire(m, s * SK.volley.spread);
+        else enemyFire(m);
+        m.state = 'wander'; m.atkCd = m.final ? 1.2 : ARROW.cd;
+      }
       return true;
     }
     if (m.state === 'cast') {
       m.st += dt;
       if (m.st >= POOL.wind) {
-        pools.push({ x: m.tx, y: m.ty, r: POOL.r * TILE, t: 0, life: POOL.life, dmg: m.atk });
+        pools.push({ x: m.tx, y: m.ty, r: POOL.r * TILE, t: 0, life: POOL.life, dmg: atkOf(m) });
         m.state = 'wander'; m.atkCd = POOL.cd;
       }
       return true;
@@ -1635,10 +1847,10 @@
     }
     if (m.state === 'charge') {
       m.st += dt;
-      m.x += Math.cos(m.aim) * CHARGE.speed * TILE * dt;
-      m.y += Math.sin(m.aim) * CHARGE.speed * TILE * dt;
-      if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r) { m.dealt = true; hurtPlayer(m.atk, m.x, m.y); }
-      if (m.st >= CHARGE.dur) { m.state = 'wander'; m.atkCd = CHARGE.cd; m.turn = 0.3; }
+      m.x += Math.cos(m.aim) * CHARGE.speed * TILE * dt * (m.rage ? SK.rage.spd : 1);
+      m.y += Math.sin(m.aim) * CHARGE.speed * TILE * dt * (m.rage ? SK.rage.spd : 1);
+      if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r) { m.dealt = true; hurtPlayer(atkOf(m), m.x, m.y); }
+      if (m.st >= CHARGE.dur) { m.state = 'wander'; m.atkCd = CHARGE.cd * (m.rage ? SK.rage.cd : 1); m.turn = 0.3; }
       return true;
     }
     return false;
@@ -1874,6 +2086,9 @@
   // ===== 업데이트 =====
   function update(dt) {
     const inp = getInput();
+    // 플레이 시간 · 최종 보스가 깨어나는 순간 알림
+    play.t += dt;
+    if (!play.lordWoke && lordAwake()) { play.lordWoke = true; banner.text = '⚠ 숲의 군주가 깨어났다!'; banner.t = 3.5; banner.color = '255,120,90'; }
     const mag = Math.hypot(inp.x, inp.y);
     player.moving = mag > 0.05;
 
@@ -1926,9 +2141,9 @@
     skill.fx = Math.max(0, skill.fx - dt * 3);
     weapon.fx = Math.max(0, weapon.fx - dt * 1.2);
 
-    // 30초마다 강화 선택
-    pick.t += dt;
-    if (pick.t >= PICK.every) { pick.t -= PICK.every; openPick(); return; }
+    // 레벨이 오르면 능력 선택 (한꺼번에 여러 번 오르면 차례로) — 전에는 30초마다
+    lv.fx = Math.max(0, lv.fx - dt * 1.5);
+    if (pick.pending > 0) { pick.pending--; openPick(); return; }
 
     // 출현: 1초마다 굴림
     spawner.t += dt;
@@ -1941,7 +2156,7 @@
       const b = bullets[i];
       if (b.homing) {
         // 유도탄: 가까운 몬스터 쪽으로 방향을 틈
-        let best = null, bd = 380;
+        let best = null, bd = HOMING_SHOT.range;
         for (const m of monsters) {
           if (b.hits && b.hits.includes(m)) continue;
           const d = Math.hypot(m.x - b.x, m.y - b.y);
@@ -1951,7 +2166,7 @@
           let cur = Math.atan2(b.vy, b.vx);
           const want = Math.atan2(best.y - b.y, best.x - b.x);
           const diff = ((want - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          const turn = 10 * dt;
+          const turn = HOMING_SHOT.turn * dt;
           cur += Math.max(-turn, Math.min(turn, diff));
           b.vx = Math.cos(cur) * b.spd; b.vy = Math.sin(cur) * b.spd;
         }
@@ -1965,7 +2180,7 @@
           if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
             damageMonster(m, b.dmg, b.vx / b.spd * 6, b.vy / b.spd * 6);
             if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
-            if (b.pierce > 0) { b.pierce--; b.hits.push(m); }
+            if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
             else dead = true;
             break;
           }
@@ -1977,6 +2192,7 @@
     // 잭팟: 회전 칼날
     if (pick.bladeN > 0) {
       pick.bladeA += dt * BLADE.spin;
+      const bladeDmg = effectiveCP() * BLADE.mul;
       for (const m of monsters.slice()) {
         m.bladeCd = Math.max(0, (m.bladeCd || 0) - dt);
         if (m.bladeCd > 0) continue;
@@ -1986,7 +2202,7 @@
           if (Math.hypot(m.x - bx, m.y - by) < m.r + BLADE.r) {
             m.bladeCd = BLADE.cd;
             const dx = m.x - player.x, dy = m.y - player.y, d = Math.hypot(dx, dy) || 1;
-            damageMonster(m, playerDmg(), dx / d * 6, dy / d * 6);
+            damageMonster(m, bladeDmg, dx / d * 6, dy / d * 6);
             break;
           }
         }
@@ -2012,7 +2228,7 @@
             }
             pts.push({ x: m.x, y: m.y });
             bolts.push({ pts, t: 0 });
-            damageMonster(m, playerDmg() * BOLT.mul, 0, 0);
+            damageMonster(m, effectiveCP() * BOLT.mul, 0, 0);
           }
         } else pick.boltT = 0.2;
       }
@@ -2028,8 +2244,9 @@
       if (pick.regenT >= ev) {
         pick.regenT -= ev;
         if (player.hp < player.maxHp) {
-          player.hp = Math.min(player.maxHp, player.hp + PICK.regenAmt);
-          floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '+' + PICK.regenAmt, color: '90,220,190' });
+          const amt = regenAmt();
+          player.hp = Math.min(player.maxHp, player.hp + amt);
+          floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '+' + amt, color: '90,220,190' });
         }
       }
     }
@@ -2056,6 +2273,8 @@
       m.t += dt;
       m.hit = Math.max(0, m.hit - dt);
       m.atkCd = Math.max(0, m.atkCd - dt);
+      m.skCd = Math.max(0, m.skCd - dt);
+      if (m.buffT > 0) m.buffT -= dt;
       if (m.slamFx) m.slamFx = Math.max(0, m.slamFx - dt * 2.5);
       // 넉백으로 밀려남
       if (m.kbx || m.kby) {
@@ -2079,8 +2298,8 @@
         if (m.final) {
           // 최종 보스는 플레이어를 쫓아옴
           m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
-          m.x += m.vx * m.speed * dt;
-          m.y += m.vy * m.speed * dt;
+          m.x += m.vx * spdOf(m) * dt;
+          m.y += m.vy * spdOf(m) * dt;
         } else {
           m.turn -= dt;
           if (m.turn <= 0) {
@@ -2088,8 +2307,8 @@
             m.vx = Math.cos(a); m.vy = Math.sin(a);
             m.turn = 1 + Math.random() * 2.5;
           }
-          m.x += m.vx * m.speed * dt;
-          m.y += m.vy * m.speed * dt;
+          m.x += m.vx * spdOf(m) * dt;
+          m.y += m.vy * spdOf(m) * dt;
         }
         if (Math.abs(m.vx) > 0.15) m.face = m.vx < 0 ? -1 : 1;
       }
@@ -2100,6 +2319,14 @@
     // 보스 원거리 탄 이동 + 플레이어 명중
     for (let i = enemyShots.length - 1; i >= 0; i--) {
       const s = enemyShots[i];
+      if (s.homing) {
+        // 군주의 유도 마력구: 천천히 방향을 틀어 나를 따라옴
+        const want = Math.atan2(player.y - s.y, player.x - s.x), sp = Math.hypot(s.vx, s.vy);
+        let cur = Math.atan2(s.vy, s.vx);
+        const diff = ((want - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI, turn = HOMING.turn * dt;
+        cur += Math.max(-turn, Math.min(turn, diff));
+        s.vx = Math.cos(cur) * sp; s.vy = Math.sin(cur) * sp;
+      }
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
       let gone = s.life <= 0 || s.x < 0 || s.y < 0 || s.x > WORLD.w || s.y > WORLD.h;
       if (!gone && Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
@@ -2119,7 +2346,17 @@
       if (p.t > 0.3 && Math.hypot((player.x - p.x) / p.r, (player.y - p.y) / (p.r * 0.7)) < 1) hurtPlayer(p.dmg, p.x, p.y);
       if (p.t >= p.life) pools.splice(i, 1);
     }
-    for (const list of [corpses, waves, shocks])
+    // 트렌트 뿌리 가시: 예고가 끝나는 순간 솟아오름 (그때 원 안에 있으면 피해)
+    for (let i = rootSpikes.length - 1; i >= 0; i--) {
+      const sp = rootSpikes[i];
+      sp.t += dt;
+      if (!sp.hit && sp.t >= sp.wind) {
+        sp.hit = true;
+        if (Math.hypot(player.x - sp.x, player.y - sp.y) < sp.r + player.r * 0.6) hurtPlayer(sp.dmg, sp.x, sp.y);
+      }
+      if (sp.t >= sp.wind + 0.45) rootSpikes.splice(i, 1);
+    }
+    for (const list of [corpses, waves, shocks, monRings])
       for (let i = list.length - 1; i >= 0; i--) { list[i].t += dt; if (list[i].t > 0.6) list.splice(i, 1); }
     // 도감: 화면에 들어온 적은 '만남' → 정보 공개
     for (const m of monsters) {
@@ -2140,7 +2377,7 @@
       }
       if (Math.hypot(it.x - player.x, it.y - player.y) < player.r + it.r) {
         items.splice(i, 1);
-        eatItem();
+        eatItem(it);
       }
     }
     // 전리품 줍기 (닿으면 주움)
@@ -2385,16 +2622,22 @@
   function monFrame(m) {
     const sp = enemySprite(m.def);
     if (m.hit > 0.06) return sp.hit;   // 피격: 흰색 번쩍임
-    const walking = (m.state === 'wander' && m.stun <= 0 && !m.pat) || m.state === 'charge';
+    const walking = (m.state === 'wander' && m.stun <= 0 && !m.pat) || m.state === 'charge' || m.state === 'leap';
     return walking ? sp.move[Math.floor(m.t * (m.state === 'charge' ? 16 : 8)) % 4] : sp.idle[Math.floor(m.t * 2.5) % 2];
   }
   function drawMonsterBody(m) {
     const sx = m.x - cam.x, sy = m.y - cam.y;
     let ox = 0, oy = 0;
-    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind') {
+    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal') {
       ox = (Math.random() - 0.5) * 3; oy = (Math.random() - 0.5) * 3;
       if (m.state === 'windup') { ox -= m.ax * 4 * (m.st / ATK.windup); oy -= m.ay * 4 * (m.st / ATK.windup); }
     } else if (m.state === 'attack') { ox = m.ax * 10; oy = m.ay * 10; }
+    else if (m.state === 'leap') oy = -Math.sin(Math.PI * Math.min(1, m.st / SK.leap.dur)) * 44;   // 슬라임 점프
+    if (m.rage || m.buffT > 0) {
+      // 분노·광폭화(빨강) / 울부짖기 강화(주황) 빛
+      ctx.fillStyle = m.rage ? `rgba(255,50,40,${0.22 + 0.1 * Math.sin(m.t * 10)})` : 'rgba(255,170,80,0.22)';
+      ctx.beginPath(); ctx.arc(sx, sy, m.r + 10, 0, Math.PI * 2); ctx.fill();
+    }
     if (m.boss && m.summonFx > 0) {
       ctx.strokeStyle = `rgba(255,90,60,${m.summonFx})`; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(sx, sy, m.r + 8 + (1 - m.summonFx) * 50, 0, Math.PI * 2); ctx.stroke();
@@ -2431,14 +2674,15 @@
         ctx.fillStyle = gc; ctx.fillRect(sx - bw / 2, by0, bw * k, bh);
         ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(sx - bw / 2, by0, bw * k, bh * 0.4);
         ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(sx - bw / 2 - 1, by0 - 1, bw + 2, bh + 2);
-        const label = m.def.name + (m.final ? ' · 최종 보스' : ' · 중간 보스');
+        const label = 'Lv.' + m.lv + ' ' + m.def.name + (m.final ? ' · 최종 보스' : ' · 중간 보스');
         ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(label, sx, by0 - 11);
         ctx.fillStyle = gc; ctx.fillText(label, sx, by0 - 11);
       } else {
+        const label = 'Lv.' + m.lv + ' ' + m.def.name;
         ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(m.def.name, sx, top - 8);
-        ctx.fillStyle = gc; ctx.fillText(m.def.name, sx, top - 8);
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(label, sx, top - 8);
+        ctx.fillStyle = gc; ctx.fillText(label, sx, top - 8);
         if (m.hp < m.maxHp) {
           const bw = 34, by0 = top - 2;
           ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - bw / 2, by0, bw, 4);
@@ -2457,7 +2701,7 @@
       const pop = Math.min(1, it.t / 0.2);
       if (pop <= 0) continue;
       const bob = Math.round(Math.sin(it.t * 4) * 3);
-      ctx.fillStyle = `rgba(255,120,70,${0.22 + 0.1 * Math.sin(it.t * 6)})`;
+      ctx.fillStyle = `rgba(90,180,255,${0.22 + 0.1 * Math.sin(it.t * 6)})`;
       ctx.beginPath(); ctx.arc(sx, sy - 4 + bob, it.r * 1.9 * pop, 0, Math.PI * 2); ctx.fill();
       drawPxC(iconCv('orb'), sx, sy - 4 + bob, pop < 1 ? 1 : 2);
     }
@@ -2624,7 +2868,7 @@
     }
     // 공중에 떠 있는 것 (총알 · 보스 탄 · 회전 칼날) — 바닥에 옅은 그림자
     if (bullets.length) {
-      const lw = 4 + Math.min(power.level, 8);
+      const lw = 4 + Math.min(Math.floor((lv.n - 1) / 4), 8);
       ctx.strokeStyle = 'rgba(0,0,0,0.16)'; ctx.lineWidth = lw * 0.8; ctx.lineCap = 'round';
       ctx.beginPath();
       for (const b of bullets) {
@@ -2703,6 +2947,33 @@
     ctx.fillStyle = '#4a3418';
     ctx.fillText(pet.say, sx, bt + bh / 2 + 1);
     ctx.globalAlpha = 1;
+  }
+
+  // 트렌트 뿌리 가시: 예고 원(점점 참) → 솟아오른 가시
+  function drawSpikes() {
+    for (const p of rootSpikes) {
+      const sx = p.x - cam.x, sy = p.y - cam.y;
+      if (sx < -80 || sy < -80 || sx > W + 80 || sy > H + 80) continue;
+      ctx.save();
+      if (p.t < p.wind) {
+        const k = p.t / p.wind;
+        ctx.fillStyle = 'rgba(120,80,30,0.18)';
+        ctx.beginPath(); ctx.arc(sx, sy, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,60,50,0.3)';
+        ctx.beginPath(); ctx.arc(sx, sy, p.r * k, 0, Math.PI * 2); ctx.fill();
+        ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,80,70,0.9)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, p.r, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const k = (p.t - p.wind) / 0.45, h = 26 * (1 - k * 0.6);
+        ctx.globalAlpha = Math.max(0, 1 - k * 0.8);
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.257 + 0.4, ox = Math.cos(a) * p.r * 0.5, oy = Math.sin(a) * p.r * 0.35;
+          ctx.fillStyle = PAL.d; ctx.beginPath(); ctx.moveTo(sx + ox - 7, sy + oy); ctx.lineTo(sx + ox, sy + oy - h); ctx.lineTo(sx + ox + 7, sy + oy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = PAL.B; ctx.beginPath(); ctx.moveTo(sx + ox - 3, sy + oy); ctx.lineTo(sx + ox, sy + oy - h * 0.8); ctx.lineTo(sx + ox + 1, sy + oy); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
   }
 
   function drawBossTelegraphs() {
@@ -2839,9 +3110,9 @@
   }
 
   function drawBanner() {
-    if (banner.t <= 0) return;
+    if (banner.t <= 0 || pick.open) return;   // 능력 선택 화면에는 같은 '레벨 업' 제목이 있어서 겹치지 않게 숨김
     const a = Math.min(1, banner.t / 0.5);
-    ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+    fitText(banner.text, W - 24, 26, true);   // 긴 문구는 화면 폭에 맞게 줄임
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const y = safeTop + 236;   // 오른쪽 위 버튼 4개 아래
     ctx.lineWidth = 6; ctx.strokeStyle = `rgba(0,0,0,${0.75 * a})`;
@@ -2852,7 +3123,7 @@
 
   function drawHitboxes() {
     for (const m of monsters) {
-      if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind') { drawRangedTele(m); continue; }
+      if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'leap' || m.state === 'howl' || m.state === 'heal') { drawRangedTele(m); continue; }
       if (m.state !== 'windup' && m.state !== 'attack') continue;
       const hb = hitboxOf(m);
       const sx = hb.x - cam.x, sy = hb.y - cam.y;
@@ -2896,6 +3167,25 @@
       ctx.beginPath(); ctx.ellipse(tx, ty, R * k, R * 0.7 * k, 0, 0, Math.PI * 2); ctx.fill();
       ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(200,120,255,0.9)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(tx, ty, R, R * 0.7, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (m.state === 'toss') {
+      // 다람쥐 도토리: 갈색 점선
+      ctx.strokeStyle = `rgba(200,140,70,${0.35 + 0.5 * (m.st / SK.acorn.wind)})`; ctx.lineWidth = 2; ctx.setLineDash([4, 6]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(player.x - cam.x, player.y - cam.y); ctx.stroke();
+    } else if (m.state === 'leapWind' || m.state === 'leap') {
+      // 슬라임 점프: 내려앉을 자리 원이 점점 참
+      const k = m.state === 'leap' ? 1 : m.st / SK.leap.wind, R = SK.leap.r * TILE, tx = m.tx - cam.x, ty = m.ty - cam.y;
+      ctx.fillStyle = 'rgba(255,60,50,0.12)';
+      ctx.beginPath(); ctx.arc(tx, ty, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,60,50,0.3)';
+      ctx.beginPath(); ctx.arc(tx, ty, R * k, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,80,70,0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(tx, ty, R, 0, Math.PI * 2); ctx.stroke();
+    } else if (m.state === 'howl' || m.state === 'heal') {
+      // 늑대 울부짖기(주황) · 주술사 치유 포자(초록): 퍼질 범위가 모여듦
+      const k = m.st / (m.state === 'howl' ? SK.howl.wind : SK.heal.wind), R = (m.state === 'howl' ? SK.howl.r : SK.heal.r) * TILE;
+      ctx.strokeStyle = m.state === 'howl' ? `rgba(255,170,80,${0.3 + 0.5 * k})` : `rgba(120,230,120,${0.3 + 0.5 * k})`;
+      ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(sx, sy, R * (1 - 0.7 * k) + m.r, 0, Math.PI * 2); ctx.stroke();
     } else if (m.state === 'cwind') {
       const len = CHARGE.speed * TILE * CHARGE.dur;
       ctx.translate(sx, sy); ctx.rotate(m.aim);
@@ -3007,6 +3297,9 @@
     laser.on = false;
   }
   function closeMenu() { menu.open = false; }
+  function equipFromMenu(it) {
+    if (toggleEquip(it) === false) { menuMsg('Lv.' + GRADE_REQ[itemGrade(it)] + '부터 장착할 수 있어요 (지금 Lv.' + lv.n + ')', '255,200,120'); menu.shake = 1; }
+  }
   function menuMsg(text, color) { menu.msg = text; menu.msgColor = color || '255,255,255'; menu.msgT = 1.8; }
   function updateMenuUi(dt) {
     menu.openT += dt;
@@ -3037,8 +3330,8 @@
     const need = RECIPES[gi][si], gold = CRAFT_GOLD[gi], lack = [];
     for (const k in need) if (inv.mats[k] < need[k]) lack.push(k);
     const heartOk = gi < 5 || ((need.heart || 0) >= 1 && inv.mats.heart >= 1);   // Mythic 방어구는 군주의 심장이 꼭 1개 이상
-    const goldOk = wallet.gold >= gold;
-    return { need, gold, lack, goldOk, heartOk, ok: !lack.length && goldOk && heartOk };
+    const goldOk = wallet.gold >= gold, lvOk = gradeReqOk(gi);
+    return { need, gold, lack, goldOk, heartOk, lvOk, ok: !lack.length && goldOk && heartOk && lvOk };
   }
   function doCraft() {
     const si = menu.cs, gi = menu.cg, c = craftCheck(si, gi);
@@ -3104,13 +3397,14 @@
   }
 
   // ----- 장비 탭 -----
+  function reqText(it) { const g = itemGrade(it); return 'Lv.' + GRADE_REQ[g] + '부터 장착' + (gradeReqOk(g) ? '' : ' (지금 Lv.' + lv.n + ')'); }
   function itemLines(it) {
     if (it.type === 'wpn') {
       const s = wStat(it), sk = it.def.skill ? SKILLS[it.def.skill] : null;
       return [KIND_NAME[it.def.kind] + ' · 대미지 ' + s.dmg + ' × ' + s.cnt + '발 · 공속 ' + s.rate + '/초 · 명중 ' + it.def.acc,
-        '전투력 ' + fmtCP(weaponCP(it.def, it.lv)) + (sk ? '  ·  스킬 ' + sk.name + ' (쿨 ' + sk.cd + '초): ' + sk.desc : '')];
+        reqText(it) + ' · 전투력 ' + fmtCP(weaponCP(it.def, it.lv)) + (sk ? '  ·  스킬 ' + sk.name + ' (쿨 ' + sk.cd + '초): ' + sk.desc : '')];
     }
-    if (it.type === 'arm') return ['방어력 ' + armorDef(it.slot, it.grade, it.lv) + '  (0강 ' + armorDef0(it.slot, it.grade) + ', 10강 ' + armorDef0(it.slot, it.grade) * 3 + ')'];
+    if (it.type === 'arm') return [reqText(it) + ' · 방어력 ' + armorDef(it.slot, it.grade, it.lv) + '  (0강 ' + armorDef0(it.slot, it.grade) + ', 10강 ' + armorDef0(it.slot, it.grade) * 3 + ')'];
     return [it.def.desc + '  ·  강화할 수 없음'];
   }
   function drawEquipTab(y0) {
@@ -3134,7 +3428,7 @@
     });
     // 능력치
     let y = y0 + Math.max(112, 2 * (cell + 18)) + 14;
-    const st = 'HP ' + player.hp + '/' + player.maxHp + ' · 방어 ' + totalDefense() + ' · 전투력 ' + fmtCP(weaponCP(equip.weapon.def, equip.weapon.lv)) +
+    const st = 'Lv.' + lv.n + ' · HP ' + player.hp + '/' + player.maxHp + ' · 방어 ' + totalDefense() + ' · 전투력 ' + fmtCP(weaponCP(equip.weapon.def, equip.weapon.lv)) +
       ' · 이동 +' + Math.round(accSum('spd') * 100) + '% · 골드 +' + Math.round(goldBonus() * 100) + '%';
     fitText(st, W - pad * 2, 13, true);
     ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(st, pad, y);
@@ -3159,6 +3453,11 @@
       iconBox(it ? itemIcon(it) : null, it ? itemGrade(it) : -1, x, yy, size, idx === menu.sel && !!it);
       if (!it) continue;
       if (isEquipped(it)) { ctx.fillStyle = '#ffd24a'; ctx.fillRect(x + 3, yy + 3, 14, 14); mtext('E', x + 10, yy + 10, 11, '#3a2400', 'center'); }
+      else if (it.type !== 'acc' && !gradeReqOk(itemGrade(it))) {
+        // 착용 레벨이 안 되는 장비: 어둡게 + 필요 레벨
+        ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(x + 2, yy + 2, size - 4, size - 4);
+        mtext('Lv.' + GRADE_REQ[itemGrade(it)], x + size / 2, yy + size / 2, 12, '#ff8a7a', 'center');
+      }
       if (it.lv) mtext('+' + it.lv, x + size - 4, yy + size - 9, 11, '#ffe9a0', 'right');
       menuHit({ x, y: yy, w: size, h: size }, () => { menu.sel = idx; });
     }
@@ -3183,8 +3482,9 @@
     ctx.textAlign = 'left'; ctx.fillStyle = gc; ctx.fillText(itemName(it) + (it.lv ? ' +' + it.lv : ''), pad + 72, y + 20);
     mtext(GRADES[itemGrade(it)].name, pad + 72, y + 40, 12, gc);
     itemLines(it).forEach((ln, i) => { fitText(ln, W - pad * 2 - 20, 12, false); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.fillText(ln, pad + 10, y + 74 + i * 17); });
-    const eq = isEquipped(it), lbl = it.type === 'wpn' ? (eq ? '들고 있음' : '장착하기') : (eq ? '해제하기' : '장착하기');
-    mbtn({ x: W - pad - 104, y: y + 30, w: 94, h: 32 }, lbl, false, !(it.type === 'wpn' && eq), () => { if (!(it.type === 'wpn' && eq)) toggleEquip(it); }, 14, !eq);
+    const eq = isEquipped(it), lvOk = it.type === 'acc' || gradeReqOk(itemGrade(it));
+    const lbl = it.type === 'wpn' ? (eq ? '들고 있음' : lvOk ? '장착하기' : 'Lv.' + GRADE_REQ[itemGrade(it)] + ' 필요') : (eq ? '해제하기' : lvOk ? '장착하기' : 'Lv.' + GRADE_REQ[itemGrade(it)] + ' 필요');
+    mbtn({ x: W - pad - 104, y: y + 30, w: 94, h: 32 }, lbl, false, !(it.type === 'wpn' && eq) && (eq || lvOk), () => { if (!(it.type === 'wpn' && eq)) equipFromMenu(it); }, 14, !eq && lvOk);
   }
 
   // ----- 대장간 탭 (강화 / 제작) -----
@@ -3259,7 +3559,7 @@
     ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, y + 1, W - pad * 2 - 2, boxH - 2);
     const name = GRADES[gi].name + ' ' + ARMOR_PREFIX[gi] + ' ' + slot.name;
     mtext(name, pad + 12, y + 20, 17, gc);
-    mtext('방어력 ' + armorDef0(slot.key, gi) + ' (10강 ' + armorDef0(slot.key, gi) * 3 + ')', pad + 12, y + 44, 13, 'rgba(255,255,255,0.8)', 'left', false);
+    mtext('방어력 ' + armorDef0(slot.key, gi) + ' (10강 ' + armorDef0(slot.key, gi) * 3 + ') · Lv.' + GRADE_REQ[gi] + '부터', pad + 12, y + 44, 13, c.lvOk ? 'rgba(255,255,255,0.8)' : '#ff8a7a', 'left', false);
     let yy = y + 64;
     for (const k in c.need) {
       const have = inv.mats[k], need = c.need[k], m = MATS[k], short = have < need;
@@ -3275,7 +3575,7 @@
     if (gi === 5) { fitText('Mythic 방어구는 군주의 심장이 1개 이상 있어야 만들 수 있어요', W - pad * 2 - 16, 12, false); ctx.textAlign = 'center'; ctx.fillStyle = c.heartOk ? 'rgba(255,255,255,0.6)' : '#ff5a4a'; ctx.fillText('Mythic 방어구는 군주의 심장이 1개 이상 있어야 만들 수 있어요', W / 2, yy + 6); yy += 24; }
     yy += 14;
     const bx = W / 2 - 110 + Math.sin(menu.shake * 40) * 6 * menu.shake;
-    const why = c.ok ? '제작하기  ' + fmtG(c.gold) + 'G' : c.lack.length ? '재료 부족' : !c.heartOk ? '군주의 심장 필요' : '골드 부족';
+    const why = c.ok ? '제작하기  ' + fmtG(c.gold) + 'G' : !c.lvOk ? 'Lv.' + GRADE_REQ[gi] + ' 필요' : c.lack.length ? '재료 부족' : !c.heartOk ? '군주의 심장 필요' : '골드 부족';
     mbtn({ x: bx, y: yy, w: 220, h: 48 }, why, false, c.ok, doCraft, 18, true);
   }
 
@@ -3308,8 +3608,11 @@
     mtext(seen ? d.name : q, pad + 126, y + 22, 18, gc);
     mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : ' · 최종보스') : '') : q, pad + 126, y + 44, 13, gc);
     mtext('처치 수 ' + e.kills + '마리', pad + 126, y + 66, 13, 'rgba(255,255,255,0.85)', 'left', false);
-    mtext('출현 지역 ' + (seen ? '숲 (화산 지대에선 더 강해짐)' : q), pad + 126, y + 86, 12, 'rgba(255,255,255,0.7)', 'left', false);
-    const stats = [['HP', d.hp], ['공격력', d.atk], ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
+    const appear = d.boss === 'final' ? 'Lv.' + lordLevel() + (stage.n === 1 ? ' + 플레이 2시간부터 출현' : '부터 출현') : d.boss === 'mid' ? 'Lv.' + LEVEL.midLv + '부터 출현' : '내 레벨 ±1로 출현';
+    const info = seen ? appear + ' · 스킬 ' + d.skill : q;
+    fitText(info, W - pad * 2 - 136, 12, false); ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText(info, pad + 126, y + 86);
+    const L = d.boss === 'final' ? lordLevel() : d.boss === 'mid' ? lv.n + 1 : lv.n;
+    const stats = [['HP (Lv.' + L + ')', Math.round(enemyHp(d, L) * stage.hpMul)], ['공격력', Math.round(enemyAtk(d, L) * stageGrow(STAGE.dmgGrow))], ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
     let yy = y + 128;
     const colW = (W - pad * 2 - 20) / 3;
     stats.forEach(([k, v], i) => {
@@ -3343,7 +3646,7 @@
       else if (k === 'right') menu.sel = Math.min(len - 1, menu.sel + 1);
       else if (k === 'up') menu.sel = Math.max(0, menu.sel - menu.cols);
       else if (k === 'down') menu.sel = Math.min(len - 1, menu.sel + menu.cols);
-      else if (go && bag[menu.sel] && !(bag[menu.sel].type === 'wpn' && isEquipped(bag[menu.sel]))) toggleEquip(bag[menu.sel]);
+      else if (go && bag[menu.sel] && !(bag[menu.sel].type === 'wpn' && isEquipped(bag[menu.sel]))) equipFromMenu(bag[menu.sel]);
       menu.page = Math.floor(menu.sel / menu.perPage);
     } else if (menu.tab === 'forge') {
       if (n === 1) menu.sub = 'enh';
@@ -3430,7 +3733,7 @@
     ctx.font = '12px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     const pct = n => Math.round(n * 100) + '%';
-    ctx.fillText('일반 ' + pct(1 - GACHA.rare - GACHA.legend) + ' · 희귀 ' + pct(GACHA.rare) + ' · 전설 ' + pct(GACHA.legend), cx, L.rateY);
+    ctx.fillText('일반 ' + pct(1 - GACHA.rare - GACHA.legend) + ' · 희귀 ' + pct(GACHA.rare) + ' · 전설 ' + pct(GACHA.legend) + ' · 뽑을 때마다 가격 +' + pct(GACHA.grow - 1), cx, L.rateY);
 
     // 뽑기 기계 — 유리 돔 + 캡슐
     const mx = cx + (rolling ? Math.sin(now * 60) * 2 : 0);
@@ -3516,10 +3819,10 @@
       } else {
         ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.fillText('골드 ' + GACHA.cost + 'G로 한 번 뽑아요', cx, c.y + 38);
+        ctx.fillText('골드 ' + gachaCost() + 'G로 한 번 뽑아요', cx, c.y + 38);
         ctx.font = '13px system-ui, -apple-system, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.6)';
-        ctx.fillText('공격력 아이템 · 능력 · 무기 · 잭팟 능력', cx, c.y + 64);
+        ctx.fillText('경험치 물약 · 능력 · 무기 강화 · 잭팟 능력', cx, c.y + 64);
       }
     }
     // 전설이면 크게 표시
@@ -3550,7 +3853,7 @@
       ctx.fillText('키보드: Space 뽑기 · G 닫기', cx, L.msgY);
     }
     // 뽑기 버튼
-    const db = L.drawBtn, afford = wallet.gold >= GACHA.cost;
+    const db = L.drawBtn, afford = wallet.gold >= gachaCost();
     const dbx = db.x + Math.sin(gacha.shake * 40) * 6 * gacha.shake;
     cardShadow(dbx, db.y, db.w, db.h);
     ctx.fillStyle = rolling ? 'rgba(90,80,110,0.8)' : afford ? 'rgba(160,100,245,0.95)' : 'rgba(95,80,120,0.8)';
@@ -3562,7 +3865,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.fillText('뽑는 중…', dbx + db.w / 2, db.y + db.h / 2 + 1);
     } else {
-      const label = show ? '한 번 더 뽑기' : '뽑기', cost = String(GACHA.cost);
+      const label = show ? '한 번 더 뽑기' : '뽑기', cost = String(gachaCost());
       const tw = ctx.measureText(label).width;
       ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
       const cw2 = ctx.measureText(cost).width;
@@ -3630,7 +3933,7 @@
   }
 
   function drawHud() {
-    const text = '전투력 ' + fmtPower(effectiveCP());
+    const text = 'Lv.' + lv.n + '  전투력 ' + fmtPower(effectiveCP());
     const size = 17 + power.flash * 6;
     ctx.font = `bold ${size}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'left';
@@ -3657,8 +3960,20 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillText('체력 ' + player.hp + ' / ' + player.maxHp + '  ·  방어 ' + totalDefense(), x + 12 + bw / 2, hy + 5 + bh / 2 + 1);
 
+    // 경험치 (다음 레벨까지)
+    const ey = hy + bh + 10 + 4, eh = 12, ek = lv.n >= LEVEL.max ? 1 : Math.min(1, lv.exp / expNeed(lv.n));
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(x, ey, bw + 24, eh + 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.fillRect(x + 12, ey + 4, bw, eh);
+    ctx.fillStyle = lv.fx > 0 ? '#ffffff' : '#4fb4ff';
+    ctx.fillRect(x + 12, ey + 4, bw * ek, eh);
+    ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('경험치 ' + Math.floor(ek * 100) + '%  (Lv.' + (lv.n + 1) + '까지)', x + 12 + bw / 2, ey + 4 + eh / 2 + 1);
+
     // 무기 (등급 색 + 강화 수치)
-    const wy = hy + bh + 10 + 6;
+    const wy = ey + eh + 8 + 6;
     const wd = equip.weapon.def;
     const wtext = '무기 ' + wd.name + ' +' + equip.weapon.lv;
     ctx.font = `bold ${14 + weapon.fx * 4}px system-ui, -apple-system, sans-serif`;
@@ -3681,7 +3996,7 @@
     ctx.fillText(ct, W - 24, cby + 18);
     // 버튼: 대장간 · 뽑기 · 장비 · 도감 (할 수 있는 게 있으면 반짝임)
     HUD_BTNS.forEach((b, i) => {
-      const r = hudBtnRect(i), ready = i === 0 ? canForgeAny() : i === 1 ? wallet.gold >= GACHA.cost : true;
+      const r = hudBtnRect(i), ready = i === 0 ? canForgeAny() : i === 1 ? wallet.gold >= gachaCost() : true;
       if (ready && i < 2) {
         ctx.fillStyle = i === 0 ? `rgba(255,214,90,${0.25 + 0.2 * Math.sin(performance.now() / 180)})` : `rgba(190,130,255,${0.25 + 0.2 * Math.sin(performance.now() / 180 + 1.5)})`;
         ctx.fillRect(r.x - 4, r.y - 4, r.w + 8, r.h + 8);
@@ -3693,7 +4008,7 @@
       ctx.fillText(b.label, r.x + r.w / 2, r.y + r.h / 2 - 1);
     });
     // 스테이지 (왼쪽, 무기 아래)
-    const th = stageTheme(), stx = '스테이지 ' + stage.n + ' · ' + th.name;
+    const th = stageTheme(), stx = '스테이지 ' + stage.n + ' · ' + th.name + (lv.n >= lordLevel() && !lordAwake() ? ' · 군주 깨어나기까지 ' + lordWaitMin() + '분' : '');
     ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'left';
     const sw = ctx.measureText(stx).width + 24, sty = wy + 26 + 4;
@@ -3859,6 +4174,7 @@
     drawWorld();
     drawPortal();
     drawPools();
+    drawSpikes();
     drawBossTelegraphs();
     drawHitboxes();
     drawShadows();
@@ -3871,6 +4187,7 @@
     drawLaser();
     drawRings(waves, 0.3);
     drawRings(shocks, 0.45);
+    drawRings(monRings, 0.5);
     drawMonsterBars();
     drawPetTag();
     drawBullets();
@@ -3941,13 +4258,13 @@
       ctx.restore();
       ctx.font = '13px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = 'rgba(255,240,200,0.9)';
-      ctx.fillText('좋은 능력 하나를 고르세요 (키보드 1 · 2 · 3)', W / 2, rs[0].y - 18);
+      ctx.fillText('Lv.' + lv.n + ' 레벨 업 · 좋은 능력 하나를 고르세요 (키보드 1 · 2 · 3)', W / 2, rs[0].y - 18);
     } else {
       ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-      ctx.strokeText('강화 선택!', W / 2, rs[0].y - 44);
-      ctx.fillStyle = '#ffd65a';
-      ctx.fillText('강화 선택!', W / 2, rs[0].y - 44);
+      ctx.strokeText('레벨 업! Lv.' + lv.n, W / 2, rs[0].y - 44);
+      ctx.fillStyle = '#8fd8ff';
+      ctx.fillText('레벨 업! Lv.' + lv.n, W / 2, rs[0].y - 44);
       ctx.font = '13px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.fillText('하나를 눌러서 고르세요 (키보드 1 · 2 · 3)', W / 2, rs[0].y - 18);
