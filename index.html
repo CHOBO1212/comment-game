@@ -920,8 +920,10 @@
     skill.cd = SKILLS[id].cd; skill.fx = 1;
     const name = SKILLS[id].name;
     if (id === 'stun') {
-      const a = Math.atan2(player.dirY, player.dirX), sp = 640;
-      bullets.push({ x: player.x + player.dirX * (player.r + 14), y: player.y + player.dirY * (player.r + 14),
+      // 댓글: 자동 타겟팅 — 스턴탄도 닿는 적이 있으면 그 적 쪽으로 (없으면 예전처럼 바라보는 방향)
+      const sp = 640, v = dirTo(findTarget(sp * 0.9, aim.target)) || { x: player.dirX, y: player.dirY };
+      const a = Math.atan2(v.y, v.x);
+      bullets.push({ x: player.x + v.x * (player.r + 14), y: player.y + v.y * (player.r + 14),
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, spd: sp, color: '255,230,90', glow: true, life: 0.9, w: 11,
         pierce: 0, hits: null, homing: false, stunShot: true, dmg: playerDmg() });
     } else if (id === 'shock') {
@@ -987,6 +989,41 @@
   // ===== 총 =====
   const gun = { cooldown: 0, rate: 0.18, bulletSpeed: 720, bulletLife: 0.75, recoil: 0 };
   const bullets = [];
+
+  // ===== 댓글: 자동 타겟팅 — 공격하는 동안 가장 가까운 적을 자동으로 조준해서 쏨 =====
+  //   대상: 화면에 보이고 지금 무기가 닿는 거리 안에 있는 적 중 가장 가까운 적 (그런 적이 없으면 예전처럼 바라보는 방향으로 쏨)
+  //   공격을 멈추면 예전처럼 움직이는 방향을 봄 · 대쉬 방향은 조준과 상관없이 예전 그대로 (움직이는 방향 / 마지막으로 움직인 방향)
+  const AIM = { keep: 0.85 };   // 조준 중인 적보다 15% 넘게 가까운 적이 생겨야 대상을 바꿈 (비슷한 거리의 두 적 사이에서 왔다 갔다 하지 않게)
+  const aim = { x: 0, y: 1, target: null };   // x·y: 지금 쏘는 방향 · target: 자동 조준 중인 적 (없으면 null)
+  // 지금 무기가 닿는 거리 (캐릭터 중심에서, 픽셀)
+  function weaponReach() {
+    const k = equip.weapon.def.kind;
+    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : gun.bulletSpeed * gun.bulletLife;
+  }
+  // 화면에 보이고 reach 안에 있는 적 중 가장 가까운 적 (cur: 지금 조준 중인 적 — 조건에 맞으면 웬만하면 그대로 둠)
+  function findTarget(reach, cur) {
+    let best = null, bd = Infinity, curD = Infinity;
+    for (const m of monsters) {
+      const dx = m.x - player.x, dy = m.y - player.y;
+      if (Math.abs(dx) > W / 2 || Math.abs(dy) > H / 2) continue;   // 화면 밖의 적은 조준하지 않음
+      const d = Math.max(0, Math.hypot(dx, dy) - m.r);              // 몸 끝까지의 거리 (큰 보스도 가까우면 가깝게 침)
+      if (d > reach) continue;
+      if (m === cur) curD = d;
+      if (d < bd) { bd = d; best = m; }
+    }
+    return curD < Infinity && bd >= curD * AIM.keep ? cur : best;
+  }
+  // 적 m을 향한 방향 (없거나 정확히 겹쳐 있으면 null)
+  function dirTo(m) {
+    if (!m) return null;
+    const dx = m.x - player.x, dy = m.y - player.y, d = Math.hypot(dx, dy);
+    return d > 0.01 ? { x: dx / d, y: dy / d } : null;
+  }
+  function updateAim(firing) {
+    aim.target = firing ? findTarget(weaponReach(), aim.target) : null;
+    const v = dirTo(aim.target);
+    aim.x = v ? v.x : player.dirX; aim.y = v ? v.y : player.dirY;
+  }
 
   // ===== 무기 업그레이드 — 레벨 보상: 착용 레벨이 되면 다음 단계 무기를 받음 =====
   //   권총 C(Lv.1) → 기관총 U(Lv.5) → 샷건 R(Lv.10) → 레이저건 E(Lv.16) → 캐논 L(Lv.22) → 숲의 심판 M(Lv.30)
@@ -1073,6 +1110,7 @@
     if (player.invuln > 0) return;
     // 받는 피해 = 공격 × 100 ÷ (100 + 방어력) (반올림, 최소 1) — 스테이지가 오를수록 공격이 세짐
     dmg = takenDamage(dmg * stageGrow(STAGE.dmgGrow), totalDefense());
+    if (petGuard(dmg, fromX, fromY)) return;   // 댓글: 코코가 살아 있으면 앞을 막아서서 대신 맞음 (나는 피해도 밀려남도 없음)
     player.hp = Math.max(0, player.hp - dmg);
     player.invuln = 0.7;
     player.hurt = 0.3;
@@ -1441,18 +1479,95 @@
     sniff: 260,       // 코코 주변 이 거리 안의 코인을 찾아감
     leash: 380,       // 캐릭터에게서 이보다 먼 코인은 안 감
     warp: 700,        // 이보다 멀어지면 캐릭터 곁으로 뿅 하고 나타남
-    sayDur: 4         // 처음 인사 말풍선 시간
+    sayDur: 4,        // 처음 인사 말풍선 시간
+    // 댓글: 코코가 적의 공격을 막아 줌 · 쓰러지면 조금 뒤 캐릭터 위치에서 부활
+    hpPct: 0.5,       // 코코 체력 = 내 최대 체력의 50%
+    revive: 5,        // 쓰러지고 5초 뒤 부활 — 플레이 시간 기준 (메뉴·능력 선택 화면에서는 멈춤)
+    shield: 0.7,      // 한 번 막은 뒤 이 시간 동안은 다음 타격이 안 들어옴 (내가 맞았을 때의 무적 0.7초와 같음)
+    hold: 0.25,       // 막아선 자리에서 잠깐 버팀
+    jump: 140,        // 이보다 멀리 있다가 막으러 오면 뿅 하고 나타남
+    hop: 0.25         // 부활한 뒤 캐릭터 자리에서 뒤쪽 제자리로 폴짝 나오는 시간
   };
   const pet = {
     x: SPAWN.x - 46, y: SPAWN.y + 24, r: PET.r,
     dirX: 1, dirY: 0, moving: false, walk: 0, wag: 0,
     target: null, happy: 0,
-    say: '떨어진 건 내가 물어 올게!', sayT: PET.sayDur
+    say: '떨어진 건 내가 물어 올게!', sayT: PET.sayDur,
+    hp: 50, maxHp: 50,           // 체력 (내 최대 체력의 50% — updatePet에서 맞춤)
+    dead: false, reviveT: 0,     // 쓰러짐 · 부활까지 남은 시간(초)
+    shieldT: 0, hurt: 0,         // 막은 직후 보호 시간 · 맞았을 때 흰색 번쩍임
+    holdT: 0, hvx: 0, hvy: 0     // 막아선 직후(제자리) · 부활 직후(폴짝 나옴) 잠깐 하는 동작
   };
   banner.text = '새 친구 · 강아지 코코'; banner.t = 3.5; banner.color = '255,214,150';
+
+  // ===== 댓글: 코코가 적의 공격을 막아 줌 · 쓰러지면 조금 뒤 캐릭터 위치에서 부활 =====
+  //   코코가 살아 있는 동안에는 내가 맞을 적의 공격(근접 · 돌진 · 화살과 탄 · 독장판 · 보스 패턴 전부)을 코코가 앞을 막아서서 대신 맞음
+  //   코코가 받는 피해 = 내가 받았을 피해 그대로 (내 방어력이 적용된 값) · 코코 체력은 저절로 회복되지 않음
+  //   체력이 0이 되면 쓰러지고, 5초 뒤 그때 캐릭터가 서 있는 자리에서 체력이 가득 찬 채로 부활
+  //   쓰러져 있는 동안에는 막아 주지도, 전리품을 물어 오지도 못함 · 대쉬 무적으로 피한 공격은 코코도 안 맞음
+  function petMaxHp() { return Math.max(1, Math.round(player.maxHp * PET.hpPct)); }
+  function cocoSprite() { return cocoSp || (cocoSp = makeSprite(ART_COCO, 3)); }
+  // 내가 dmg만큼 맞을 차례 → 코코가 막았으면 true (나는 피해 없음)
+  function petGuard(dmg, fromX, fromY) {
+    if (pet.shieldT > 0) return true;   // 방금 막은 직후
+    if (pet.dead) return false;
+    // 공격이 온 쪽으로 뛰어들어 캐릭터 앞을 막아섬
+    let ux = fromX - player.x, uy = fromY - player.y, ud = Math.hypot(ux, uy);
+    if (ud < 1) { ux = pet.x - player.x; uy = pet.y - player.y; ud = Math.hypot(ux, uy); }   // 발밑에서 올라온 공격이면 지금 서 있는 쪽에서 막음
+    if (ud < 1) { ux = 1; uy = 0; ud = 1; }
+    ux /= ud; uy /= ud;
+    const gap = player.r + PET.r + 4;
+    const gx = Math.max(PET.r, Math.min(WORLD.w - PET.r, player.x + ux * gap)), gy = Math.max(PET.r, Math.min(WORLD.h - PET.r, player.y + uy * gap));
+    if (Math.hypot(gx - pet.x, gy - pet.y) > PET.jump) poofs.push({ x: pet.x, y: pet.y, t: 0 });
+    pet.x = gx; pet.y = gy; pet.dirX = ux; pet.dirY = uy;
+    pet.holdT = PET.hold; pet.hvx = pet.hvy = 0;
+    pet.shieldT = PET.shield; pet.hurt = 0.25;
+    pet.hp = Math.max(0, pet.hp - dmg);
+    shocks.push({ x: gx, y: gy, t: 0, r: PET.r + 22, color: '255,225,160' });   // 막는 순간 퍼지는 고리
+    floats.push({ x: gx, y: gy - PET.r - 34, t: 0, text: '막음! -' + dmg, color: '255,225,160' });
+    if (pet.hp <= 0) killPet();
+    return true;
+  }
+  function killPet() {
+    pet.dead = true; pet.hp = 0; pet.reviveT = PET.revive;
+    pet.target = null; pet.holdT = 0; pet.happy = 0;
+    poofs.push({ x: pet.x, y: pet.y, t: 0 });
+    corpses.push({ sp: cocoSprite(), x: pet.x, y: pet.y, r: PET.r, flip: pet.dirX < 0, t: 0 });   // 쓰러지는 3프레임
+    floats.push({ x: pet.x, y: pet.y - PET.r - 56, t: 0, text: '코코가 쓰러졌다!', color: '255,120,100' });
+  }
+  // 부활: 지금 캐릭터가 서 있는 바로 그 자리에서 나타나 뒤쪽 제자리로 폴짝 나옴
+  function revivePet() {
+    pet.dead = false; pet.reviveT = 0;
+    pet.maxHp = petMaxHp(); pet.hp = pet.maxHp;
+    pet.x = player.x; pet.y = player.y;
+    pet.target = null; pet.hurt = 0; pet.happy = 0.45;
+    pet.holdT = PET.hop; pet.hvx = -player.dirX * PET.follow / PET.hop; pet.hvy = -player.dirY * PET.follow / PET.hop;
+    poofs.push({ x: pet.x, y: pet.y, t: 0 });
+    floats.push({ x: pet.x, y: pet.y - player.r - 84, t: 0, text: '코코 부활!', color: '150,235,160' });   // 코코 이름표와 겹치지 않게 조금 높이
+  }
   function updatePet(dt) {
     pet.happy = Math.max(0, pet.happy - dt);
     pet.sayT = Math.max(0, pet.sayT - dt);
+    pet.hurt = Math.max(0, pet.hurt - dt);
+    // 코코 체력은 내 최대 체력을 따라감 (남은 비율은 그대로)
+    const mh = petMaxHp();
+    if (mh !== pet.maxHp) { if (pet.hp > 0) pet.hp = Math.max(1, Math.round(pet.hp / pet.maxHp * mh)); pet.maxHp = mh; }
+    // 쓰러져 있는 동안: 시간만 세다가 부활
+    if (pet.dead) {
+      if (pet.reviveT - dt > 1e-9) { pet.reviveT -= dt; return; }   // 1e-9: 소수 계산 오차로 한 프레임 늦게 부활하지 않게
+      revivePet();
+    }
+    // 막아선 직후 · 부활 직후: 잠깐 그 동작만 함 (그동안은 따라가기·물어 오기를 쉼)
+    if (pet.holdT > 0) {
+      const st = Math.min(dt, pet.holdT);
+      pet.holdT -= dt;
+      pet.x = Math.max(PET.r, Math.min(WORLD.w - PET.r, pet.x + pet.hvx * st));
+      pet.y = Math.max(PET.r, Math.min(WORLD.h - PET.r, pet.y + pet.hvy * st));
+      pet.moving = Math.hypot(pet.hvx, pet.hvy) > 20;
+      if (pet.moving) { const hv = Math.hypot(pet.hvx, pet.hvy); pet.dirX = pet.hvx / hv; pet.dirY = pet.hvy / hv; pet.walk += dt * 16; } else pet.walk = 0;
+      pet.wag += dt * 14;
+      return;
+    }
     // 너무 멀어지면 (쓰러져서 처음 자리로 갔거나 다음 스테이지) 곁으로 뿅
     if (Math.hypot(player.x - pet.x, player.y - pet.y) > PET.warp) {
       pet.x = player.x - player.dirX * PET.follow;
@@ -1718,7 +1833,7 @@
     monsters.length = 0; enemyShots.length = 0; bullets.length = 0; rootSpikes.length = 0; monRings.length = 0;
     items.length = 0; loots.length = 0; poofs.length = 0; bolts.length = 0; floats.length = 0; supplies.length = 0;
     pools.length = 0; corpses.length = 0; waves.length = 0; shocks.length = 0;
-    portal = null; warn.t = 0; warn.boss = null;
+    portal = null; warn.t = 0; warn.boss = null; aim.target = null;
     player.x = SPAWN.x; player.y = SPAWN.y; player.kbx = player.kby = 0; player.invuln = 1.5;
     dash.t = 0; dashGhosts.length = 0;
     rebuildFloorTiles(); spawner.t = 1;   // 새 스테이지 바닥 기준으로 바로 출현
@@ -1787,8 +1902,9 @@
     if (wd.kind === 'laser') { laserTick(dmg); return; }
     if (wd.kind === 'wave') { wavePulse(dmg); return; }
     gun.recoil = 1;
-    const n = totalShots(), base = Math.atan2(player.dirY, player.dirX), px = -player.dirY, py = player.dirX;
-    const mx = player.x + player.dirX * (player.r + 14), my = player.y + player.dirY * (player.r + 14);
+    // 쏘는 방향 = aim (자동 타겟팅: 조준 중인 적 쪽 · 없으면 바라보는 방향)
+    const n = totalShots(), base = Math.atan2(aim.y, aim.x), px = -aim.y, py = aim.x;
+    const mx = player.x + aim.x * (player.r + 14), my = player.y + aim.y * (player.r + 14);
     const thick = 4 + Math.min(Math.floor((lv.n - 1) / 4), 8);
     for (let s = 0; s < n; s++) {
       const off = s - (n - 1) / 2;
@@ -1809,8 +1925,8 @@
     }
   }
   function laserBeams() {
-    const n = totalShots(), base = Math.atan2(player.dirY, player.dirX), out = [];
-    const sx = player.x + player.dirX * (player.r + 10), sy = player.y + player.dirY * (player.r + 10), L = LASER.range * TILE - (player.r + 10);   // 캐릭터에서 8칸까지
+    const n = totalShots(), base = Math.atan2(aim.y, aim.x), out = [];
+    const sx = player.x + aim.x * (player.r + 10), sy = player.y + aim.y * (player.r + 10), L = LASER.range * TILE - (player.r + 10);   // 캐릭터에서 8칸까지
     for (let s = 0; s < n; s++) {
       const a = base + (s - (n - 1) / 2) * 0.12;
       out.push({ x0: sx, y0: sy, x1: sx + Math.cos(a) * L, y1: sy + Math.sin(a) * L });
@@ -2252,6 +2368,7 @@
     player.x += player.kbx * dt; player.y += player.kby * dt;
     const kd = Math.exp(-dt * 12); player.kbx *= kd; player.kby *= kd;
     player.invuln = Math.max(0, player.invuln - dt);
+    pet.shieldT = Math.max(0, pet.shieldT - dt);   // 코코가 막아 준 직후의 보호 시간 (내 무적 시간과 같은 자리에서 셈)
     player.hurt = Math.max(0, player.hurt - dt);
 
     // 세계 경계
@@ -2260,6 +2377,7 @@
 
     // 공격 (무기 공격 타입에 따라 투사체 · 산탄 · 레이저 · 파동)
     const firing = keys.fire || fireBtn.pressed;
+    updateAim(firing);   // 댓글: 자동 타겟팅 (공격하는 동안 가장 가까운 적을 조준)
     gun.cooldown = Math.max(firing ? -1 : 0, gun.cooldown - dt);
     gun.recoil = Math.max(0, gun.recoil - dt * 6);
     laser.on = firing && equip.weapon.def.kind === 'laser';
@@ -2690,7 +2808,7 @@
     return sp.idle[Math.floor(performance.now() / 450) % 2];
   }
   const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2] };
-  function aimQuarter() { return ((Math.round(Math.atan2(player.dirY, player.dirX) / (Math.PI / 2)) % 4) + 4) % 4; }   // 0 오른쪽 1 아래 2 왼쪽 3 위
+  function aimQuarter() { return ((Math.round(Math.atan2(aim.y, aim.x) / (Math.PI / 2)) % 4) + 4) % 4; }   // 0 오른쪽 1 아래 2 왼쪽 3 위 (자동 타겟팅 중이면 조준하는 쪽)
   function drawGun(q, sx, feet) {
     const wd = equip.weapon.def, cv = gunSprite(wd.kind, wd.grade), [gx, gy] = GUN_GRIP[wd.kind];
     const top = feet - 16 * PX, left = sx - 8 * PX;
@@ -2724,13 +2842,13 @@
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(sx, sy - 6, player.r + 10 + (1 - fever.fx) * 70, 0, Math.PI * 2); ctx.stroke();
     }
-    const q = aimQuarter(), flip = q === 2 || (q !== 0 && player.dirX < -0.2);
+    const q = aimQuarter(), flip = q === 2 || (q !== 0 && aim.x < -0.2);
     if (q === 3) drawGun(q, sx, feet);   // 위를 보면 총이 몸 뒤
     drawPx(playerFrame(), sx, feet, flip);
     if (q !== 3) drawGun(q, sx, feet);
     // 쏠 때 총구 불꽃
     if (gun.recoil > 0.7) {
-      const mx = Math.round(player.x + player.dirX * (player.r + 16) - cam.x), my = Math.round(player.y + player.dirY * (player.r + 16) - cam.y);
+      const mx = Math.round(player.x + aim.x * (player.r + 16) - cam.x), my = Math.round(player.y + aim.y * (player.r + 16) - cam.y);
       ctx.fillStyle = 'rgb(' + equip.weapon.def.color + ')';
       ctx.fillRect(mx - PX * 2, my - PX * 2, PX * 4, PX * 4);
       ctx.fillStyle = '#fff'; ctx.fillRect(mx - PX, my - PX, PX * 2, PX * 2);
@@ -2745,7 +2863,7 @@
     ctx.globalAlpha = 1;
   }
   function drawDashGhosts() {
-    const q = aimQuarter(), flip = q === 2 || (q !== 0 && player.dirX < -0.2);
+    const q = aimQuarter(), flip = q === 2 || (q !== 0 && aim.x < -0.2);
     const sp = playerSprite(eqGrade(equip.helmet), eqGrade(equip.armor), eqGrade(equip.pants));
     for (const g of dashGhosts) {
       const k = g.t / 0.25;
@@ -2760,7 +2878,8 @@
     if (sx < -60 || sy < -80 || sx > W + 60 || sy > H + 60) return;
     if (!cocoSp) cocoSp = makeSprite(ART_COCO, 3);
     const jump = pet.happy > 0 ? Math.sin(pet.happy / 0.45 * Math.PI) * 7 : 0;
-    const fr = pet.moving ? cocoSp.move[Math.floor(pet.walk / 2) % 4] : cocoSp.idle[Math.floor(performance.now() / 500) % 2];
+    const fr = pet.hurt > 0.12 ? cocoSp.hit   // 공격을 막아서 맞은 순간: 흰색 번쩍임
+      : pet.moving ? cocoSp.move[Math.floor(pet.walk / 2) % 4] : cocoSp.idle[Math.floor(performance.now() / 500) % 2];
     drawPx(fr, sx, sy + PET.r * 0.75 - jump, pet.dirX < 0);
   }
   function monFrame(m) {
@@ -3012,8 +3131,8 @@
       const sx = player.x - cam.x, sy = player.y - cam.y;
       shadowAt(sx + player.r * 0.15, sy + player.r * 0.7, player.r * 0.95, player.r * 0.45, 0.24);
     }
-    {
-      // 강아지 코코 (폴짝 뛰면 그림자가 작아짐)
+    if (!pet.dead) {
+      // 강아지 코코 (폴짝 뛰면 그림자가 작아짐) — 쓰러져 있는 동안은 없음
       const sx = pet.x - cam.x, sy = pet.y - cam.y, k = pet.happy > 0 ? 0.8 : 1;
       shadowAt(sx + PET.r * 0.15, sy + PET.r * 0.7, PET.r * 0.95 * k, PET.r * 0.45 * k, 0.22);
     }
@@ -3069,7 +3188,7 @@
       actors.push(s);
     }
     actors.push(player);
-    actors.push(pet);
+    if (!pet.dead) actors.push(pet);   // 쓰러져 있는 동안은 안 보임 (부활하면 다시 나타남)
     actors.sort((a, b) => (a.y + a.r) - (b.y + b.r));
     for (const a of actors) {
       if (a === player) drawPlayer();
@@ -3170,8 +3289,41 @@
     });
   }
 
+  // 댓글: 자동 타겟팅 표시 — 조준 중인 적 둘레에 빨간 조준 테두리 (공격하는 동안만)
+  function drawAimMark() {
+    const m = aim.target;
+    if (!m || m.dead || pick.open || menu.open || gacha.open) return;
+    const sp = enemySprite(m.def), feet = m.y - cam.y + m.r * 0.75, bodyH = (sp.h - sp.top) * PX;
+    const cx = Math.round(m.x - cam.x), cy = Math.round(feet - bodyH / 2), pulse = Math.sin(performance.now() / 110) * 2;
+    const hw = Math.max(m.r, sp.w * PX / 2 - 6) + 5 + pulse, hh = bodyH / 2 + 5 + pulse, L = Math.max(7, Math.min(hw, hh) * 0.4);
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    for (const [w, c] of [[5, 'rgba(0,0,0,0.55)'], [2.5, '#ff5a46']]) {
+      ctx.strokeStyle = c; ctx.lineWidth = w;
+      ctx.beginPath();
+      for (const [qx, qy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ctx.moveTo(cx + qx * hw, cy + qy * (hh - L)); ctx.lineTo(cx + qx * hw, cy + qy * hh); ctx.lineTo(cx + qx * (hw - L), cy + qy * hh);
+      }
+      ctx.stroke();
+    }
+  }
+
   // 코코 이름표 + 처음 인사 말풍선 (몬스터에 가려지지 않게 따로 그림)
   function drawPetTag() {
+    if (pet.dead) {
+      // 쓰러져 있는 동안: 캐릭터 발밑에 부활까지 남은 시간 (부활하는 자리 = 캐릭터 위치)
+      const px = Math.round(player.x - cam.x), py = Math.round(player.y - cam.y + player.r * 0.75 + 16);
+      const text = '코코 부활 ' + Math.max(1, Math.ceil(pet.reviveT - 1e-9)) + '초';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+      ctx.strokeText(text, px, py);
+      ctx.fillStyle = 'rgba(255,230,190,0.95)';
+      ctx.fillText(text, px, py);
+      const bw = 56, k = 1 - Math.max(0, Math.min(1, pet.reviveT / PET.revive));
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(px - bw / 2 - 1, py + 9, bw + 2, 6);
+      ctx.fillStyle = '#96eba0'; ctx.fillRect(px - bw / 2, py + 10, bw * k, 4);
+      return;
+    }
     const sx = pet.x - cam.x, ty = pet.y - cam.y + PET.r * 0.75 - 13 * PX - 8;
     if (sx < -120 || ty < -80 || sx > W + 120 || ty > H + 80) return;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -3180,6 +3332,13 @@
     ctx.strokeText('코코', sx, ty);
     ctx.fillStyle = 'rgba(255,230,190,0.95)';
     ctx.fillText('코코', sx, ty);
+    if (pet.hp < pet.maxHp) {
+      // 체력바 (다쳤을 때만 — 적 체력바와 같은 방식)
+      const bw = 30, by0 = Math.round(ty) + 7, k = Math.max(0, pet.hp / pet.maxHp);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(Math.round(sx) - bw / 2, by0, bw, 4);
+      ctx.fillStyle = pet.hurt > 0.12 ? '#ffffff' : '#5ad27a'; ctx.fillRect(Math.round(sx) - bw / 2, by0, bw * k, 4);
+      ctx.strokeStyle = 'rgba(255,230,190,0.9)'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(sx) - bw / 2 - 0.5, by0 - 0.5, bw + 1, 5);
+    }
     if (pet.sayT <= 0) return;
     ctx.globalAlpha = Math.min(1, pet.sayT / 0.5, (PET.sayDur - pet.sayT) / 0.2);
     ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
@@ -4466,6 +4625,7 @@
     drawRings(shocks, 0.45);
     drawRings(monRings, 0.5);
     drawMonsterBars();
+    drawAimMark();     // 댓글: 자동 타겟팅 — 조준 중인 적 표시
     drawPetTag();
     drawSupplyTags();
     drawBullets();
