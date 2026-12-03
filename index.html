@@ -349,7 +349,7 @@
     '................'
   ]);
 
-  // ----- 숲의 적 8종 -----
+  // ----- 숲의 적 9종 -----
   const ART_SQUIRREL = pgrid([
     '................',
     '................',
@@ -422,6 +422,25 @@
     '....ddd..ddd....',
     '................'
   ].map(r => r.slice(0, 15) + '.'));
+  // 댓글: 원거리 몬스터 — 고블린 마법사 (뾰족 모자 · 보라 로브 · 푸른 구슬 지팡이)
+  const ART_MAGE = pgrid([
+    '................',
+    '.......v........',
+    '......vvv....b..',
+    '......vvvv..bwb.',
+    '.....vyyyyv..b..',
+    '...VVVVVVVVVVB..',
+    '....nnknnknn.B..',
+    '...nnnnnnnnnnB..',
+    '.....nnddnn..B..',
+    '....vvvvvvvvnB..',
+    '...nvvvyyvvv.B..',
+    '....vvvvvvvv.B..',
+    '....vvvvvvvv.B..',
+    '....VVV..VVV....',
+    '....ddd..ddd....',
+    '................'
+  ]);
   const ART_WOLF = pgrid([
     '................',
     '................',
@@ -745,7 +764,7 @@
     return true;
   }
 
-  // ===== 숲 시드 적 8종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
+  // ===== 숲 시드 적 9종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
   // 댓글: 레벨 시스템 — 적도 레벨이 있음 (보통 적은 내 레벨 ±1)
   //   댓글: 보통 적 체력·공격력은 내 캐릭터의 전투력·최대 체력에 비례, 중간 보스·최종 보스는 고정 값 (아래 baseCP · bossHp 쪽)
   //   hits: 몇 대 맞으면 쓰러지는지 — 보통 적은 지금 내 무기로 약 20대, 보스는 그 고정 레벨에 맞는 무기로 약 100대
@@ -755,6 +774,8 @@
     { id: 'slime',    name: '숲 슬라임',  grade: 0, hits: 20,  atk: 7,  def: 2,  range: 1, speed: 1.2, gold: 10,   exp: 1,   p: 0.008,    kind: 'melee',  r: 18, foot: 0, art: () => ART_SLIME,    drop: [['gel', 0.3]], skill: '점프 덮치기' },
     { id: 'boar',     name: '멧돼지',     grade: 1, hits: 24,  atk: 12, def: 5,  range: 1, speed: 1.5, gold: 25,   exp: 1.5, p: 0.002,    kind: 'charge', r: 20, foot: 2, art: () => ART_BOAR,     drop: [['hide', 0.25]], skill: '분노 (체력 50% 아래)' },
     { id: 'archer',   name: '고블린 궁수', grade: 1, hits: 20, atk: 8,  def: 3,  range: 5, speed: 1.4, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'arrow',  r: 18, foot: 3, art: () => ART_ARCHER,   drop: [['iron', 0.25]], skill: '3연발 화살' },
+    // 댓글: 원거리 몬스터 — 보통 적 중 사거리가 가장 긺 (7칸). 멀리서 멈춰 서서 푸른 마력탄을 쏨 (아래 ORB)
+    { id: 'mage',     name: '고블린 마법사', grade: 1, hits: 18, atk: 9, def: 2,  range: 7, speed: 1.2, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'orb',    r: 18, foot: 2, art: () => ART_MAGE,     drop: [['iron', 0.25]], skill: '없음' },
     { id: 'wolf',     name: '회색 늑대',  grade: 2, hits: 26,  atk: 14, def: 10, range: 1, speed: 2.6, gold: 60,   exp: 3,   p: 0.0003,   kind: 'melee',  r: 20, foot: 3, art: () => ART_WOLF,     drop: [['fang', 0.2]],      wpn: 0.02, acc: 0.01, skill: '울부짖기 (주변 적 강화)' },
     { id: 'shaman',   name: '버섯 주술사', grade: 3, hits: 28, atk: 10, def: 15, range: 4, speed: 1.0, gold: 150,  exp: 5,   p: 0.00005,  kind: 'pool',   r: 19, foot: 2, art: () => ART_SHAMAN,   drop: [['spore', 0.15]],    wpn: 0.05, acc: 0.01, skill: '치유 포자 (주변 적 회복)' },
     { id: 'trent',    name: '고대 트렌트', grade: 4, hits: 100, atk: 25, def: 30, range: 3, speed: 0.8, gold: 150,  exp: 5,   p: 0.000008, kind: 'melee',  r: 40, foot: 3, art: artTrent,           drop: [['heartwood', 0.3]], wpn: 0.1,  acc: 0.01, boss: 'mid', skill: '뿌리 가시 · 소환' },
@@ -1085,7 +1106,7 @@
       }
   }
 
-  // ===== 몬스터 (숲의 적 8종 — '출현' 규칙으로 나타남) =====
+  // ===== 몬스터 (숲의 적 9종 — '출현' 규칙으로 나타남) =====
   const monsters = [];
   const poofs = [];
 
@@ -1956,10 +1977,12 @@
     return playerDmg(plain) * shotScale() * n * wd.acc / fireRate(plain);
   }
 
-  // ===== 적 공격 (근접 · 돌진 · 화살 · 독장판) =====
+  // ===== 적 공격 (근접 · 돌진 · 화살 · 마력탄 · 독장판) =====
   const ARROW = { wind: 0.5, cd: 1.6, speed: 330 };                 // 고블린 궁수 화살 / 숲의 군주 마력탄
   const POOL = { wind: 0.8, cd: 3, r: 1.1, life: 4 };               // 버섯 주술사 독장판 (반경 칸)
   const CHARGE = { trigger: 4, wind: 0.6, dur: 0.5, speed: 9, cd: 2 };   // 멧돼지 돌진 (시작 거리·속도는 칸)
+  // 댓글: 원거리 몬스터 — 고블린 마법사 마력탄 (내가 7칸 안에 들어오면 0.8초 모았다가 쏨 · 화살보다 느리고 큼 · 한 번 쏘면 2.4초 쉼)
+  const ORB = { wind: 0.8, cd: 2.4, speed: 250, r: 8, color: '90,170,255' };
   const pools = [];
   const corpses = [];
   function enemyFire(m, off) {
@@ -1968,6 +1991,14 @@
     enemyShots.push({
       x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       r: orb ? 9 : 5, life, dmg: atkOf(m), color: orb ? '200,120,255' : '230,200,150', arrow: !orb
+    });
+  }
+  // 고블린 마법사: 쏘는 순간 내가 있는 쪽으로 곧게 날아가는 푸른 마력탄 (사거리보다 2칸 더 날아가고 사라짐)
+  function orbFire(m) {
+    const a = Math.atan2(player.y - m.y, player.x - m.x);
+    enemyShots.push({
+      x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * ORB.speed, vy: Math.sin(a) * ORB.speed,
+      r: ORB.r, life: (m.def.range + 2) * TILE / ORB.speed, dmg: atkOf(m), color: ORB.color
     });
   }
   // 주술사: 5칸 안에 다친 적이 있는지
@@ -2042,7 +2073,7 @@
     }
     if (m.state === 'wander' && m.atkCd <= 0) {
       if (k === 'melee' && edge < rangePx) { m.state = 'windup'; m.st = 0; m.dealt = false; m.ax = pdx / (pd || 1); m.ay = pdy / (pd || 1); }
-      else if (k === 'arrow' && edge < rangePx) { m.state = 'aim'; m.st = 0; }
+      else if ((k === 'arrow' || k === 'orb') && edge < rangePx) { m.state = 'aim'; m.st = 0; }
       else if (k === 'pool' && edge < rangePx) { m.state = 'cast'; m.st = 0; m.tx = player.x; m.ty = player.y; }
       else if (k === 'charge' && edge < CHARGE.trigger * TILE) { m.state = 'cwind'; m.st = 0; m.aim = Math.atan2(pdy, pdx); }
     }
@@ -2068,6 +2099,11 @@
     }
     if (m.state === 'aim') {
       m.st += dt; m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
+      if (k === 'orb') {
+        // 고블린 마법사: 마력을 모았다가 마력탄 한 발
+        if (m.st >= ORB.wind) { orbFire(m); m.state = 'wander'; m.atkCd = ORB.cd; }
+        return true;
+      }
       if (m.st >= ARROW.wind) {
         m.shots = (m.shots || 0) + 1;
         // 고블린 궁수: 3번째마다 3연발
@@ -3563,7 +3599,18 @@
     const sx = m.x - cam.x, sy = m.y - cam.y;
     if (sx < -400 || sy < -400 || sx > W + 400 || sy > H + 400) return;
     ctx.save();
-    if (m.state === 'aim') {
+    if (m.state === 'aim' && m.def.kind === 'orb') {
+      // 고블린 마법사: 푸른 점선 + 지팡이 쪽에 마력이 모여 커지는 빛
+      const k = Math.min(1, m.st / ORB.wind), px = player.x - cam.x, py = player.y - cam.y, d = Math.hypot(px - sx, py - sy) || 1;
+      ctx.strokeStyle = `rgba(${ORB.color},${0.35 + 0.5 * k})`; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.setLineDash([]);
+      const gx = sx + (px - sx) / d * m.r, gy = sy + (py - sy) / d * m.r;
+      ctx.fillStyle = `rgba(${ORB.color},${0.25 + 0.3 * k})`;
+      ctx.beginPath(); ctx.arc(gx, gy, 5 + ORB.r * 1.4 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.4 * k})`;
+      ctx.beginPath(); ctx.arc(gx, gy, 2 + ORB.r * 0.5 * k, 0, Math.PI * 2); ctx.fill();
+    } else if (m.state === 'aim') {
       ctx.strokeStyle = `rgba(255,80,70,${0.35 + 0.5 * (m.st / ARROW.wind)})`; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(player.x - cam.x, player.y - cam.y); ctx.stroke();
     } else if (m.state === 'cast') {
@@ -3988,14 +4035,15 @@
 
   // ----- 적 도감 탭 -----
   function dexScale(d, box) { const sp = enemySprite(d); return Math.max(1, Math.floor(box / sp.w)); }
+  const DEX_COLS = 5;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로)
   function drawDexTab(y0) {
-    const pad = 12, cw = (W - pad * 2 - 18) / 4, ch = 96;
+    const pad = 12, cw = (W - pad * 2 - 6 * (DEX_COLS - 1)) / DEX_COLS, ch = 96;
     ENEMY_DEFS.forEach((d, i) => {
-      const x = pad + (i % 4) * (cw + 6), y = y0 + Math.floor(i / 4) * (ch + 6), e = dex[d.id], on = menu.dexSel === i;
+      const x = pad + (i % DEX_COLS) * (cw + 6), y = y0 + Math.floor(i / DEX_COLS) * (ch + 6), e = dex[d.id], on = menu.dexSel === i;
       ctx.fillStyle = on ? 'rgba(255,214,90,0.16)' : 'rgba(30,34,44,0.95)'; ctx.fillRect(x, y, cw, ch);
       ctx.strokeStyle = e.seen ? gradeColor(d.grade) : 'rgba(255,255,255,0.2)'; ctx.lineWidth = on ? 3 : 2; ctx.strokeRect(x + 1, y + 1, cw - 2, ch - 2);
       if (on) { ctx.strokeStyle = '#ffd65a'; ctx.lineWidth = 2; ctx.strokeRect(x - 2, y - 2, cw + 4, ch + 4); }
-      const sp = enemySprite(d), s = dexScale(d, Math.min(cw - 10, 64));
+      const sp = enemySprite(d), s = dexScale(d, Math.min(cw - 4, 64));
       drawPx(e.seen ? sp.idle[0] : sp.sil, x + cw / 2, y + 72, false, s);
       fitText(e.seen ? d.name : '???', cw - 8, 12, true);
       ctx.textAlign = 'center'; ctx.fillStyle = e.seen ? gradeColor(d.grade) : 'rgba(255,255,255,0.5)';
@@ -4072,9 +4120,10 @@
         else if (go) doCraft();
       }
     } else {
-      if (k === 'left') menu.dexSel = (menu.dexSel + 7) % 8;
-      else if (k === 'right') menu.dexSel = (menu.dexSel + 1) % 8;
-      else if (k === 'up' || k === 'down') menu.dexSel = (menu.dexSel + 4) % 8;
+      const cnt = ENEMY_DEFS.length;
+      if (k === 'left') menu.dexSel = (menu.dexSel + cnt - 1) % cnt;
+      else if (k === 'right') menu.dexSel = (menu.dexSel + 1) % cnt;
+      else if (k === 'up' || k === 'down') menu.dexSel = Math.min(cnt - 1, menu.dexSel + (menu.dexSel < DEX_COLS ? DEX_COLS : -DEX_COLS));   // 윗줄 ↔ 아랫줄
     }
   }
 
