@@ -1010,6 +1010,11 @@
   // ===== 총 =====
   const gun = { cooldown: 0, rate: 0.18, bulletSpeed: 720, bulletLife: 0.75, recoil: 0 };
   const bullets = [];
+  // ===== 댓글: 투사체 속도 2배 — 내가 쏘는 탄(투사체·산탄 무기의 총알, 스턴탄)이 2배 빨리 날아감 =====
+  //   위의 bulletSpeed·bulletLife와 스턴탄 속도는 예전 기준값 그대로 두고, 탄을 한 프레임에 예전 걸음으로 SHOT_FAST번 움직임
+  //   → 실제 속도만 2배 · 날아가는 거리(9칸)와 유도탄이 휘는 길은 예전 그대로
+  //   → 한 걸음 길이가 예전과 같아서, 빨라져도 탄이 적을 건너뛰어 지나가지 않음
+  const SHOT_FAST = 2;
 
   // ===== 댓글: 자동 타겟팅 — 공격하는 동안 가장 가까운 적을 자동으로 조준해서 쏨 =====
   //   대상: 화면에 보이고 지금 무기가 닿는 거리 안에 있는 적 중 가장 가까운 적 (그런 적이 없으면 예전처럼 바라보는 방향으로 쏨)
@@ -2439,42 +2444,44 @@
     warn.t = Math.max(0, warn.t - dt);
     banner.t = Math.max(0, banner.t - dt);
 
-    // 총알 이동 + 몬스터 명중
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
-      if (b.homing) {
-        // 유도탄: 가까운 몬스터 쪽으로 방향을 틈
-        let best = null, bd = HOMING_SHOT.range;
-        for (const m of monsters) {
-          if (b.hits && b.hits.includes(m)) continue;
-          const d = Math.hypot(m.x - b.x, m.y - b.y);
-          if (d < bd) { bd = d; best = m; }
-        }
-        if (best) {
-          let cur = Math.atan2(b.vy, b.vx);
-          const want = Math.atan2(best.y - b.y, best.x - b.x);
-          const diff = ((want - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          const turn = HOMING_SHOT.turn * dt;
-          cur += Math.max(-turn, Math.min(turn, diff));
-          b.vx = Math.cos(cur) * b.spd; b.vy = Math.sin(cur) * b.spd;
-        }
-      }
-      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
-      if (!dead) {
-        for (let j = monsters.length - 1; j >= 0; j--) {
-          const m = monsters[j];
-          if (b.hits && b.hits.includes(m)) continue;   // 관통탄: 이미 뚫은 몬스터는 건너뜀
-          if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
-            damageMonster(m, b.dmg, b.vx / b.spd * 6, b.vy / b.spd * 6);
-            if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
-            if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
-            else dead = true;
-            break;
+    // 총알 이동 + 몬스터 명중 (댓글: 투사체 속도 2배 — 예전 한 프레임 치 움직임을 SHOT_FAST번 되풀이)
+    for (let step = 0; step < SHOT_FAST; step++) {
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        if (b.homing) {
+          // 유도탄: 가까운 몬스터 쪽으로 방향을 틈
+          let best = null, bd = HOMING_SHOT.range;
+          for (const m of monsters) {
+            if (b.hits && b.hits.includes(m)) continue;
+            const d = Math.hypot(m.x - b.x, m.y - b.y);
+            if (d < bd) { bd = d; best = m; }
+          }
+          if (best) {
+            let cur = Math.atan2(b.vy, b.vx);
+            const want = Math.atan2(best.y - b.y, best.x - b.x);
+            const diff = ((want - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            const turn = HOMING_SHOT.turn * dt;
+            cur += Math.max(-turn, Math.min(turn, diff));
+            b.vx = Math.cos(cur) * b.spd; b.vy = Math.sin(cur) * b.spd;
           }
         }
+        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
+        if (!dead) {
+          for (let j = monsters.length - 1; j >= 0; j--) {
+            const m = monsters[j];
+            if (b.hits && b.hits.includes(m)) continue;   // 관통탄: 이미 뚫은 몬스터는 건너뜀
+            if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
+              damageMonster(m, b.dmg, b.vx / b.spd * 6, b.vy / b.spd * 6);
+              if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
+              if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
+              else dead = true;
+              break;
+            }
+          }
+        }
+        if (dead) bullets.splice(i, 1);
       }
-      if (dead) bullets.splice(i, 1);
     }
 
     // 잭팟: 회전 칼날
