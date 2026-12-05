@@ -881,7 +881,8 @@
       speed: d.speed * TILE * stageGrow(STAGE.spdGrow),
       vx: Math.cos(a), vy: Math.sin(a), turn: 1 + Math.random() * 2, face: Math.cos(a) < 0 ? -1 : 1,
       hit: 0, t: Math.random() * 10, state: 'wander', st: 0, atkCd: Math.random(), ax: 0, ay: 1, dealt: false,
-      reach: rangePx / 2, hbR: rangePx / 2, stun: 0, kbx: 0, kby: 0
+      reach: rangePx / 2, hbR: rangePx / 2, stun: 0, kbx: 0, kby: 0,
+      shotN: 0, stopT: 0   // 댓글: 두 발로 적 10초간 멈추기 — 맞은 발 수 · 그렇게 멈춘 시간이 얼마나 남았는지
     };
     if (d.boss === 'mid') Object.assign(m, { boss: true, summonT: BOSS.summonEvery, summonFx: 0, pat: null, patCd: 2, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'final') Object.assign(m, { final: true, pat: null, patCd: 1.5, pt: 0, fired: 0, aim: 0, slamFx: 0 });
@@ -899,12 +900,29 @@
   // 스턴: 보스는 짧아짐(중간보스 50%, 최종보스 25%), 돌진·특수 패턴 중에는 스턴·넉백 완전 면역
   const STUN_MUL = { mid: 0.5, final: 0.25 };
   function ccImmune(m) { return !!m.pat || m.state === 'charge' || m.state === 'cwind' || m.state === 'leap'; }
-  function stunMonster(m, sec) {
-    if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return; }
+  // word: 머리 위에 뜨는 글자 (안 넣으면 예전처럼 '스턴') · 돌려주는 값: 실제로 걸린 시간(초), 면역이면 0
+  function stunMonster(m, sec, word) {
+    if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return 0; }
     const s = sec * (m.def.boss ? STUN_MUL[m.def.boss] : 1);
     m.stun = Math.max(m.stun, s);
     m.state = 'wander'; m.st = 0;
-    floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '스턴 ' + r1(s) + '초', color: '255,230,120' });
+    floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: (word || '스턴') + ' ' + r1(s) + '초', color: '255,230,120' });
+    return s;
+  }
+  // ===== 댓글: 두 발로 적 10초간 멈추기 — 내 무기에 두 발 맞은 적은 10초 동안 멈춤 (스턴처럼 움직이지도 공격하지도 않음) =====
+  //   한 발 = 내 무기 공격이 적에게 한 번 맞은 것 (총알 1개 · 레이저 판정 1번 · 파동 1번 · 스턴탄 1발)
+  //     — 무기 공격이 아닌 충격파 스킬 · 회전 칼날 · 번개는 세지 않음
+  //   멈춰 있는 동안 맞은 발은 세지 않음 → 10초가 지나 풀린 뒤 다시 두 발을 맞히면 또 멈춤
+  //   멈춤은 스턴과 같은 상태라 위의 스턴 규칙을 그대로 따름
+  //     — 보스는 짧아짐 (중간 보스 5초 · 최종 보스 2.5초) · 돌진·특수 패턴 중에는 멈추지 않고, 그때 맞은 발은 세지 않음
+  const TWO_SHOT = { n: 2, sec: 10 };
+  // 내 무기 공격이 적에게 맞을 때마다 부름 — 이번 발로 멈췄으면 true
+  function shotHit(m) {
+    if (m.dead || m.stopT > 0 || ccImmune(m)) return false;
+    if (++m.shotN < TWO_SHOT.n) return false;
+    m.shotN = 0;
+    m.stopT = stunMonster(m, TWO_SHOT.sec, '멈춤');
+    return true;
   }
 
   // ===== 바닥에 떨어진 전리품 (재료 · 무기 · 악세서리) — 닿으면 줍고, 코코가 물어 옴 =====
@@ -1968,14 +1986,14 @@
   function laserTick(dmg) {
     for (const b of laserBeams())
       for (const m of monsters.slice())
-        if (segDist(m.x, m.y, b) < m.r + LASER.width / 2) damageMonster(m, dmg, 0, 0);
+        if (segDist(m.x, m.y, b) < m.r + LASER.width / 2) { damageMonster(m, dmg, 0, 0); shotHit(m); }   // 댓글: 두 발로 적 10초간 멈추기 — 레이저 판정 1번 = 한 발
   }
   // 파동 1회: 플레이어 중심 반경 4칸 안의 적을 모두 맞힘
   function wavePulse(dmg) {
     const R = WAVE.r * TILE;
     waves.push({ x: player.x, y: player.y, t: 0, r: R, color: equip.weapon.def.color });
     for (const m of monsters.slice())
-      if (Math.hypot(m.x - player.x, m.y - player.y) <= R + m.r) damageMonster(m, dmg, 0, 0);
+      if (Math.hypot(m.x - player.x, m.y - player.y) <= R + m.r) { damageMonster(m, dmg, 0, 0); shotHit(m); }   // 댓글: 두 발로 적 10초간 멈추기 — 파동 1번 = 한 발
   }
   function effectiveCP(plain) {
     const wd = equip.weapon.def, n = wd.kind === 'wave' ? 1 : totalShots();
@@ -2473,7 +2491,8 @@
             if (b.hits && b.hits.includes(m)) continue;   // 관통탄: 이미 뚫은 몬스터는 건너뜀
             if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
               damageMonster(m, b.dmg, b.vx / b.spd * 6, b.vy / b.spd * 6);
-              if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
+              const stopped = shotHit(m);   // 댓글: 두 발로 적 10초간 멈추기 — 총알 1개 = 한 발
+              if (b.stunShot && !m.dead && !stopped) stunMonster(m, 2);   // 스턴탄 (이 발로 10초 멈춤이 걸렸으면 2초 스턴은 그 안에 들어가므로 따로 걸지 않음)
               if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
               else dead = true;
               break;
@@ -2581,6 +2600,7 @@
       const pd = Math.hypot(pdx, pdy);
       let busy = m.stun > 0;   // 스턴 중에는 움직이지도 공격하지도 않음
       if (busy) m.stun = Math.max(0, m.stun - dt);
+      if (m.stopT > 0) m.stopT = Math.max(0, m.stopT - dt);   // 댓글: 두 발로 적 10초간 멈추기 — 멈춘 시간이 다 지나면 다시 발을 셈
       if (!busy && (m.boss || m.final)) {
         busy = updateBossPattern(m, dt, pdx, pdy, pd);
         if (m.pat) m.face = Math.cos(m.aim) < 0 ? -1 : 1;
