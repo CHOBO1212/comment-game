@@ -349,7 +349,7 @@
     '................'
   ]);
 
-  // ----- 숲의 적 9종 -----
+  // ----- 숲의 적 10종 -----
   const ART_SQUIRREL = pgrid([
     '................',
     '................',
@@ -439,6 +439,25 @@
     '....vvvvvvvv.B..',
     '....VVV..VVV....',
     '....ddd..ddd....',
+    '................'
+  ]);
+  // 댓글: 근거리 몬스터 좀비 — 좀비 (헝클어진 머리 · 청록빛 피부 · 붉은 눈 · 피 묻은 찢어진 셔츠 · 앞으로 뻗은 두 팔)
+  const ART_ZOMBIE = pgrid([
+    '................',
+    '................',
+    '.....dd.ddd.....',
+    '....dddddddd....',
+    '....dttdtttt....',
+    '....ttRtttRt....',
+    '....tttttttt....',
+    '.....ttkwkt.....',
+    '....lllllllgttt.',
+    '....llRllll.....',
+    '....llllRllgtt..',
+    '....ll.llll.....',
+    '....UUU.UUU.....',
+    '....UUU.UUU.....',
+    '....KKK.KKK.....',
     '................'
   ]);
   const ART_WOLF = pgrid([
@@ -764,7 +783,7 @@
     return true;
   }
 
-  // ===== 숲 시드 적 9종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
+  // ===== 숲 시드 적 10종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
   // 댓글: 레벨 시스템 — 적도 레벨이 있음 (보통 적은 내 레벨 ±1)
   //   댓글: 보통 적 체력·공격력은 내 캐릭터의 전투력·최대 체력에 비례, 중간 보스·최종 보스는 고정 값 (아래 baseCP · bossHp 쪽)
   //   hits: 몇 대 맞으면 쓰러지는지 — 보통 적은 지금 내 무기로 약 20대, 보스는 그 고정 레벨에 맞는 무기로 약 100대
@@ -776,6 +795,8 @@
     { id: 'archer',   name: '고블린 궁수', grade: 1, hits: 20, atk: 8,  def: 3,  range: 5, speed: 1.4, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'arrow',  r: 18, foot: 3, art: () => ART_ARCHER,   drop: [['iron', 0.25]], skill: '3연발 화살' },
     // 댓글: 원거리 몬스터 — 보통 적 중 사거리가 가장 긺 (7칸). 멀리서 멈춰 서서 푸른 마력탄을 쏨 (아래 ORB)
     { id: 'mage',     name: '고블린 마법사', grade: 1, hits: 18, atk: 9, def: 2,  range: 7, speed: 1.2, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'orb',    r: 18, foot: 2, art: () => ART_MAGE,     drop: [['iron', 0.25]], skill: '없음' },
+    // 댓글: 근거리 몬스터 좀비 — 근접 적. 다른 근접 적처럼 1칸 안에 들어오면 빨간 원으로 예고한 뒤 팔을 휘두름 (느리지만 맷집이 좋고 아픔)
+    { id: 'zombie',   name: '좀비',       grade: 1, hits: 24,  atk: 11, def: 4,  range: 1, speed: 1.0, gold: 25,   exp: 1.5, p: 0.002,    kind: 'melee',  r: 18, foot: 3, art: () => ART_ZOMBIE,   drop: [['hide', 0.25]], skill: '없음' },
     { id: 'wolf',     name: '회색 늑대',  grade: 2, hits: 26,  atk: 14, def: 10, range: 1, speed: 2.6, gold: 60,   exp: 3,   p: 0.0003,   kind: 'melee',  r: 20, foot: 3, art: () => ART_WOLF,     drop: [['fang', 0.2]],      wpn: 0.02, acc: 0.01, skill: '울부짖기 (주변 적 강화)' },
     { id: 'shaman',   name: '버섯 주술사', grade: 3, hits: 28, atk: 10, def: 15, range: 4, speed: 1.0, gold: 150,  exp: 5,   p: 0.00005,  kind: 'pool',   r: 19, foot: 2, art: () => ART_SHAMAN,   drop: [['spore', 0.15]],    wpn: 0.05, acc: 0.01, skill: '치유 포자 (주변 적 회복)' },
     { id: 'trent',    name: '고대 트렌트', grade: 4, hits: 100, atk: 25, def: 30, range: 3, speed: 0.8, gold: 150,  exp: 5,   p: 0.000008, kind: 'melee',  r: 40, foot: 3, art: artTrent,           drop: [['heartwood', 0.3]], wpn: 0.1,  acc: 0.01, boss: 'mid', skill: '뿌리 가시 · 소환' },
@@ -881,8 +902,7 @@
       speed: d.speed * TILE * stageGrow(STAGE.spdGrow),
       vx: Math.cos(a), vy: Math.sin(a), turn: 1 + Math.random() * 2, face: Math.cos(a) < 0 ? -1 : 1,
       hit: 0, t: Math.random() * 10, state: 'wander', st: 0, atkCd: Math.random(), ax: 0, ay: 1, dealt: false,
-      reach: rangePx / 2, hbR: rangePx / 2, stun: 0, kbx: 0, kby: 0,
-      shotN: 0, stopT: 0   // 댓글: 두 발로 적 10초간 멈추기 — 맞은 발 수 · 그렇게 멈춘 시간이 얼마나 남았는지
+      reach: rangePx / 2, hbR: rangePx / 2, stun: 0, kbx: 0, kby: 0
     };
     if (d.boss === 'mid') Object.assign(m, { boss: true, summonT: BOSS.summonEvery, summonFx: 0, pat: null, patCd: 2, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'final') Object.assign(m, { final: true, pat: null, patCd: 1.5, pt: 0, fired: 0, aim: 0, slamFx: 0 });
@@ -900,29 +920,26 @@
   // 스턴: 보스는 짧아짐(중간보스 50%, 최종보스 25%), 돌진·특수 패턴 중에는 스턴·넉백 완전 면역
   const STUN_MUL = { mid: 0.5, final: 0.25 };
   function ccImmune(m) { return !!m.pat || m.state === 'charge' || m.state === 'cwind' || m.state === 'leap'; }
-  // word: 머리 위에 뜨는 글자 (안 넣으면 예전처럼 '스턴') · 돌려주는 값: 실제로 걸린 시간(초), 면역이면 0
-  function stunMonster(m, sec, word) {
-    if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return 0; }
+  function stunMonster(m, sec) {
+    if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return; }
     const s = sec * (m.def.boss ? STUN_MUL[m.def.boss] : 1);
     m.stun = Math.max(m.stun, s);
     m.state = 'wander'; m.st = 0;
-    floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: (word || '스턴') + ' ' + r1(s) + '초', color: '255,230,120' });
-    return s;
+    floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '스턴 ' + r1(s) + '초', color: '255,230,120' });
   }
-  // ===== 댓글: 두 발로 적 10초간 멈추기 — 내 무기에 두 발 맞은 적은 10초 동안 멈춤 (스턴처럼 움직이지도 공격하지도 않음) =====
-  //   한 발 = 내 무기 공격이 적에게 한 번 맞은 것 (총알 1개 · 레이저 판정 1번 · 파동 1번 · 스턴탄 1발)
-  //     — 무기 공격이 아닌 충격파 스킬 · 회전 칼날 · 번개는 세지 않음
-  //   멈춰 있는 동안 맞은 발은 세지 않음 → 10초가 지나 풀린 뒤 다시 두 발을 맞히면 또 멈춤
-  //   멈춤은 스턴과 같은 상태라 위의 스턴 규칙을 그대로 따름
-  //     — 보스는 짧아짐 (중간 보스 5초 · 최종 보스 2.5초) · 돌진·특수 패턴 중에는 멈추지 않고, 그때 맞은 발은 세지 않음
-  const TWO_SHOT = { n: 2, sec: 10 };
-  // 내 무기 공격이 적에게 맞을 때마다 부름 — 이번 발로 멈췄으면 true
-  function shotHit(m) {
-    if (m.dead || m.stopT > 0 || ccImmune(m)) return false;
-    if (++m.shotN < TWO_SHOT.n) return false;
-    m.shotN = 0;
-    m.stopT = stunMonster(m, TWO_SHOT.sec, '멈춤');
-    return true;
+  // ===== 댓글: 몬스터가 맞았을 때 멈춤 말고 넉백 — 내 공격에 맞은 적은 멈추지 않고, 맞은 방향으로 밀려남 =====
+  //   (전 댓글 '두 발로 적 10초간 멈추기'의 멈춤은 뺌 — 이제 맞아도 멈추지 않고 밀려나면서 계속 움직이고 공격함)
+  //   맞을 때마다 밀려남: 총알·스턴탄은 탄이 날아가던 방향, 레이저는 빔 방향, 파동·회전 칼날·번개는 나에게서 멀어지는 방향
+  //   연달아 맞아도 쌓이지 않음 — 맞을 때마다 밀려나는 속도를 다시 맞춤 (산탄이 한꺼번에 맞아도 한 번 치만 밀림)
+  //   위의 스턴 규칙을 그대로 따름 — 보스는 덜 밀림 (중간 보스 50% · 최종 보스 25%) · 돌진·특수 패턴 중에는 밀리지 않음
+  //   충격파 스킬의 넉백은 예전 그대로 (더 세게 밀려나는 중이면 그 속도를 줄이지 않음)
+  const KNOCK = { dist: 0.5, slow: 8 };   // 한 번 맞으면 약 반 칸 밀려남 · slow: 밀려나는 속도가 줄어드는 빠르기 (충격파 넉백과 같이 씀)
+  function knockMonster(m, dx, dy) {
+    const d = Math.hypot(dx, dy);
+    if (!d || ccImmune(m)) return;
+    const v = KNOCK.dist * TILE * KNOCK.slow * (m.def.boss ? STUN_MUL[m.def.boss] : 1);
+    if (Math.hypot(m.kbx, m.kby) > v) return;
+    m.kbx = dx / d * v; m.kby = dy / d * v;
   }
 
   // ===== 바닥에 떨어진 전리품 (재료 · 무기 · 악세서리) — 닿으면 줍고, 코코가 물어 옴 =====
@@ -1129,7 +1146,7 @@
       }
   }
 
-  // ===== 몬스터 (숲의 적 9종 — '출현' 규칙으로 나타남) =====
+  // ===== 몬스터 (숲의 적 10종 — '출현' 규칙으로 나타남) =====
   const monsters = [];
   const poofs = [];
 
@@ -1891,11 +1908,12 @@
     if (trans.t >= TRANS_HALF * 2.2) trans.active = false;
   }
 
+  // kx, ky: 맞은 방향 (길이는 상관없음 · 0, 0이면 밀려나지 않음)
   function damageMonster(m, dmg, kx, ky) {
     if (m.dead) return;
     m.hp -= takenDamage(dmg, m.defense);   // 적도 같은 공식으로 방어력만큼 덜 아픔
     m.hit = 0.12;
-    if (!ccImmune(m)) { m.x += kx; m.y += ky; }
+    knockMonster(m, kx, ky);   // 댓글: 맞았을 때 멈춤 말고 넉백
     // 멧돼지 분노 · 숲의 군주 광폭화 (체력 50% 아래)
     if (m.hp > 0 && !m.rage && (m.def.id === 'boar' || m.final) && m.hp < m.maxHp * (m.final ? LORD_RAGE.at : SK.rage.at)) {
       m.rage = true;
@@ -1986,14 +2004,14 @@
   function laserTick(dmg) {
     for (const b of laserBeams())
       for (const m of monsters.slice())
-        if (segDist(m.x, m.y, b) < m.r + LASER.width / 2) { damageMonster(m, dmg, 0, 0); shotHit(m); }   // 댓글: 두 발로 적 10초간 멈추기 — 레이저 판정 1번 = 한 발
+        if (segDist(m.x, m.y, b) < m.r + LASER.width / 2) damageMonster(m, dmg, b.x1 - b.x0, b.y1 - b.y0);   // 댓글: 넉백 — 빔 방향으로 밀려남
   }
   // 파동 1회: 플레이어 중심 반경 4칸 안의 적을 모두 맞힘
   function wavePulse(dmg) {
     const R = WAVE.r * TILE;
     waves.push({ x: player.x, y: player.y, t: 0, r: R, color: equip.weapon.def.color });
     for (const m of monsters.slice())
-      if (Math.hypot(m.x - player.x, m.y - player.y) <= R + m.r) { damageMonster(m, dmg, 0, 0); shotHit(m); }   // 댓글: 두 발로 적 10초간 멈추기 — 파동 1번 = 한 발
+      if (Math.hypot(m.x - player.x, m.y - player.y) <= R + m.r) damageMonster(m, dmg, m.x - player.x, m.y - player.y);   // 댓글: 넉백 — 나에게서 멀어지는 방향으로 밀려남
   }
   function effectiveCP(plain) {
     const wd = equip.weapon.def, n = wd.kind === 'wave' ? 1 : totalShots();
@@ -2490,9 +2508,8 @@
             const m = monsters[j];
             if (b.hits && b.hits.includes(m)) continue;   // 관통탄: 이미 뚫은 몬스터는 건너뜀
             if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
-              damageMonster(m, b.dmg, b.vx / b.spd * 6, b.vy / b.spd * 6);
-              const stopped = shotHit(m);   // 댓글: 두 발로 적 10초간 멈추기 — 총알 1개 = 한 발
-              if (b.stunShot && !m.dead && !stopped) stunMonster(m, 2);   // 스턴탄 (이 발로 10초 멈춤이 걸렸으면 2초 스턴은 그 안에 들어가므로 따로 걸지 않음)
+              damageMonster(m, b.dmg, b.vx, b.vy);   // 댓글: 넉백 — 탄이 날아가던 방향으로 밀려남
+              if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
               if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
               else dead = true;
               break;
@@ -2516,7 +2533,7 @@
           if (Math.hypot(m.x - bx, m.y - by) < m.r + BLADE.r) {
             m.bladeCd = BLADE.cd;
             const dx = m.x - player.x, dy = m.y - player.y, d = Math.hypot(dx, dy) || 1;
-            damageMonster(m, bladeDmg, dx / d * 6, dy / d * 6);
+            damageMonster(m, bladeDmg, dx, dy);   // 댓글: 넉백 — 나에게서 멀어지는 방향으로 밀려남
             break;
           }
         }
@@ -2542,7 +2559,7 @@
             }
             pts.push({ x: m.x, y: m.y });
             bolts.push({ pts, t: 0 });
-            damageMonster(m, effectiveCP() * BOLT.mul, 0, 0);
+            damageMonster(m, effectiveCP() * BOLT.mul, m.x - player.x, m.y - player.y);   // 댓글: 넉백 — 나에게서 멀어지는 방향으로 밀려남
           }
         } else pick.boltT = 0.2;
       }
@@ -2593,14 +2610,13 @@
       // 넉백으로 밀려남
       if (m.kbx || m.kby) {
         m.x += m.kbx * dt; m.y += m.kby * dt;
-        const kd = Math.exp(-dt * 8); m.kbx *= kd; m.kby *= kd;
+        const kd = Math.exp(-dt * KNOCK.slow); m.kbx *= kd; m.kby *= kd;
         if (Math.abs(m.kbx) + Math.abs(m.kby) < 4) m.kbx = m.kby = 0;
       }
       const pdx = player.x - m.x, pdy = player.y - m.y;
       const pd = Math.hypot(pdx, pdy);
       let busy = m.stun > 0;   // 스턴 중에는 움직이지도 공격하지도 않음
       if (busy) m.stun = Math.max(0, m.stun - dt);
-      if (m.stopT > 0) m.stopT = Math.max(0, m.stopT - dt);   // 댓글: 두 발로 적 10초간 멈추기 — 멈춘 시간이 다 지나면 다시 발을 셈
       if (!busy && (m.boss || m.final)) {
         busy = updateBossPattern(m, dt, pdx, pdy, pd);
         if (m.pat) m.face = Math.cos(m.aim) < 0 ? -1 : 1;
@@ -4062,7 +4078,7 @@
 
   // ----- 적 도감 탭 -----
   function dexScale(d, box) { const sp = enemySprite(d); return Math.max(1, Math.floor(box / sp.w)); }
-  const DEX_COLS = 5;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로)
+  const DEX_COLS = 5;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄
   function drawDexTab(y0) {
     const pad = 12, cw = (W - pad * 2 - 6 * (DEX_COLS - 1)) / DEX_COLS, ch = 96;
     ENEMY_DEFS.forEach((d, i) => {
