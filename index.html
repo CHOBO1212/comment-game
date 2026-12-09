@@ -1105,7 +1105,7 @@
     floats.push({ x: player.x, y: player.y - player.r - 36, t: 0, text: 'Lv.' + lv.n + ' 보상 무기! ' + it.def.name + (better ? '' : ' (가방에 넣음)'), color: it.def.color });
   }
 
-  // ===== 스테이지 (최종 보스를 잡으면 포탈이 열리고, 들어가면 다음 스테이지) =====
+  // ===== 스테이지 (최종 보스를 잡으면 포탈이 열리고, 들어가면 다음 스테이지 · 댓글: 세상 파괴 뒤에도 '다른 세상' 포탈) =====
   const STAGE_THEMES = [
     { name: '숲', tiles: 'forest', ground: '#3f5a3c', grid: 'rgba(255,255,255,0.05)', outside: '#1b1f24', lava: false,
       wallTop: '#7d8470', wallFace: '#474c3e',
@@ -1882,9 +1882,10 @@
   }
 
   // ===== 포탈 → 다음 스테이지 =====
-  function openPortal(x, y) {
-    portal = { x: Math.max(80, Math.min(WORLD.w - 80, x)), y: Math.max(80, Math.min(WORLD.h - 80, y)), r: 34, t: 0 };
-    floats.push({ x: player.x, y: player.y - player.r - 60, t: 0, text: '포탈이 열렸다! → 스테이지 ' + (stage.n + 1), color: '150,220,255' });
+  // world: 댓글 '세상 파괴 뒤 다른 세상으로 가는 포탈' (이름표·알림 글자만 다르고, 들어가면 똑같이 다음 스테이지)
+  function openPortal(x, y, world) {
+    portal = { x: Math.max(80, Math.min(WORLD.w - 80, x)), y: Math.max(80, Math.min(WORLD.h - 80, y)), r: 34, t: 0, world: !!world };
+    floats.push({ x: player.x, y: player.y - player.r - 60, t: 0, text: world ? '다른 세상으로 가는 포탈이 열렸다!' : '포탈이 열렸다! → 스테이지 ' + (stage.n + 1), color: '150,220,255' });
   }
   function goNextStage() {
     stage.n++;
@@ -1961,6 +1962,9 @@
   //   남는 것: 나 · 코코 · 바닥의 경험치 구슬과 전리품 · 보급품 · 포탈
   //   한 게임에 한 발 (다시 생기지 않음) · 폐허는 다음 스테이지(새 세계)로 넘어가면 사라짐
   //   터지고 3초 동안(충격파가 세계 끝까지 퍼지는 동안 포함)은 새 적이 나오지 않음
+  //   댓글: 한 발에 게임 세상이 망가지고 난 뒤 다른 세상으로 가는 포탈
+  //     충격파가 세계 끝까지 가고 '한 발로 세상 파괴!' 글자가 사라지면(터지고 3초) 터진 자리에 '다른 세상' 포탈이 열림
+  //     들어가면 기존 포탈처럼 다음 스테이지(새 세계, 폐허 없음)로 감 · 군주를 잡아 열린 포탈이 이미 있으면 새로 열지 않음
   const NUKE = {
     ammo: 1,              // 한 발
     speed: 420,           // 탄 속도 (px/초)
@@ -1969,6 +1973,8 @@
     shake: 16,            // 터질 때 화면 흔들림 (px)
     title: 3,             // '한 발로 세상 파괴!' 글자가 떠 있는 시간 (초)
     calm: 3,              // 터지고 이 시간 동안은 새 적이 나오지 않음 (초 · 충격파는 늦어도 약 2.6초면 끝까지 감)
+    portalAt: 3,          // 댓글: 터지고 이만큼 지나면 '다른 세상' 포탈이 열림 (초 · 충격파가 끝까지 간 뒤)
+    portalGap: 120,       // 댓글: 터진 자리에 내가 서 있으면 실수로 빨려 들어가지 않게 포탈을 이만큼 떨어진 곳에 (px · 2.5칸)
     btnR: 28
   };
   const nuke = { ammo: NUKE.ammo, shell: null, blast: null, ruin: null, maker: null, makerState: '', ruinBase: null, fx: [], smoke: [], shakeX: 0, shakeY: 0, btnFx: 0 };
@@ -2072,6 +2078,8 @@
         if (!b.done && Math.hypot(px - b.x, py - b.y) > b.R) continue;
         nuke.fx.push({ k: 'ember', x: px, y: py, z: 0, vx: (Math.random() - 0.5) * 20, vy: 0, vz: 25 + Math.random() * 35, t: 0, life: 1 + Math.random() * 0.8, s: PX, ph: Math.random() * 6 });
       }
+      // 댓글: 세상이 다 망가지고 난 뒤 → 다른 세상으로 가는 포탈
+      if (b.done && !b.portal && b.t >= NUKE.portalAt) { b.portal = true; openWorldPortal(b.x, b.y); }
     }
     for (let i = nuke.fx.length - 1; i >= 0; i--) {
       const p = nuke.fx[i];
@@ -2097,6 +2105,23 @@
     const A = b ? NUKE.shake * Math.max(0, 1 - b.t / 2) ** 2 + (b.done ? 0 : 2) : 0;
     if (A > 0.5) { nuke.shakeX = Math.round((Math.random() * 2 - 1) * A); nuke.shakeY = Math.round((Math.random() * 2 - 1) * A); }
     else nuke.shakeX = nuke.shakeY = 0;
+  }
+  // 댓글: 다른 세상으로 가는 포탈 — 터진 자리(폐허 한가운데)에 열림
+  function openWorldPortal(x, y) {
+    if (portal) return;   // 군주를 잡아 열린 포탈이 이미 있으면 그대로 (그 포탈도 다음 세계로 감)
+    const g = NUKE.portalGap;
+    const inWorld = (px, py) => [Math.max(80, Math.min(WORLD.w - 80, px)), Math.max(80, Math.min(WORLD.h - 80, py))];
+    let [px, py] = inWorld(x, y);
+    if (Math.hypot(px - player.x, py - player.y) < g) {
+      // 내가 터진 자리 가까이 있으면 그쪽 방향으로 2.5칸 떨어진 곳 (세계 끝에 막히면 90°씩 돌려 봄)
+      const a0 = Math.hypot(x - player.x, y - player.y) > 1 ? Math.atan2(y - player.y, x - player.x) : Math.atan2(player.dirY, player.dirX);
+      for (let k = 0; k < 4; k++) {
+        const a = a0 + k * Math.PI / 2;
+        [px, py] = inWorld(player.x + Math.cos(a) * g, player.y + Math.sin(a) * g);
+        if (Math.hypot(px - player.x, py - player.y) >= g - 1) break;
+      }
+    }
+    openPortal(px, py, true);
   }
   function resetNukeWorld() {
     nuke.shell = null; nuke.blast = null; nuke.ruin = null; nuke.maker = null; nuke.makerState = ''; nuke.ruinBase = null;
@@ -4222,7 +4247,7 @@
       ctx.restore();
       ctx.strokeStyle = 'rgba(180,230,255,0.95)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(sx, sy, R, R * 0.75, 0, 0, Math.PI * 2); ctx.stroke();
-      const label = '다음 스테이지 ▶';
+      const label = portal.world ? '다른 세상 ▶' : '다음 스테이지 ▶';   // 댓글: 세상 파괴 뒤 열린 포탈
       ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
