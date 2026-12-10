@@ -349,7 +349,7 @@
     '................'
   ]);
 
-  // ----- 숲의 적 10종 -----
+  // ----- 숲의 적 10종 + 화산 지대 마그마 슬라임 -----
   const ART_SQUIRREL = pgrid([
     '................',
     '................',
@@ -384,6 +384,25 @@
     '..nnnnNkkNnnnn..',
     '...nnnnnnnnnn...',
     '....NNNNNNNN....',
+    '................'
+  ]);
+  // 댓글: 화산 스테이지에 들어서면 마그마 슬라임 — 숲 슬라임과 같은 몸 모양, 위는 굳은 검은 돌 껍질 · 가운데는 달아오른 용암(주황·노랑) · 아래는 녹아내리는 빨간 용암
+  const ART_MAGMA = pgrid([
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '......dddd......',
+    '....dddOdddd....',
+    '...ddOyOddqdd...',
+    '..dOOyOOOdOOdd..',
+    '..OOOOkOOOkOOO..',
+    '..OdOOOOOOOOqO..',
+    '..OOOOykkyOOOO..',
+    '...ROOOOOOOOR...',
+    '....RRRRRRRR....',
     '................'
   ]);
   const ART_BOAR = pgrid([
@@ -783,7 +802,7 @@
     return true;
   }
 
-  // ===== 숲 시드 적 10종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
+  // ===== 숲 시드 적 10종 + 화산 지대 적 1종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
   // 댓글: 레벨 시스템 — 적도 레벨이 있음 (보통 적은 내 레벨 ±1)
   //   댓글: 보통 적 체력·공격력은 내 캐릭터의 전투력·최대 체력에 비례, 중간 보스·최종 보스는 고정 값 (아래 baseCP · bossHp 쪽)
   //   hits: 몇 대 맞으면 쓰러지는지 — 보통 적은 지금 내 무기로 약 20대, 보스는 그 고정 레벨에 맞는 무기로 약 100대
@@ -797,6 +816,9 @@
     { id: 'mage',     name: '고블린 마법사', grade: 1, hits: 18, atk: 9, def: 2,  range: 7, speed: 1.2, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'orb',    r: 18, foot: 2, art: () => ART_MAGE,     drop: [['iron', 0.25]], skill: '없음' },
     // 댓글: 근거리 몬스터 좀비 — 근접 적. 다른 근접 적처럼 1칸 안에 들어오면 빨간 원으로 예고한 뒤 팔을 휘두름 (느리지만 맷집이 좋고 아픔)
     { id: 'zombie',   name: '좀비',       grade: 1, hits: 24,  atk: 11, def: 4,  range: 1, speed: 1.0, gold: 25,   exp: 1.5, p: 0.002,    kind: 'melee',  r: 18, foot: 3, art: () => ART_ZOMBIE,   drop: [['hide', 0.25]], skill: '없음' },
+    // 댓글: 화산 스테이지에 들어서면 마그마 슬라임이 나오게 — zone: 'volcano' = 화산 지대(스테이지 2부터)에서만 출현, 숲에서는 안 나옴
+    //   다른 근접 적처럼 1칸 안에 들어오면 빨간 원으로 예고한 뒤 부딪침 · 출현확률은 숲 슬라임과 같음 (화산 지대 보통 적의 약 4마리 중 1마리)
+    { id: 'magma',    name: '마그마 슬라임', grade: 1, hits: 22, atk: 9, def: 3, range: 1, speed: 1.2, gold: 25,   exp: 1.5, p: 0.008,    kind: 'melee',  r: 18, foot: 0, art: () => ART_MAGMA,    drop: [['gel', 0.3]], skill: '없음', zone: 'volcano' },
     { id: 'wolf',     name: '회색 늑대',  grade: 2, hits: 26,  atk: 14, def: 10, range: 1, speed: 2.6, gold: 60,   exp: 3,   p: 0.0003,   kind: 'melee',  r: 20, foot: 3, art: () => ART_WOLF,     drop: [['fang', 0.2]],      wpn: 0.02, acc: 0.01, skill: '울부짖기 (주변 적 강화)' },
     { id: 'shaman',   name: '버섯 주술사', grade: 3, hits: 28, atk: 10, def: 15, range: 4, speed: 1.0, gold: 150,  exp: 5,   p: 0.00005,  kind: 'pool',   r: 19, foot: 2, art: () => ART_SHAMAN,   drop: [['spore', 0.15]],    wpn: 0.05, acc: 0.01, skill: '치유 포자 (주변 적 회복)' },
     { id: 'trent',    name: '고대 트렌트', grade: 4, hits: 100, atk: 25, def: 30, range: 3, speed: 0.8, gold: 150,  exp: 5,   p: 0.000008, kind: 'melee',  r: 40, foot: 3, art: artTrent,           drop: [['heartwood', 0.3]], wpn: 0.1,  acc: 0.01, boss: 'mid', skill: '뿌리 가시 · 소환' },
@@ -876,7 +898,8 @@
     const bossUp = monsters.some(m => m.def.boss);
     // 보스 출현 레벨: 중간 보스는 Lv.5부터, 최종 보스는 군주 레벨(Lv.30)이 되면 — 그때부터는 중간 보스 대신 군주가 나옴
     const lordOk = lordAwake(), midOk = lv.n >= LEVEL.midLv && !lordOk;
-    const defs = ENEMY_DEFS.filter(d => d.boss === 'final' ? lordOk : d.boss === 'mid' ? midOk : true);
+    const tiles = stageTheme().tiles;   // 댓글: 마그마 슬라임은 화산 지대에서만 (zone)
+    const defs = ENEMY_DEFS.filter(d => (!d.zone || d.zone === tiles) && (d.boss === 'final' ? lordOk : d.boss === 'mid' ? midOk : true));
     const hits = [], bossHits = [];
     for (const idx of floorTiles) {
       const cx = (idx % TILES + 0.5) * TILE, cy = (Math.floor(idx / TILES) + 0.5) * TILE;
@@ -1146,7 +1169,7 @@
       }
   }
 
-  // ===== 몬스터 (숲의 적 10종 — '출현' 규칙으로 나타남) =====
+  // ===== 몬스터 (숲의 적 10종 + 화산 지대 마그마 슬라임 — '출현' 규칙으로 나타남) =====
   const monsters = [];
   const poofs = [];
 
@@ -4583,7 +4606,7 @@
 
   // ----- 적 도감 탭 -----
   function dexScale(d, box) { const sp = enemySprite(d); return Math.max(1, Math.floor(box / sp.w)); }
-  const DEX_COLS = 5;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄
+  const DEX_COLS = 6;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄 · 마그마 슬라임이 들어와 11종 = 6칸 × 두 줄
   function drawDexTab(y0) {
     const pad = 12, cw = (W - pad * 2 - 6 * (DEX_COLS - 1)) / DEX_COLS, ch = 96;
     ENEMY_DEFS.forEach((d, i) => {
@@ -4595,7 +4618,7 @@
       drawPx(e.seen ? sp.idle[0] : sp.sil, x + cw / 2, y + 72, false, s);
       fitText(e.seen ? d.name : '???', cw - 8, 12, true);
       ctx.textAlign = 'center'; ctx.fillStyle = e.seen ? gradeColor(d.grade) : 'rgba(255,255,255,0.5)';
-      ctx.fillText(e.seen ? d.name : '???', x + cw / 2, y + 85);
+      ctx.fillText(e.seen ? d.name : '???', x + cw / 2, y + 85, cw - 6);   // 6칸이 되어 좁은 폰에서는 이름을 칸 너비에 맞게 눌러 씀
       menuHit({ x, y, w: cw, h: ch }, () => { menu.dexSel = i; });
     });
     // 상세
@@ -4609,7 +4632,7 @@
     drawPx(seen ? sp.idle[Math.floor(performance.now() / 450) % 2] : sp.sil, pad + 62, y + 10 + 52 + sp.h * s / 2, false, s);
     const q = '???';
     mtext(seen ? d.name : q, pad + 126, y + 22, 18, gc);
-    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : ' · 최종보스') : '') : q, pad + 126, y + 44, 13, gc);
+    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : ' · 최종보스') : '') + (d.zone === 'volcano' ? ' · 화산 지대' : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
     mtext('처치 수 ' + e.kills + '마리', pad + 126, y + 66, 13, 'rgba(255,255,255,0.85)', 'left', false);
     const appear = d.boss === 'final' ? 'Lv.' + lordLevel() + (stage.n === 1 ? ' + 플레이 2시간부터 출현' : '부터 출현') : d.boss === 'mid' ? 'Lv.' + LEVEL.midLv + '부터 출현' : '내 레벨 ±1로 출현';
     const info = seen ? appear + ' · 스킬 ' + d.skill : q;
