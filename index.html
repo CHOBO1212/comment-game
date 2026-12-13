@@ -321,6 +321,28 @@
       '.BBBBBBBXwX.',
       '........ZX..',
       '............'
+    ]),
+    // 댓글: 물총 — 위에 물통, 앞으로 긴 물대
+    water: pgrid([
+      '....bbb.....',
+      '...bwbbb....',
+      '.uuuuuuuuuX.',
+      '.uuuuuuuu...',
+      '..XX........',
+      '..XX........',
+      '............'
+    ]),
+    // 댓글: 얼음 활 — 얼음 활대 + 시위에 건 얼음 화살
+    bow: pgrid([
+      '..ubb......',
+      '..l..b.....',
+      '..l...b....',
+      '..l...b....',
+      '.YYYYYXYYbw',
+      '..l...b....',
+      '..l...b....',
+      '..l..b.....',
+      '..ubb......'
     ])
   };
   const gunSprites = {};
@@ -636,6 +658,9 @@
     drum: icon(g => { gEllipse(g, 7.5, 9, 6, 4.5, 'X'); gEllipse(g, 7.5, 6, 6, 2, 'Y'); gRing(g, 7.5, 9, 4.5, 6, 'c'); gLine(g, 2, 1, 6, 5, 'B'); gLine(g, 13, 1, 9, 5, 'B'); }),
     wrath: icon(g => { gLine(g, 2, 14, 9, 7, 'B', 2); gEllipse(g, 10.5, 5, 3.5, 3.5, 'X'); gEllipse(g, 9.5, 4, 1.2, 1.2, 'x'); gRing(g, 10.5, 5, 4.5, 5.3, 'y'); }),
     judge: icon(g => { gRect(g, 1, 7, 14, 8, 'G'); gRect(g, 3, 6, 10, 6, 'X'); gRect(g, 3, 9, 10, 9, 'X'); gEllipse(g, 12, 7.5, 1.6, 2.2, 'w'); gRect(g, 2, 10, 4, 13, 'd'); }),
+    // 댓글: 물총 (물통 · 몸통 · 물대 · 물방울) · 얼음 활 (활대 · 시위 · 얼음 화살)
+    water: icon(g => { gEllipse(g, 6.5, 4, 3.5, 2.5, 'b'); gPix(g, 5, 3, 'w'); gRect(g, 1, 7, 12, 9, 'u'); gRect(g, 12, 8, 13, 8, 'X'); gRect(g, 2, 10, 4, 13, 'X'); gRect(g, 7, 10, 7, 11, 'G'); gPix(g, 15, 7, 'b'); gPix(g, 15, 10, 'b'); gPix(g, 14, 12, 'b'); }),
+    icebow: icon(g => { gRing(g, 2, 7.5, 9.3, 10.5, 'b'); gLine(g, 6, 1, 6, 14, 'l'); gRect(g, 1, 7, 12, 7, 'Y'); gPix(g, 14, 7, 'w'); gPix(g, 13, 6, 'b'); gPix(g, 13, 7, 'b'); gPix(g, 13, 8, 'b'); gPix(g, 1, 6, 'X'); gPix(g, 1, 8, 'X'); gRect(g, 11, 6, 12, 9, 'X'); }),
     // 방어구
     helmet: icon(g => { gEllipse(g, 7.5, 8, 6, 5.5, 'X'); gRect(g, 1, 9, 14, 13, '.'); gRect(g, 1, 9, 14, 10, 'Z'); gRect(g, 2, 11, 4, 12, 'X'); gRect(g, 11, 11, 13, 12, 'X'); gRect(g, 5, 4, 6, 6, 'x'); }),
     armor: icon(g => { gRect(g, 3, 3, 12, 13, 'X'); gRect(g, 1, 3, 2, 6, 'Z'); gRect(g, 13, 3, 14, 6, 'Z'); gRect(g, 6, 3, 9, 4, '.'); gRect(g, 7, 6, 8, 11, 'x'); gRect(g, 3, 12, 12, 12, 'Z'); }),
@@ -775,7 +800,19 @@
     { id: 'wrath',    name: '군주의 분노',     grade: 5, kind: 'wave',   acc: 1,   icon: 'wrath',    color: '255,110,90',  skill: 'shock',
       table: [[200,1,2.5],[240,1,2.5],[280,1,2.5],[320,1,2.5],[360,1,2.5],[400,1,2.5],[440,1,2.5],[480,1,2.5],[520,1,2.5],[560,1,2.5],[600,1,2.5]] },
     { id: 'judge',    name: '숲의 심판',       grade: 5, kind: 'laser',  acc: 1,   icon: 'judge',    color: '140,255,170', skill: 'focus',
-      table: [[100,1,5],[120,1,5],[140,1,5],[160,1,5],[180,1,5],[200,1,5],[220,1,5],[240,1,5],[260,1,5],[280,1,5],[300,1,5]] }
+      table: [[100,1,5],[120,1,5],[140,1,5],[160,1,5],[180,1,5],[200,1,5],[220,1,5],[240,1,5],[260,1,5],[280,1,5],[300,1,5]] },
+    // ===== 댓글: 무기 두 개 추가 — 뽑기에서 획득 (gacha: 적이 떨어뜨리는 무기에는 안 나옴) =====
+    //   물총: 공격력 10 · 공격속도 매우 빠름(초당 10발 = 권총 2배) · 맞은 적 젖음(이동속도 느려짐 — 아래 WET)
+    //         용암 슬라임에게 2배 피해 · 바닥의 용암 위로 지나가면 그 칸 용암이 지워짐
+    //   얼음 활: 공격력 25 · 공격속도 보통(초당 2.5발 = 권총의 절반, 한 발이 2.5배) · 맞은 적 2초 빙결(이동불가 — 아래 FREEZE)
+    //         용암 슬라임에게 추가 피해(1.5배) · 바닥의 용암 위로 지나가면 그 칸 용암이 식어서 사라짐
+    //   강화표는 다른 무기처럼 N강 전투력 = 0강 × (1 + 0.2N), 10강은 정확히 3배
+    { id: 'water',    name: '물총',            grade: 1, kind: 'shot',   acc: 1,   icon: 'water',    color: '110,200,255', gun: 'water', gacha: true,
+      wet: true, lavaMul: 2, cool: 'steam', look: 'water', trait: '특수: 맞은 적 젖음(2초 느려짐) · 용암 슬라임 2배 · 용암을 지움',
+      table: [[10,1,10],[12,1,10],[14,1,10],[16,1,10],[18,1,10],[20,1,10],[22,1,10],[24,1,10],[26,1,10],[28,1,10],[30,1,10]] },
+    { id: 'icebow',   name: '얼음 활',         grade: 1, kind: 'shot',   acc: 1,   icon: 'icebow',   color: '175,235,255', gun: 'bow', gacha: true,
+      freeze: true, lavaMul: 1.5, cool: 'frost', look: 'arrow', trait: '특수: 맞은 적 2초 빙결(이동불가) · 용암 슬라임 1.5배 · 용암을 식힘',
+      table: [[25,1,2.5],[30,1,2.5],[35,1,2.5],[40,1,2.5],[45,1,2.5],[50,1,2.5],[55,1,2.5],[60,1,2.5],[65,1,2.5],[70,1,2.5],[75,1,2.5]] }
   ];
   const WPN = {};
   for (const d of WEAPON_DEFS) WPN[d.id] = d;
@@ -979,6 +1016,7 @@
     }
     // 댓글: 용암 슬라임 (용암 안에서만 존재) — 용암 칸(원래 웅덩이 + 죽은 자리에 생긴 용암) 가운데에서 나옴
     if (lavaDefs.length) for (const idx of lavaTiles) {
+      if (!lavaSet.has(idx)) continue;   // 댓글: 물총 · 얼음 활로 사라진 용암 칸
       const cx = (idx % TILES + 0.5) * TILE, cy = (Math.floor(idx / TILES) + 0.5) * TILE;
       if ((cx - player.x) ** 2 + (cy - player.y) ** 2 < min2) continue;
       for (const d of lavaDefs) if (Math.random() < d.p) hits.push({ d, cx, cy });
@@ -1026,6 +1064,26 @@
     m.stun = Math.max(m.stun, s);
     m.state = 'wander'; m.st = 0;
     floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '스턴 ' + r1(s) + '초', color: '255,230,120' });
+  }
+  // ===== 댓글: 물총 젖음 — 맞은 적의 이동속도를 늦춤 (걷기 · 쫓아오기 · 돌진이 느려짐) =====
+  //   맞을 때마다 남은 시간을 다시 2초로 (쌓이지 않음) · 보스도 똑같이
+  const WET = { t: 2, spd: 0.6 };   // 2초 동안 이동속도 60% (40% 느려짐)
+  function wetMul(m) { return m.wet > 0 ? WET.spd : 1; }
+  function wetMonster(m) {
+    if (m.dead) return;
+    if (!(m.wet > 0)) floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '젖음', color: '120,200,255' });
+    m.wet = WET.t;
+  }
+  // ===== 댓글: 얼음 활 빙결 — 맞은 적은 2초 동안 이동불가 =====
+  //   걷기 · 쫓아오기 · 돌진 · 점프 · 넉백 모두 멈춤 (제자리에서 하는 공격은 그대로 함 — 댓글이 '이동불가'라서)
+  //   맞을 때마다 남은 시간을 다시 2초로 · 보스도 2초 · 스턴처럼 돌진·특수 패턴 중에는 걸리지 않음
+  const FREEZE = { t: 2 };
+  function freezeMonster(m) {
+    if (m.dead || ccImmune(m)) return;
+    if (!(m.frz > 0)) floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '빙결!', color: '175,235,255' });
+    m.frz = FREEZE.t;
+    m.kbx = m.kby = 0;
+    if (m.state === 'leapWind') { m.state = 'wander'; m.st = 0; }   // 슬라임이 뛰어오르기 직전이면 취소
   }
   // ===== 댓글: 몬스터가 맞았을 때 멈춤 말고 넉백 — 내 공격에 맞은 적은 멈추지 않고, 맞은 방향으로 밀려남 =====
   //   (전 댓글 '두 발로 적 10초간 멈추기'의 멈춤은 뺌 — 이제 맞아도 멈추지 않고 밀려나면서 계속 움직이고 공격함)
@@ -1302,6 +1360,30 @@
     const p = lavaFreeSpot(m.x, m.y, 12);
     m.x = p.x; m.y = p.y;
   }
+  // ===== 댓글: 물총은 바닥의 용암을 지움 · 얼음 활을 용암에 쏘면 용암이 식어서 사라짐 =====
+  //   두 무기의 탄이 용암 칸(용암 웅덩이 · 막힌 용암) 위를 지나가면 그 칸이 보통 바닥이 됨 — 탄은 그대로 날아가서 적을 맞힘
+  //   막힌 용암이 사라지면 다시 지나갈 수 있음 · 사라진 칸에서는 용암 슬라임이 나오지 않고, 다른 적은 나올 수 있음
+  //   용암 슬라임 몸 아래의 용암은 지워지지 않음 (용암 안에서만 존재하는 몹이라 발밑 용암이 남아 있음)
+  //   다음 스테이지(새 세계)에서는 용암 웅덩이가 처음 모양으로 돌아옴
+  const LAVA_START = [...lavaSet];
+  const steams = [];   // 용암이 사라지는 칸의 김 (물총) · 서리 (얼음 활)
+  function lavaHeld(i) {
+    for (const m of monsters) {
+      if (!m.def.lavaOnly) continue;
+      const k = m.r * 0.5;
+      if (tileIdx(m.x, m.y) === i || tileIdx(m.x + k, m.y) === i || tileIdx(m.x - k, m.y) === i || tileIdx(m.x, m.y + k) === i || tileIdx(m.x, m.y - k) === i) return true;
+    }
+    return false;
+  }
+  function coolLavaAt(x, y, kind) {
+    const i = tileIdx(x, y);
+    if (i < 0 || !lavaSet.has(i) || lavaHeld(i)) return false;
+    lavaSet.delete(i); lavaBlock.delete(i);
+    floorTiles.push(i);   // 이제 보통 바닥 (적이 나올 수 있는 칸)
+    steams.push({ x: (i % TILES + 0.5) * TILE, y: (Math.floor(i / TILES) + 0.5) * TILE, t: 0, kind });
+    return true;
+  }
+  function resetLava() { lavaSet.clear(); for (const i of LAVA_START) lavaSet.add(i); steams.length = 0; }
   // 포탈이 열리는 자리의 막힌 용암은 사라짐
   function clearLavaAt(x, y, R) {
     for (const i of [...lavaBlock]) {
@@ -1423,7 +1505,7 @@
   const rootSpikes = [];
   const monRings = [];   // 울부짖기 · 치유 포자 퍼지는 원
   function atkOf(m) { return m.atk * (m.buffT > 0 ? SK.howl.atk : 1) * (m.rage && !m.final ? SK.rage.atk : 1); }
-  function spdOf(m) { return m.speed * (m.buffT > 0 ? SK.howl.spd : 1) * (m.rage ? (m.final ? LORD_RAGE.spd : SK.rage.spd) : 1); }
+  function spdOf(m) { return m.speed * (m.buffT > 0 ? SK.howl.spd : 1) * (m.rage ? (m.final ? LORD_RAGE.spd : SK.rage.spd) : 1) * wetMul(m); }   // 댓글: 물총 젖음
   function bossShoot(m, B, a) {
     const sp = B.shotSpeed * (m.rage ? LORD_RAGE.shot : 1);
     enemyShots.push({
@@ -1438,7 +1520,8 @@
     if (!m.pat) {
       m.patCd -= dt;
       if (m.patCd > 0 || m.state !== 'wander' || pd > B.patRange) return false;
-      m.pat = B.patterns[Math.floor(Math.random() * B.patterns.length)];
+      const pats = m.frz > 0 ? B.patterns.filter(p => p !== 'charge') : B.patterns;   // 댓글: 얼음 활 빙결 중에는 돌진하지 않음
+      m.pat = pats[Math.floor(Math.random() * pats.length)];
       m.pt = 0; m.fired = 0; m.dealt = false;
       m.aim = Math.atan2(pdy, pdx);
     }
@@ -1466,8 +1549,8 @@
       if (m.pt < PAT.chargeWind) {
         m.aim = toP; m.vx = Math.cos(toP); m.vy = Math.sin(toP);
       } else if (m.pt < PAT.chargeWind + PAT.chargeDur) {
-        m.x += Math.cos(m.aim) * B.chargeSpeed * dt;
-        m.y += Math.sin(m.aim) * B.chargeSpeed * dt;
+        m.x += Math.cos(m.aim) * B.chargeSpeed * dt * wetMul(m);   // 댓글: 물총 젖음이면 느려짐
+        m.y += Math.sin(m.aim) * B.chargeSpeed * dt * wetMul(m);
         if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r) {
           m.dealt = true;
           hurtPlayer(atkOf(m), m.x, m.y);
@@ -1883,6 +1966,7 @@
     base: 100, grow: 1.2,    // 가격: 100G부터 뽑을 때마다 ×1.2 (10G 단위) — 댓글: 골드로 끝없이 강해지는 것 막기
     legend: 0.1,   // 전설 10% — 잭팟 능력 중 하나
     rare: 0.3,     // 희귀 30% — 평소 능력 또는 무기 강화 +1
+    weapon: 0.1,   // 댓글: 무기 10% — 물총 · 얼음 활 중 아직 없는 것 하나 (일반 60% 중 10%를 씀 → 일반 50%) · 둘 다 있으면 예전처럼 일반
                    // 나머지 60%는 일반 — 경험치 물약 (지금 레벨 필요 경험치의 expPct) — 전에는 공격력 ×2
     expPct: 0.15,
     roll: 1.2      // 뽑는 연출 시간 (초)
@@ -1908,9 +1992,31 @@
     return [{ rar: 0, title: '경험치 물약', desc: '경험치 +' + n + '  (Lv.' + lv.n + ' 필요 경험치의 ' + pct(GACHA.expPct) + ')', color: '140,220,255',
       apply() { gainExp(n); } }];
   }
+  // ===== 댓글: 물총 · 얼음 활을 뽑기에서 획득 =====
+  //   뽑으면 가방에 들어감 (장비 메뉴에서 장착 · Lv.5부터) · 이미 가진 무기는 다시 나오지 않음
+  //   보급품의 '뽑기' 보상도 뽑기 기계와 같은 확률이라 여기서도 나옴
+  const GACHA_WEAPONS = ['water', 'icebow'];
+  function gachaWeaponsLeft() { return GACHA_WEAPONS.map(id => WPN[id]).filter(d => !inv.weapons.some(it => it.def === d)); }
+  function gachaWeaponPool() {
+    return gachaWeaponsLeft().map(d => {
+      const s = d.table[0];
+      return { rar: 1, tag: '무기', title: d.name, icon: d.icon, grade: d.grade, color: d.color,
+        desc: '공격력 ' + s[0] + ' · 공속 ' + s[2] + '/초 · 가방에 들어감 · Lv.' + GRADE_REQ[d.grade] + '부터 장착',
+        bonus: d.trait.replace('특수: ', ''),
+        apply() {
+          if (inv.weapons.some(it => it.def === d)) return;
+          addWeapon(d);
+          floats.push({ x: player.x, y: player.y - player.r - 20, t: 0, text: '+무기 ' + d.name, color: hexRgb(gradeColor(d.grade)).join(',') });
+        } };
+    });
+  }
   function rollGachaPrize() {
     const r = Math.random();
     let rar = r < GACHA.legend ? 2 : r < GACHA.legend + GACHA.rare ? 1 : 0;
+    if (rar === 0 && r < GACHA.legend + GACHA.rare + GACHA.weapon) {   // 댓글: 무기 칸 (남은 무기가 없으면 일반으로)
+      const wp = gachaWeaponPool();
+      if (wp.length) return wp[Math.floor(Math.random() * wp.length)];
+    }
     let pool = gachaPool(rar);
     while (!pool.length && rar > 0) pool = gachaPool(--rar);
     return pool[Math.floor(Math.random() * pool.length)];
@@ -1918,8 +2024,9 @@
   let GACHA_NAMES = null;
   function gachaRandomName() {
     if (!GACHA_NAMES) GACHA_NAMES = ['경험치 물약', '무기 강화 +1'].concat(PICK_OPTIONS.map(o => o.title), JACKPOT_OPTIONS.map(o => o.title));
+    const names = GACHA_NAMES.concat(gachaWeaponsLeft().map(d => d.name));   // 댓글: 아직 없는 물총 · 얼음 활 이름도 돌아감
     let n;
-    do { n = GACHA_NAMES[Math.floor(Math.random() * GACHA_NAMES.length)]; } while (n === gacha.name);
+    do { n = names[Math.floor(Math.random() * names.length)]; } while (n === gacha.name);
     return n;
   }
   function gachaMsg(text, color) { gacha.msg = text; gacha.msgColor = color; gacha.msgT = 1.6; }
@@ -2088,6 +2195,7 @@
     pools.length = 0; corpses.length = 0; waves.length = 0; shocks.length = 0;
     resetNukeWorld();   // 댓글: 새 세계는 멀쩡함 (세상 파괴탄은 다시 생기지 않음)
     lavaBlock.clear(); burn.n = 0;   // 댓글: 막힌 용암 · 화상도 새 세계에서는 없음
+    resetLava();   // 댓글: 물총 · 얼음 활로 지운 용암도 새 세계에서는 처음 모양
     portal = null; warn.t = 0; warn.boss = null; aim.target = null;
     player.x = SPAWN.x; player.y = SPAWN.y; player.kbx = player.kby = 0; player.invuln = 1.5;
     dash.t = 0; dashGhosts.length = 0;
@@ -2130,7 +2238,7 @@
     giveGold(Math.round(d.gold * stage.n * (1 + goldBonus())), m.x, m.y);
     for (const [id, p] of d.drop) if (Math.random() < p) dropLoot(m.x, m.y, 'mat', id);
     if (d.wpn && Math.random() < d.wpn) {
-      const pool = WEAPON_DEFS.filter(w => w.grade === d.grade);   // 해당 등급 무기 중 무작위, 항상 0강
+      const pool = WEAPON_DEFS.filter(w => w.grade === d.grade && !w.gacha);   // 해당 등급 무기 중 무작위, 항상 0강 (댓글: 물총 · 얼음 활은 뽑기에서만)
       dropLoot(m.x, m.y, 'wpn', pool[Math.floor(Math.random() * pool.length)].id);
     }
     if (d.acc && Math.random() < d.acc) dropLoot(m.x, m.y, 'acc', ACC_DEFS[Math.floor(Math.random() * ACC_DEFS.length)].id);
@@ -2661,7 +2769,8 @@
         x: mx + px * lat, y: my + py * lat,
         vx: Math.cos(a) * gun.bulletSpeed, vy: Math.sin(a) * gun.bulletSpeed,
         spd: gun.bulletSpeed, color: wd.color, glow: wd.grade >= 2, life: gun.bulletLife, w, dmg,
-        pierce: pick.pierceN, hits: pick.pierceN ? [] : null, homing: pick.homing
+        pierce: pick.pierceN, hits: pick.pierceN ? [] : null, homing: pick.homing,
+        wet: wd.wet, frz: wd.freeze, lavaMul: wd.lavaMul, cool: wd.cool, look: wd.look   // 댓글: 물총 · 얼음 활
       });
     }
   }
@@ -2733,7 +2842,7 @@
     if (m.state === 'wander' && m.skCd <= 0 && !m.minion && m.lv >= SK.minLv) {
       const id = m.def.id, et = edge / TILE;
       if (id === 'squirrel' && et > 1.5 && et < SK.acorn.range) { m.state = 'toss'; m.st = 0; }
-      else if (id === 'slime' && et > 0.8 && et < SK.leap.range) { m.state = 'leapWind'; m.st = 0; m.tx = player.x; m.ty = player.y; }
+      else if (id === 'slime' && et > 0.8 && et < SK.leap.range && !(m.frz > 0)) { m.state = 'leapWind'; m.st = 0; m.tx = player.x; m.ty = player.y; }   // 댓글: 빙결 중에는 점프 안 함
       else if (id === 'wolf' && et < SK.howl.range) { m.state = 'howl'; m.st = 0; }
       else if (id === 'shaman' && et < SK.heal.look) { if (healNeeded(m)) { m.state = 'heal'; m.st = 0; } else m.skCd = 0.5; }
       else if (id === 'guardian' && pd < SK.erupt.r * TILE) { m.state = 'erupt'; m.st = 0; }   // 댓글: 화산가디언 — 내가 폭발 원 안에 들어오면
@@ -2808,7 +2917,7 @@
       if (k === 'melee' && edge < rangePx) { m.state = 'windup'; m.st = 0; m.dealt = false; m.ax = pdx / (pd || 1); m.ay = pdy / (pd || 1); }
       else if ((k === 'arrow' || k === 'orb') && edge < rangePx) { m.state = 'aim'; m.st = 0; }
       else if (k === 'pool' && edge < rangePx) { m.state = 'cast'; m.st = 0; m.tx = player.x; m.ty = player.y; }
-      else if (k === 'charge' && edge < CHARGE.trigger * TILE) { m.state = 'cwind'; m.st = 0; m.aim = Math.atan2(pdy, pdx); }
+      else if (k === 'charge' && edge < CHARGE.trigger * TILE && !(m.frz > 0)) { m.state = 'cwind'; m.st = 0; m.aim = Math.atan2(pdy, pdx); }   // 댓글: 빙결 중에는 돌진 안 함
     }
     if (m.state === 'windup') {
       m.st += dt;
@@ -2864,8 +2973,8 @@
     }
     if (m.state === 'charge') {
       m.st += dt;
-      m.x += Math.cos(m.aim) * CHARGE.speed * TILE * dt * (m.rage ? SK.rage.spd : 1);
-      m.y += Math.sin(m.aim) * CHARGE.speed * TILE * dt * (m.rage ? SK.rage.spd : 1);
+      m.x += Math.cos(m.aim) * CHARGE.speed * TILE * dt * (m.rage ? SK.rage.spd : 1) * wetMul(m);   // 댓글: 물총 젖음이면 느려짐
+      m.y += Math.sin(m.aim) * CHARGE.speed * TILE * dt * (m.rage ? SK.rage.spd : 1) * wetMul(m);
       if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r) { m.dealt = true; hurtPlayer(atkOf(m), m.x, m.y); }
       if (m.st >= CHARGE.dur) { m.state = 'wander'; m.atkCd = CHARGE.cd * (m.rage ? SK.rage.cd : 1); m.turn = 0.3; }
       return true;
@@ -3189,6 +3298,7 @@
     banner.t = Math.max(0, banner.t - dt);
 
     // 총알 이동 + 몬스터 명중 (댓글: 투사체 속도 2배 — 예전 한 프레임 치 움직임을 SHOT_FAST번 되풀이)
+    const coolOn = stageTheme().lava;   // 댓글: 물총 · 얼음 활 탄이 지나간 용암 칸은 사라짐 (화산 지대)
     for (let step = 0; step < SHOT_FAST; step++) {
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
@@ -3211,13 +3321,16 @@
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
+        if (!dead && b.cool && coolOn) coolLavaAt(b.x, b.y, b.cool);
         if (!dead) {
           for (let j = monsters.length - 1; j >= 0; j--) {
             const m = monsters[j];
             if (b.hits && b.hits.includes(m)) continue;   // 관통탄: 이미 뚫은 몬스터는 건너뜀
             if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
-              damageMonster(m, b.dmg, b.vx, b.vy);   // 댓글: 넉백 — 탄이 날아가던 방향으로 밀려남
+              damageMonster(m, b.dmg * (b.lavaMul && m.def.id === 'lavaslime' ? b.lavaMul : 1), b.vx, b.vy);   // 댓글: 넉백 — 탄이 날아가던 방향으로 밀려남 · 물총 2배 / 얼음 활 1.5배 (용암 슬라임)
               if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
+              if (b.wet && !m.dead) wetMonster(m);         // 댓글: 물총 젖음
+              if (b.frz && !m.dead) freezeMonster(m);      // 댓글: 얼음 활 빙결
               if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
               else dead = true;
               break;
@@ -3318,6 +3431,9 @@
       m.skCd = Math.max(0, m.skCd - dt);
       if (m.buffT > 0) m.buffT -= dt;
       if (m.slamFx) m.slamFx = Math.max(0, m.slamFx - dt * 2.5);
+      if (m.wet > 0) m.wet = Math.max(0, m.wet - dt);   // 댓글: 물총 젖음 남은 시간
+      const frozen = m.frz > 0;                          // 댓글: 얼음 활 빙결 — 이번 프레임은 움직이지 않음
+      if (frozen) { m.frz = Math.max(0, m.frz - dt); m.kbx = m.kby = 0; }
       // 넉백으로 밀려남
       if (m.kbx || m.kby) {
         m.x += m.kbx * dt; m.y += m.kby * dt;
@@ -3336,7 +3452,7 @@
         busy = true;
         m.face = m.state === 'charge' || m.state === 'cwind' ? (Math.cos(m.aim) < 0 ? -1 : 1) : pdx < 0 ? -1 : 1;
       }
-      if (!busy) {
+      if (!busy && !frozen) {
         if (m.final) {
           // 최종 보스는 플레이어를 쫓아옴
           m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
@@ -3354,6 +3470,7 @@
         }
         if (Math.abs(m.vx) > 0.15) m.face = m.vx < 0 ? -1 : 1;
       }
+      if (frozen) { m.x = x0; m.y = y0; }   // 댓글: 빙결 — 어떤 이유로도 자리를 옮기지 않음
       if (m.x < m.r || m.x > WORLD.w - m.r) { m.vx *= -1; m.x = Math.max(m.r, Math.min(WORLD.w - m.r, m.x)); }
       if (m.y < m.r || m.y > WORLD.h - m.r) { m.vy *= -1; m.y = Math.max(m.r, Math.min(WORLD.h - m.r, m.y)); }
       // 댓글: 용암 슬라임은 용암 안에서만 · 다른 적은 막힌 용암을 지나가지 못함
@@ -3403,6 +3520,7 @@
     }
     for (const list of [corpses, waves, shocks, monRings])
       for (let i = list.length - 1; i >= 0; i--) { list[i].t += dt; if (list[i].t > 0.6) list.splice(i, 1); }
+    for (let i = steams.length - 1; i >= 0; i--) { steams[i].t += dt; if (steams[i].t > STEAM_T) steams.splice(i, 1); }   // 댓글: 용암이 사라지는 김
     // 도감: 화면에 들어온 적은 '만남' → 정보 공개
     for (const m of monsters) {
       const e = dex[m.def.id];
@@ -3623,10 +3741,10 @@
     if (player.moving) return sp.move[Math.floor(player.walkTime / 1.6) % 4];
     return sp.idle[Math.floor(performance.now() / 450) % 2];
   }
-  const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2] };
+  const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2], water: [2, 4], bow: [6, 4] };
   function aimQuarter() { return ((Math.round(Math.atan2(aim.y, aim.x) / (Math.PI / 2)) % 4) + 4) % 4; }   // 0 오른쪽 1 아래 2 왼쪽 3 위 (자동 타겟팅 중이면 조준하는 쪽)
   function drawGun(q, sx, feet) {
-    const wd = equip.weapon.def, cv = gunSprite(wd.kind, wd.grade), [gx, gy] = GUN_GRIP[wd.kind];
+    const wd = equip.weapon.def, gk = wd.gun || wd.kind, cv = gunSprite(gk, wd.grade), [gx, gy] = GUN_GRIP[gk];   // 댓글: 물총 · 얼음 활은 따로 그린 모양
     const top = feet - 16 * PX, left = sx - 8 * PX;
     const hx = left + (q === 2 ? 3 : 12) * PX + PX / 2, hy = top + (q === 1 ? 10 : q === 3 ? 8 : 9) * PX + PX / 2;
     ctx.save();
@@ -3717,7 +3835,7 @@
   function monFrame(m) {
     const sp = enemySprite(m.def);
     if (m.hit > 0.06) return sp.hit;   // 피격: 흰색 번쩍임
-    const walking = (m.state === 'wander' && m.stun <= 0 && !m.pat) || m.state === 'charge' || m.state === 'leap';
+    const walking = ((m.state === 'wander' && m.stun <= 0 && !m.pat) || m.state === 'charge' || m.state === 'leap') && !(m.frz > 0);   // 댓글: 빙결 중에는 멈춘 그림
     return walking ? sp.move[Math.floor(m.t * (m.state === 'charge' ? 16 : 8)) % 4] : sp.idle[Math.floor(m.t * 2.5) % 2];
   }
   function drawMonsterBody(m) {
@@ -3738,6 +3856,7 @@
       ctx.beginPath(); ctx.arc(sx, sy, m.r + 8 + (1 - m.summonFx) * 50, 0, Math.PI * 2); ctx.stroke();
     }
     drawPx(monFrame(m), sx + ox, sy + m.r * 0.75 + oy, m.face < 0);
+    if (m.wet > 0 || m.frz > 0) drawWetFrozen(m, sx, sy);   // 댓글: 물총 젖음 · 얼음 활 빙결
     if (m.stun > 0) {
       const sp = enemySprite(m.def), top = sy + m.r * 0.75 - (sp.h - sp.top) * PX, now = performance.now() / 1000;
       ctx.fillStyle = PAL.y;
@@ -3745,6 +3864,30 @@
         const a = now * 5 + i * 2.1, x = Math.round(sx + Math.cos(a) * 14), y = Math.round(top - 6 + Math.sin(a) * 4);
         ctx.fillRect(x - PX, y, PX * 3, PX); ctx.fillRect(x, y - PX, PX, PX * 3);
       }
+    }
+  }
+  // 댓글: 젖음 — 몸에서 물방울이 떨어짐 / 빙결 — 몸을 덮은 얼음 덩어리
+  function drawWetFrozen(m, sx, sy) {
+    const sp = enemySprite(m.def), feet = Math.round(sy + m.r * 0.75), top = feet - (sp.h - sp.top) * PX, hw = Math.round(sp.w * PX / 2), now = performance.now() / 1000;
+    if (m.wet > 0 && !(m.frz > 0)) {
+      for (let i = 0; i < 3; i++) {
+        const k = (now * 1.6 + i / 3 + (m.t % 1)) % 1;
+        const x = Math.round(sx + (i - 1) * hw * 0.55), y = Math.round(top + 4 + k * (feet - top - 4));
+        ctx.globalAlpha = 1 - k * 0.6;
+        ctx.fillStyle = PAL.u; ctx.fillRect(x - PX, y, PX * 2, PX * 3);
+        ctx.fillStyle = PAL.b; ctx.fillRect(x - PX, y, PX, PX * 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (m.frz > 0) {
+      const a = Math.min(1, m.frz / 0.3);   // 녹기 직전에 옅어짐
+      const x0 = sx - hw - PX * 2, y0 = top - PX * 2, w = hw * 2 + PX * 4, h = feet - top + PX * 3;
+      ctx.fillStyle = `rgba(150,215,255,${0.42 * a})`; ctx.fillRect(x0, y0, w, h);
+      ctx.fillStyle = `rgba(235,250,255,${0.7 * a})`;
+      ctx.fillRect(x0, y0, w, PX); ctx.fillRect(x0, y0, PX, h);                    // 왼쪽 위 빛
+      ctx.fillRect(x0 + PX * 3, y0 + PX * 3, PX, PX * 3); ctx.fillRect(x0 + PX * 3, y0 + PX * 3, PX * 3, PX);
+      ctx.fillStyle = `rgba(60,130,200,${0.75 * a})`;
+      ctx.fillRect(x0, y0 + h - PX, w, PX); ctx.fillRect(x0 + w - PX, y0, PX, h);  // 오른쪽 아래 그늘
     }
   }
   function drawCorpses() {
@@ -4456,6 +4599,32 @@
     ctx.restore();
   }
 
+  // 댓글: 용암이 사라지는 칸 — 물총은 하얀 김이 피어오름 · 얼음 활은 푸른 서리가 번쩍임 (바닥에 식은 자국이 잠깐 남았다가 사라짐)
+  const STEAM_T = 0.8;
+  function drawSteams() {
+    for (const s of steams) {
+      const sx = s.x - cam.x, sy = s.y - cam.y;
+      if (sx < -60 || sy < -90 || sx > W + 60 || sy > H + 60) continue;
+      const k = s.t / STEAM_T, a = 1 - k;
+      ctx.fillStyle = `rgba(40,30,30,${0.55 * a})`;   // 식은 자국
+      ctx.fillRect(sx - TILE / 2, sy - TILE / 2, TILE, TILE);
+      if (s.kind === 'frost') {
+        ctx.fillStyle = `rgba(175,235,255,${0.6 * a})`;
+        ctx.fillRect(sx - TILE / 2, sy - TILE / 2, TILE, TILE);
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        for (let i = 0; i < 4; i++) {
+          const x = Math.round(sx + [-12, 10, -4, 14][i]), y = Math.round(sy + [-10, -4, 10, 12][i]), r = 2 + Math.round(3 * (1 - Math.abs(k * 2 - 1)));
+          ctx.fillRect(x - r, y - 1, r * 2, 2); ctx.fillRect(x - 1, y - r, 2, r * 2);
+        }
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const x = sx + (i - 1) * 12 + Math.sin(k * 6 + i) * 4, y = sy - 6 - k * 40 - i * 6, r = 7 + k * 10;
+          ctx.fillStyle = `rgba(235,238,242,${0.75 * a})`;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+  }
   function drawPoofs() {
     for (const p of poofs) {
       const k = p.t / 0.4;
@@ -4660,8 +4829,10 @@
   function itemLines(it) {
     if (it.type === 'wpn') {
       const s = wStat(it), sk = it.def.skill ? SKILLS[it.def.skill] : null;
-      return [KIND_NAME[it.def.kind] + ' · 대미지 ' + s.dmg + ' × ' + s.cnt + '발 · 공속 ' + s.rate + '/초 · 명중 ' + it.def.acc,
+      const out = [KIND_NAME[it.def.kind] + ' · 대미지 ' + s.dmg + ' × ' + s.cnt + '발 · 공속 ' + s.rate + '/초 · 명중 ' + it.def.acc,
         reqText(it) + ' · 전투력 ' + fmtCP(weaponCP(it.def, it.lv)) + (sk ? '  ·  스킬 ' + sk.name + ' (쿨 ' + sk.cd + '초): ' + sk.desc : '')];
+      if (it.def.trait) out.push(it.def.trait);   // 댓글: 물총 · 얼음 활 특수 능력
+      return out;
     }
     if (it.type === 'arm') return [reqText(it) + ' · 방어력 ' + armorDef(it.slot, it.grade, it.lv) + '  (0강 ' + armorDef0(it.slot, it.grade) + ', 10강 ' + armorDef0(it.slot, it.grade) * 3 + ')'];
     return [it.def.desc + '  ·  강화할 수 없음'];
@@ -4740,7 +4911,8 @@
     fitText(itemName(it) + (it.lv ? ' +' + it.lv : ''), W - pad * 2 - 84, 17, true);
     ctx.textAlign = 'left'; ctx.fillStyle = gc; ctx.fillText(itemName(it) + (it.lv ? ' +' + it.lv : ''), pad + 72, y + 20);
     mtext(GRADES[itemGrade(it)].name, pad + 72, y + 40, 12, gc);
-    itemLines(it).forEach((ln, i) => { fitText(ln, W - pad * 2 - 20, 12, false); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.fillText(ln, pad + 10, y + 74 + i * 17); });
+    const lines = itemLines(it), l3 = lines.length > 2;   // 댓글: 물총 · 얼음 활은 세 줄 (칸 안에 들어가게 줄 간격을 줄임)
+    lines.forEach((ln, i) => { fitText(ln, W - pad * 2 - 20, 12, false); ctx.fillStyle = i === 2 ? 'rgba(150,215,255,0.95)' : 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.fillText(ln, pad + 10, y + (l3 ? 70 + i * 15 : 74 + i * 17)); });
     const eq = isEquipped(it), lvOk = it.type === 'acc' || gradeReqOk(itemGrade(it));
     const lbl = it.type === 'wpn' ? (eq ? '들고 있음' : lvOk ? '장착하기' : 'Lv.' + GRADE_REQ[itemGrade(it)] + ' 필요') : (eq ? '해제하기' : lvOk ? '장착하기' : 'Lv.' + GRADE_REQ[itemGrade(it)] + ' 필요');
     mbtn({ x: W - pad - 104, y: y + 30, w: 94, h: 32 }, lbl, false, !(it.type === 'wpn' && eq) && (eq || lvOk), () => { if (!(it.type === 'wpn' && eq)) equipFromMenu(it); }, 14, !eq && lvOk);
@@ -4998,7 +5170,10 @@
     ctx.font = '12px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     const pct = n => Math.round(n * 100) + '%';
-    ctx.fillText('일반 ' + pct(1 - GACHA.rare - GACHA.legend) + ' · 희귀 ' + pct(GACHA.rare) + ' · 전설 ' + pct(GACHA.legend) + ' · 뽑을 때마다 가격 +' + pct(GACHA.grow - 1), cx, L.rateY);
+    const wLeft = gachaWeaponsLeft().length > 0;   // 댓글: 물총 · 얼음 활이 남아 있으면 무기 10%
+    const rateLine = '일반 ' + pct(1 - GACHA.rare - GACHA.legend - (wLeft ? GACHA.weapon : 0)) + (wLeft ? ' · 무기 ' + pct(GACHA.weapon) : '') + ' · 희귀 ' + pct(GACHA.rare) + ' · 전설 ' + pct(GACHA.legend) + ' · 뽑을 때마다 가격 +' + pct(GACHA.grow - 1);
+    if (wLeft) fitText(rateLine, W - 20, 12, false);
+    ctx.fillText(rateLine, cx, L.rateY);
 
     // 뽑기 기계 — 유리 돔 + 캡슐
     const mx = cx + (rolling ? Math.sin(now * 60) * 2 : 0);
@@ -5054,7 +5229,8 @@
       ctx.textAlign = 'left';
       ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = 'rgb(' + rc.color + ')';
-      ctx.fillText(rc.stars + ' ' + rc.name, c.x + 14, c.y + 17);
+      ctx.fillText(rc.stars + ' ' + (p.tag || rc.name), c.x + 14, c.y + 17);   // 댓글: 물총 · 얼음 활은 '무기'
+      if (p.icon) iconBox(p.icon, p.grade, c.x + 12, c.y + 24, 38);
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgb(' + p.color + ')';
       fitText(p.title, c.w - 28, 22, true);
@@ -5087,7 +5263,9 @@
         ctx.fillText('골드 ' + gachaCost() + 'G로 한 번 뽑아요', cx, c.y + 38);
         ctx.font = '13px system-ui, -apple-system, sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.6)';
-        ctx.fillText('경험치 물약 · 능력 · 무기 강화 · 잭팟 능력', cx, c.y + 64);
+        const what = gachaWeaponsLeft().length ? '경험치 물약 · 무기 · 능력 · 무기 강화 · 잭팟 능력' : '경험치 물약 · 능력 · 무기 강화 · 잭팟 능력';   // 댓글: 물총 · 얼음 활
+        if (gachaWeaponsLeft().length) fitText(what, c.w - 20, 13, false);
+        ctx.fillText(what, cx, c.y + 64);
       }
     }
     // 전설이면 크게 표시
@@ -5315,6 +5493,31 @@
       const lw = b.w || 4;
       const sx = b.x - cam.x, sy = b.y - cam.y;
       const tx = sx - b.vx * 0.015, ty = sy - b.vy * 0.015;
+      if (b.look === 'water') {
+        // 댓글: 물총 — 물줄기 방울 (파랑 + 하얀 반짝임)
+        ctx.strokeStyle = 'rgba(70,150,235,0.9)'; ctx.lineWidth = lw + 2;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - b.vx * 0.01, sy - b.vy * 0.01); ctx.stroke();
+        ctx.strokeStyle = 'rgb(' + b.color + ')'; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - b.vx * 0.01, sy - b.vy * 0.01); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 2, 2);
+        continue;
+      }
+      if (b.look === 'arrow') {
+        // 댓글: 얼음 화살 — 하얀 화살대 + 푸른 얼음 촉 + 꽁지깃
+        const d = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / d, uy = b.vy / d, L = 26;
+        ctx.strokeStyle = `rgba(${b.color},0.35)`; ctx.lineWidth = lw + 6;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - ux * L, sy - uy * L); ctx.stroke();
+        ctx.strokeStyle = '#f3e2c0'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - ux * L, sy - uy * L); ctx.stroke();
+        ctx.fillStyle = PAL.b;
+        ctx.beginPath(); ctx.moveTo(sx + ux * 8, sy + uy * 8); ctx.lineTo(sx - uy * 5, sy + ux * 5); ctx.lineTo(sx + uy * 5, sy - ux * 5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(sx + ux * 8, sy + uy * 8); ctx.lineTo(sx - uy * 2, sy + ux * 2); ctx.lineTo(sx + ux * 1, sy + uy * 1); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = PAL.u; ctx.lineWidth = 2;
+        const fx = sx - ux * L, fy = sy - uy * L;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx - ux * 5 - uy * 5, fy - uy * 5 + ux * 5); ctx.moveTo(fx, fy); ctx.lineTo(fx - ux * 5 + uy * 5, fy - uy * 5 - ux * 5); ctx.stroke();
+        continue;
+      }
       if (b.glow) {
         // 빛나는 총알: 바깥 빛 + 하얀 심지
         ctx.strokeStyle = `rgba(${b.color},0.35)`;
@@ -5477,6 +5680,7 @@
     drawDashGhosts();
     drawActors();      // 몬스터 + 캐릭터 (아래쪽에 있는 것이 앞에)
     drawPoofs();
+    drawSteams();      // 댓글: 물총 · 얼음 활로 용암이 사라지는 김 · 서리
     drawLaser();
     drawRings(waves, 0.3);
     drawRings(shocks, 0.45);
