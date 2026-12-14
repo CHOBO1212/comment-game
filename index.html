@@ -469,6 +469,25 @@
     '....RRDRRDRR....',
     '................'
   ]);
+  // 댓글: 용암 꼬마 골렘 — 달아오른 주황 바위 몸(굳은 검은 껍질 조각) · 노란 눈 · 녹아내리는 용암 주먹 · 짧은 다리
+  const ART_MINI_GOLEM = pgrid([
+    '................',
+    '................',
+    '................',
+    '......dddd......',
+    '.....ddqqdd.....',
+    '.....dyqqyd.....',
+    '...dd.dRRd.dd...',
+    '..dqqdqqqqdqqd..',
+    '..dqydqyyqdyqd..',
+    '..qqqddqqddqqq..',
+    '..OyO.dqqd.OyO..',
+    '...O..dyqd..O...',
+    '.....dd..dd.....',
+    '.....dq..qd.....',
+    '....ddd..ddd....',
+    '................'
+  ]);
   const ART_BOAR = pgrid([
     '................',
     '................',
@@ -594,6 +613,29 @@
     gRect(g, 13, 22, 18, 23, 'k'); gPix(g, 14, 22, 'd'); gPix(g, 17, 22, 'd');
     gRect(g, 9, 28, 13, 29, 'B'); gRect(g, 18, 28, 22, 29, 'B');
     gRect(g, 8, 30, 13, 30, 'd'); gRect(g, 18, 30, 23, 30, 'd');
+    return g;
+  }
+  // 댓글: 용암 골렘 (32×32, 중간 보스 크기) — 꼬마 골렘이 자란 모습: 같은 주황 바위 몸 · 검은 껍질 · 노란 눈에
+  //   굵은 바위 팔과 녹아내리는 용암 주먹 · 가슴 한가운데 용암 핵 · 머리 위 바위 뿔
+  function artLavaGolem() {
+    const g = gblank(32, 32);
+    gRect(g, 2, 11, 7, 21, 'q'); gRect(g, 24, 11, 29, 21, 'q');                       // 팔
+    gEllipse(g, 4.5, 23, 3.5, 3, 'O'); gEllipse(g, 26.5, 23, 3.5, 3, 'O');            // 용암 주먹
+    gPix(g, 3, 27, 'O'); gPix(g, 5, 27, 'R'); gPix(g, 26, 27, 'R'); gPix(g, 28, 27, 'O');
+    gEllipse(g, 6, 10.5, 5, 3.5, 'd'); gEllipse(g, 25, 10.5, 5, 3.5, 'd');            // 어깨 바위
+    gEllipse(g, 15.5, 16.5, 9.5, 8.5, 'q');                                           // 몸통
+    gEllipse(g, 10.5, 12, 3.5, 2.5, 'd'); gEllipse(g, 21, 12.5, 3.5, 2.5, 'd');        // 굳은 껍질
+    gEllipse(g, 10.5, 21, 3.5, 2.5, 'd'); gEllipse(g, 20.5, 21.5, 3.5, 2.5, 'd'); gEllipse(g, 15.5, 23.5, 2, 1.5, 'd');
+    gEllipse(g, 15.5, 6.5, 5, 4, 'q');                                                // 머리
+    gRect(g, 11, 3, 20, 4, 'd'); gPix(g, 11, 2, 'd'); gPix(g, 15, 1, 'd'); gPix(g, 16, 1, 'd'); gPix(g, 20, 2, 'd');   // 바위 뿔
+    gRect(g, 12, 6, 13, 7, 'y'); gRect(g, 18, 6, 19, 7, 'y');                          // 눈
+    gRect(g, 14, 9, 17, 9, 'R');                                                      // 입
+    gEllipse(g, 15.5, 16.5, 3.2, 3.2, 'R'); gEllipse(g, 15.5, 16.5, 1.8, 1.8, 'y'); gPix(g, 15, 16, 'w');   // 용암 핵
+    gLine(g, 15, 20, 13, 24, 'y'); gLine(g, 18, 14, 21, 10, 'y'); gLine(g, 8, 14, 10, 18, 'y'); gLine(g, 23, 16, 21, 20, 'y');   // 용암 금
+    gLine(g, 4, 13, 5, 18, 'y'); gLine(g, 27, 13, 26, 18, 'y');
+    gRect(g, 9, 24, 13, 28, 'q'); gRect(g, 18, 24, 22, 28, 'q');                       // 다리
+    gRect(g, 8, 29, 14, 30, 'd'); gRect(g, 17, 29, 23, 30, 'd');
+    gPix(g, 11, 26, 'O'); gPix(g, 20, 25, 'O');
     return g;
   }
   // 숲의 군주 (48×48) — 뿔 달린 거대한 숲짐승, 금빛 잎 왕관, 붉은 눈
@@ -899,7 +941,7 @@
     return true;
   }
 
-  // ===== 숲 시드 적 10종 + 화산 지대 적 3종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
+  // ===== 숲 시드 적 10종 + 화산 지대 적 5종 (사거리(칸)·이동속도(칸/초)·골드·1칸 1초당 출현확률) =====
   // 댓글: 레벨 시스템 — 적도 레벨이 있음 (보통 적은 내 레벨 ±1)
   //   댓글: 보통 적 체력·공격력은 내 캐릭터의 전투력·최대 체력에 비례, 중간 보스·최종 보스는 고정 값 (아래 baseCP · bossHp 쪽)
   //   hits: 몇 대 맞으면 쓰러지는지 — 보통 적은 지금 내 무기로 약 20대, 보스는 그 고정 레벨에 맞는 무기로 약 100대
@@ -926,6 +968,17 @@
     //   기본 공격은 근접 단일 공격 (1칸 안에서 빨간 원 예고 뒤 부딪침) · burn: 맞으면 화상 (아래 BURN)
     //   p: 용암 칸은 세계에 약 90~100칸뿐이라 용암 칸 하나의 출현확률을 크게 잡음 → 화산 지대 용암 웅덩이 약 45개에 평균 10마리쯤 (봇 10분 6판 평균 10.4마리)
     { id: 'lavaslime', name: '용암 슬라임', grade: 1, fixHp: 100, fixAtk: 15, def: 0, range: 1, speed: 1.2, gold: 25, exp: 1.5, p: 0.1, kind: 'melee', r: 18, foot: 0, art: () => ART_LAVA_SLIME, drop: [['gel', 0.3]], skill: '화상 5 · 죽으면 용암', zone: 'volcano', lavaOnly: true, burn: true },
+    // 댓글: 용암 꼬마 골렘 — 체력 70 · 공격력 15 · 능력: 불덩어리 발사 (자연 스폰 — 화산 지대에서만)
+    //   fixHp · fixAtk: 댓글이 정한 값 그대로 고정 (화산가디언 · 용암 슬라임처럼 내 전투력·체력이나 스테이지에 따라 바뀌지 않음)
+    //   기본 공격은 근접 (1칸 안에서 빨간 원 예고 뒤 휘두름) · 불덩어리는 스킬 (아래 FIREBALL)
+    //   용암 골렘이 소환한 꼬마 골렘(체력 70 · 공격력 15)은 댓글에 능력이 없어서 불덩어리를 쏘지 않음 (summoned)
+    { id: 'minigolem', name: '용암 꼬마 골렘', grade: 1, fixHp: 70, fixAtk: 15, def: 0, range: 1, speed: 1.0, gold: 25, exp: 1.5, p: 0.002, kind: 'melee', r: 18, foot: 2, art: () => ART_MINI_GOLEM, drop: [], skill: '불덩어리 발사', zone: 'volcano' },
+    // 댓글: 용암 골렘 (용암 꼬마 골렘 진화형 보스) — 체력 600 · 공격력 120 · 이동속도 매우 느림 (화산 지대에서만)
+    //   boss: 'lava' — 등장 경고 · 큰 체력바 · 화면 밖 방향 화살표는 다른 보스와 같음 · 출현 자리는 트렌트 · 군주와 따로 (용암 골렘끼리 동시에 1마리)
+    //   공격: 땅을 내리찍어 둘레로 원형 충격파 (맞으면 공격력 120 + 화상 피해 40) · 걸어 다닌 길마다 용암 장판 (아래 GOLEM)
+    //   특수 능력: 체력이 50% 이하로 떨어지면 몸에서 용암 꼬마 골렘 5마리 소환 (한 번)
+    //   p: 화산 지대에서 용암 골렘이 없으면 평균 약 1분에 한 번 나타남
+    { id: 'lavagolem', name: '용암 골렘', grade: 4, fixHp: 600, fixAtk: 120, def: 0, range: 3.5, speed: 0.4, gold: 150, exp: 5, p: 0.000001, kind: 'golem', r: 40, foot: 3, art: artLavaGolem, drop: [], skill: '충격파 · 용암 장판 · 소환', zone: 'volcano', boss: 'lava' },
     { id: 'wolf',     name: '회색 늑대',  grade: 2, hits: 26,  atk: 14, def: 10, range: 1, speed: 2.6, gold: 60,   exp: 3,   p: 0.0003,   kind: 'melee',  r: 20, foot: 3, art: () => ART_WOLF,     drop: [['fang', 0.2]],      wpn: 0.02, acc: 0.01, skill: '울부짖기 (주변 적 강화)' },
     { id: 'shaman',   name: '버섯 주술사', grade: 3, hits: 28, atk: 10, def: 15, range: 4, speed: 1.0, gold: 150,  exp: 5,   p: 0.00005,  kind: 'pool',   r: 19, foot: 2, art: () => ART_SHAMAN,   drop: [['spore', 0.15]],    wpn: 0.05, acc: 0.01, skill: '치유 포자 (주변 적 회복)' },
     { id: 'trent',    name: '고대 트렌트', grade: 4, hits: 100, atk: 25, def: 30, range: 3, speed: 0.8, gold: 150,  exp: 5,   p: 0.000008, kind: 'melee',  r: 40, foot: 3, art: artTrent,           drop: [['heartwood', 0.3]], wpn: 0.1,  acc: 0.01, boss: 'mid', skill: '뿌리 가시 · 소환' },
@@ -1002,17 +1055,18 @@
     if (monsters.length >= SPAWN_RULE.cap) { spawner.skipped++; return 0; }   // 꽉 차면 이번 초는 쉼
     const free = SPAWN_RULE.cap - monsters.length;
     const min2 = (SPAWN_RULE.minDist * TILE) ** 2;
-    const bossUp = monsters.some(m => m.def.boss);
+    const bossUp = monsters.some(m => m.def.boss && m.def.boss !== 'lava');   // 댓글: 용암 골렘은 트렌트 · 군주 자리와 따로
+    const golemUp = monsters.some(m => m.def.boss === 'lava');
     // 보스 출현 레벨: 중간 보스는 Lv.5부터, 최종 보스는 군주 레벨(Lv.30)이 되면 — 그때부터는 중간 보스 대신 군주가 나옴
     const lordOk = lordAwake(), midOk = lv.n >= LEVEL.midLv && !lordOk;
     const tiles = stageTheme().tiles;   // 댓글: 마그마 슬라임 · 화산가디언 · 용암 슬라임은 화산 지대에서만 (zone)
     const zoneDefs = ENEMY_DEFS.filter(d => (!d.zone || d.zone === tiles) && (d.boss === 'final' ? lordOk : d.boss === 'mid' ? midOk : true));
     const defs = zoneDefs.filter(d => !d.lavaOnly), lavaDefs = zoneDefs.filter(d => d.lavaOnly);   // 댓글: 용암 슬라임은 바닥 칸이 아니라 용암 칸에서 굴림
-    const hits = [], bossHits = [];
+    const hits = [], bossHits = [], golemHits = [];
     for (const idx of floorTiles) {
       const cx = (idx % TILES + 0.5) * TILE, cy = (Math.floor(idx / TILES) + 0.5) * TILE;
       if ((cx - player.x) ** 2 + (cy - player.y) ** 2 < min2) continue;
-      for (const d of defs) if (Math.random() < d.p * (d.boss === 'final' ? LEVEL.lordCall : 1)) (d.boss ? bossHits : hits).push({ d, cx, cy });
+      for (const d of defs) if (Math.random() < d.p * (d.boss === 'final' ? LEVEL.lordCall : 1)) (d.boss === 'lava' ? golemHits : d.boss ? bossHits : hits).push({ d, cx, cy });
     }
     // 댓글: 용암 슬라임 (용암 안에서만 존재) — 용암 칸(원래 웅덩이 + 죽은 자리에 생긴 용암) 가운데에서 나옴
     if (lavaDefs.length) for (const idx of lavaTiles) {
@@ -1024,6 +1078,7 @@
     // 굴려서 나온 수가 빈자리보다 많으면: 보스(Legendary·Mythic, 동시에 1마리)를 먼저 넣고 나머지는 무작위로
     const out = [];
     if (!bossUp && bossHits.length) out.push(bossHits[Math.floor(Math.random() * bossHits.length)]);
+    if (!golemUp && golemHits.length) out.push(golemHits[Math.floor(Math.random() * golemHits.length)]);   // 댓글: 용암 골렘 (동시에 1마리)
     for (const h of shuffle(hits)) { if (out.length >= free) break; out.push(h); }
     for (const h of out) spawnEnemy(h.d, h.cx, h.cy);
     spawner.spawned += out.length;
@@ -1032,9 +1087,9 @@
   function spawnEnemy(d, x, y) {
     const L = enemyLevel(d);
     const hpK = d.fixHp ? 0 : monHpK(d), atkK = d.fixAtk ? 0 : monAtkK(d, L);   // 화산가디언(고정 값)은 비례 계수를 쓰지 않음
-    const a = Math.random() * Math.PI * 2, hp = d.boss ? bossHp(d) : d.fixHp || hpK * baseCP(), rangePx = d.range * TILE;   // 댓글: 화산가디언은 체력 230 고정
+    const a = Math.random() * Math.PI * 2, hp = d.fixHp || (d.boss ? bossHp(d) : hpK * baseCP()), rangePx = d.range * TILE;   // 댓글: 화산가디언은 체력 230 고정 · 용암 골렘(보스)도 600 고정
     const m = {
-      def: d, lv: L, x, y, r: d.r, hp, maxHp: hp, atk: d.boss ? bossAtk(d) : d.fixAtk || atkK * player.maxHp, defense: d.def, hpK, atkK,
+      def: d, lv: L, x, y, r: d.r, hp, maxHp: hp, atk: d.fixAtk || (d.boss ? bossAtk(d) : atkK * player.maxHp), defense: d.def, hpK, atkK,
       expLv: d.boss === 'mid' ? lv.n + 1 : L,   // 경험치는 예전 그대로 (중간 보스는 내 레벨 +1 기준)
       skCd: 1.5 + Math.random() * 3, buffT: 0, rage: false,
       speed: d.speed * TILE * stageGrow(STAGE.spdGrow),
@@ -1044,6 +1099,7 @@
     };
     if (d.boss === 'mid') Object.assign(m, { boss: true, summonT: BOSS.summonEvery, summonFx: 0, pat: null, patCd: 2, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'final') Object.assign(m, { final: true, pat: null, patCd: 1.5, pt: 0, fired: 0, aim: 0, slamFx: 0 });
+    if (d.boss === 'lava') Object.assign(m, { golem: true, trailD: 0, split: false });   // 댓글: 용암 골렘 (걸은 거리 · 소환 했는지)
     monsters.push(m);
     poofs.push({ x, y, t: 0 });
     if (d.boss) bossWarning(m);
@@ -1056,7 +1112,7 @@
     banner.text = '⚠ 경고! ' + m.def.name + ' 출현'; banner.t = 3.2; banner.color = '255,90,80';
   }
   // 스턴: 보스는 짧아짐(중간보스 50%, 최종보스 25%), 돌진·특수 패턴 중에는 스턴·넉백 완전 면역
-  const STUN_MUL = { mid: 0.5, final: 0.25 };
+  const STUN_MUL = { mid: 0.5, final: 0.25, lava: 0.5 };   // 댓글: 용암 골렘은 중간 보스와 같음
   function ccImmune(m) { return !!m.pat || m.state === 'charge' || m.state === 'cwind' || m.state === 'leap'; }
   function stunMonster(m, sec) {
     if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return; }
@@ -1393,7 +1449,7 @@
     }
   }
 
-  // ===== 몬스터 (숲의 적 10종 + 화산 지대 마그마 슬라임 · 화산가디언 · 용암 슬라임 — '출현' 규칙으로 나타남) =====
+  // ===== 몬스터 (숲의 적 10종 + 화산 지대 마그마 슬라임 · 화산가디언 · 용암 슬라임 · 용암 꼬마 골렘 · 용암 골렘 — '출현' 규칙으로 나타남) =====
   const monsters = [];
   const poofs = [];
 
@@ -1445,8 +1501,11 @@
   //   맞으면 몸에 불이 붙어 1초마다 화상 피해 5 (3번 · 다시 맞으면 처음부터 3번, 겹쳐 쌓이지 않음)
   //   화상 피해는 5 그대로 (방어력 · 스테이지 배율 없음) · 이미 붙은 불이라 코코가 막거나 대쉬 · 무적 시간으로 피하지 못함
   const BURN = { dmg: 5, every: 1, n: 3, color: '255,140,40' };
-  const burn = { n: 0, t: 0 };   // n: 남은 화상 횟수 · t: 다음 화상까지 남은 시간(초)
-  function ignitePlayer() {
+  const burn = { n: 0, t: 0, dmg: BURN.dmg };   // n: 남은 화상 횟수 · t: 다음 화상까지 남은 시간(초) · dmg: 한 번 화상 피해
+  // 댓글: 용암 골렘 충격파는 화상 피해 40 — 이미 타고 있으면 둘 중 센 화상으로 (겹쳐 쌓이지는 않음)
+  function ignitePlayer(dmg) {
+    dmg = dmg || BURN.dmg;
+    burn.dmg = burn.n > 0 ? Math.max(burn.dmg, dmg) : dmg;
     burn.n = BURN.n; burn.t = BURN.every;
     floats.push({ x: player.x, y: player.y - player.r - 32, t: 0, text: '화상!', color: BURN.color });
   }
@@ -1455,8 +1514,8 @@
     burn.t -= dt;
     if (burn.t > 1e-9) return;   // 1e-9: 소수 계산 오차로 한 프레임 늦어지지 않게
     burn.t += BURN.every; burn.n--;
-    player.hp = Math.max(0, player.hp - BURN.dmg);
-    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '화상 -' + BURN.dmg, color: BURN.color });
+    player.hp = Math.max(0, player.hp - burn.dmg);
+    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '화상 -' + burn.dmg, color: BURN.color });
     if (player.hp <= 0) playerDown();
   }
 
@@ -1502,6 +1561,56 @@
   const ROOTS = { n: 4, spread: 2.5, r: 0.9, cast: 0.3, wind: 1.0, mul: 0.8 };          // 고대 트렌트: 뿌리 가시 (예고 1초 뒤 솟음)
   const HOMING = { n: 3, speed: 170, turn: 2.2, life: 4.5, r: 11, mul: 0.6, color: '255,90,200' };   // 숲의 군주: 유도 마력구
   const LORD_RAGE = { at: 0.5, pat: 0.65, shot: 1.2, spd: 1.25 };                    // 숲의 군주: 체력 50% 아래면 광폭화
+  // ===== 댓글: 용암 골렘 (용암 꼬마 골렘 진화형 보스) =====
+  //   내리찍기: 내가 충격파 범위(3.5칸) 안에 들어오면 1초 동안 팔을 들어 올림(범위 예고) → 땅을 찍음 → 원형 충격파가 몸에서 3.5칸까지 퍼짐
+  //     퍼지는 고리가 내 몸을 지나가는 순간 맞음 (공격력 120 그대로 + 화상 피해 40 · 1초마다 3번) · 대쉬 무적이면 피함 · 코코가 막는 것도 다른 공격과 같음
+  //   용암 장판: 걸어 다니며 반 칸마다 발밑에 남김 — 위에 서 있으면 화상(용암 슬라임 화상과 같은 5) · 8.5초 뒤 식기 시작해서 1.5초 뒤 사라짐 (식은 장판은 아프지 않음)
+  //     물총 · 얼음 활 탄이 지나가면 지워짐 (바닥 용암을 지우는 예전 규칙 그대로)
+  //   소환: 체력이 50% 이하로 떨어지는 순간 몸에서 용암 꼬마 골렘 5마리가 튀어나옴 (한 번 · 동시에 최대 마리 수와 상관없이 5마리)
+  const GOLEM = {
+    slamR: 3.5, wind: 1.0, wave: 0.45, band: 20, cd: 3.5,   // 범위(칸) · 예고(초) · 충격파가 퍼지는 시간(초) · 고리 두께(px) · 다음 내리찍기까지(초)
+    burn: 40,                                               // 충격파 화상 피해
+    trailStep: 0.5, trailR: 0.75, trailLife: 10, trailCool: 1.5,   // 장판: 몇 칸마다 · 반지름(칸) · 남아 있는 시간(초) · 마지막 식는 시간(초)
+    splitAt: 0.5, splitN: 5                                 // 체력 50% 이하 → 꼬마 골렘 5마리
+  };
+  // 댓글: 용암 꼬마 골렘 불덩어리 — 1.5~6칸 안에 내가 있으면 0.6초 모았다가 내 쪽으로 곧게 던짐 (피해 = 공격력 15 · 4초마다)
+  const FIREBALL = { range: 6, wind: 0.6, cd: 4, speed: 260, r: 9, color: '255,120,40' };
+  const golemWaves = [];   // 퍼져 나가는 충격파
+  const lavaTrail = [];    // 용암 장판
+  function golemSummon(m) {
+    for (let i = 0; i < GOLEM.splitN; i++) {
+      const a = (i + Math.random() * 0.5) * Math.PI * 2 / GOLEM.splitN, d = m.r * 0.6;
+      const x = Math.max(20, Math.min(WORLD.w - 20, m.x + Math.cos(a) * d)), y = Math.max(20, Math.min(WORLD.h - 20, m.y + Math.sin(a) * d));
+      const k = spawnEnemy(EN.minigolem, x, y);
+      k.summoned = true;
+      k.kbx = Math.cos(a) * 300; k.kby = Math.sin(a) * 300;   // 몸에서 사방으로 튀어나옴
+    }
+    monRings.push({ x: m.x, y: m.y, t: 0, r: m.r + 60, color: '255,120,40' });
+    floats.push({ x: m.x, y: m.y - m.r - 20, t: 0, text: '꼬마 골렘 소환!', color: '255,140,60' });
+  }
+  function dropLavaTrail(m, dist) {
+    m.trailD += dist;
+    const step = GOLEM.trailStep * TILE;
+    if (m.trailD < step) return;
+    m.trailD -= step;
+    lavaTrail.push({ x: m.x, y: m.y + m.r * 0.45, r: GOLEM.trailR * TILE, t: 0, ph: Math.random() * 6 });
+  }
+  const lavaHot = p => p.t < GOLEM.trailLife - GOLEM.trailCool;
+  function onLavaTrail(x, y, p) { return Math.hypot((x - p.x) / p.r, (y - p.y) / (p.r * 0.7)) < 1; }
+  // 장판 위: 타고 있지 않으면 불이 붙고, 이미 타고 있으면 남은 횟수만 다시 3번으로 (1초 간격은 그대로 — 서 있는 동안 1초마다 화상)
+  function lavaFloorBurn() {
+    if (burn.n > 0) burn.n = BURN.n;
+    else ignitePlayer(BURN.dmg);
+  }
+  // 물총 · 얼음 활 탄이 지나간 장판은 지워짐
+  function coolTrailAt(x, y, kind) {
+    for (let i = lavaTrail.length - 1; i >= 0; i--) {
+      const p = lavaTrail[i];
+      if (!onLavaTrail(x, y, p)) continue;
+      lavaTrail.splice(i, 1);
+      steams.push({ x: p.x, y: p.y, t: 0, kind });
+    }
+  }
   const rootSpikes = [];
   const monRings = [];   // 울부짖기 · 치유 포자 퍼지는 원
   function atkOf(m) { return m.atk * (m.buffT > 0 ? SK.howl.atk : 1) * (m.rage && !m.final ? SK.rage.atk : 1); }
@@ -2195,6 +2304,7 @@
     pools.length = 0; corpses.length = 0; waves.length = 0; shocks.length = 0;
     resetNukeWorld();   // 댓글: 새 세계는 멀쩡함 (세상 파괴탄은 다시 생기지 않음)
     lavaBlock.clear(); burn.n = 0;   // 댓글: 막힌 용암 · 화상도 새 세계에서는 없음
+    golemWaves.length = 0; lavaTrail.length = 0;   // 댓글: 용암 골렘 충격파 · 용암 장판도
     resetLava();   // 댓글: 물총 · 얼음 활로 지운 용암도 새 세계에서는 처음 모양
     portal = null; warn.t = 0; warn.boss = null; aim.target = null;
     player.x = SPAWN.x; player.y = SPAWN.y; player.kbx = player.kby = 0; player.invuln = 1.5;
@@ -2222,6 +2332,7 @@
       if (m.final) { banner.text = '⚠ ' + m.def.name + ' 광폭화!'; banner.t = 2.5; banner.color = '255,90,80'; }
       else floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '분노!', color: '255,90,70' });
     }
+    if (m.hp > 0 && m.golem && !m.split && m.hp <= m.maxHp * GOLEM.splitAt) { m.split = true; golemSummon(m); }   // 댓글: 용암 골렘 — 체력 50% 이하면 꼬마 골렘 5마리 소환
     if (m.hp > 0) return;
     const j = monsters.indexOf(m);
     if (j < 0) return;
@@ -2248,6 +2359,8 @@
     } else if (m.final) {
       banner.text = d.name + ' 처치!'; banner.t = 3; banner.color = '255,214,90';
       openPortal(m.x, m.y);
+    } else if (m.golem) {
+      floats.push({ x: m.x, y: m.y - m.r - 20, t: 0, text: d.name + ' 처치!', color: '255,140,60' });
     }
   }
 
@@ -2363,7 +2476,7 @@
           if (Math.abs(m.x - cam.x - W / 2) < W / 2 + 60 && Math.abs(m.y - cam.y - H / 2) < H / 2 + 60) nukeBurst(m.x, m.y, dx || 1, dy, 10);
         }
         const inR = o => Math.hypot(o.x - b.x, o.y - b.y) < b.R;
-        for (const list of [enemyShots, pools, rootSpikes, monRings])
+        for (const list of [enemyShots, pools, rootSpikes, monRings, golemWaves, lavaTrail])   // 댓글: 용암 골렘 충격파 · 용암 장판도 적의 공격이라 사라짐
           for (let i = list.length - 1; i >= 0; i--) if (inR(list[i])) list.splice(i, 1);
         // 화면 안에서 충격파 바로 앞 땅이 부서져 튀어 오름
         for (let k = 0; k < 40; k++) {
@@ -2846,6 +2959,18 @@
       else if (id === 'wolf' && et < SK.howl.range) { m.state = 'howl'; m.st = 0; }
       else if (id === 'shaman' && et < SK.heal.look) { if (healNeeded(m)) { m.state = 'heal'; m.st = 0; } else m.skCd = 0.5; }
       else if (id === 'guardian' && pd < SK.erupt.r * TILE) { m.state = 'erupt'; m.st = 0; }   // 댓글: 화산가디언 — 내가 폭발 원 안에 들어오면
+      else if (id === 'minigolem' && !m.summoned && et > 1.5 && et < FIREBALL.range) { m.state = 'fireball'; m.st = 0; }   // 댓글: 용암 꼬마 골렘 불덩어리 (소환된 꼬마 골렘은 안 쏨)
+    }
+    if (m.state === 'fireball') {
+      // 댓글: 용암 꼬마 골렘 — 불덩어리를 모았다가 쏘는 순간 내가 있는 쪽으로 곧게 던짐 (공격력 15 고정 · 스테이지 배율 없음)
+      m.st += dt; m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
+      if (m.st >= FIREBALL.wind) {
+        const a = Math.atan2(pdy, pdx), sp = FIREBALL.speed;
+        enemyShots.push({ x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          r: FIREBALL.r, life: (FIREBALL.range + 2) * TILE / sp, dmg: atkOf(m), color: FIREBALL.color, fire: true, fixed: true });
+        m.state = 'wander'; m.skCd = FIREBALL.cd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, 0.6);
+      }
+      return true;
     }
     if (m.state === 'toss') {
       // 다람쥐: 도토리 던지기
@@ -2918,6 +3043,18 @@
       else if ((k === 'arrow' || k === 'orb') && edge < rangePx) { m.state = 'aim'; m.st = 0; }
       else if (k === 'pool' && edge < rangePx) { m.state = 'cast'; m.st = 0; m.tx = player.x; m.ty = player.y; }
       else if (k === 'charge' && edge < CHARGE.trigger * TILE && !(m.frz > 0)) { m.state = 'cwind'; m.st = 0; m.aim = Math.atan2(pdy, pdx); }   // 댓글: 빙결 중에는 돌진 안 함
+      else if (k === 'golem' && pd < GOLEM.slamR * TILE + player.r) { m.state = 'gslam'; m.st = 0; }   // 댓글: 용암 골렘 — 내가 충격파 범위 안에 들어오면 내리찍기
+    }
+    if (m.state === 'gslam') {
+      // 댓글: 용암 골렘 — 팔을 들어 올렸다가(예고) 땅을 내리찍음 → 몸에서 원형 충격파가 퍼져 나감 (제자리 공격이라 빙결 중에도 함)
+      m.st += dt; m.vx = pdx / (pd || 1); m.vy = pdy / (pd || 1);
+      if (m.st >= GOLEM.wind) {
+        golemWaves.push({ x: m.x, y: m.y, r0: m.r * 0.6, R: GOLEM.slamR * TILE, t: 0, prev: 0, hit: false, dmg: atkOf(m) });
+        poofs.push({ x: m.x, y: m.y + m.r * 0.5, t: 0 });
+        floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '쾅!', color: '255,140,60' });
+        m.state = 'wander'; m.atkCd = GOLEM.cd * (0.8 + Math.random() * 0.4); m.turn = 0.5 + Math.random();
+      }
+      return true;
     }
     if (m.state === 'windup') {
       m.st += dt;
@@ -3322,6 +3459,7 @@
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
         if (!dead && b.cool && coolOn) coolLavaAt(b.x, b.y, b.cool);
+        if (!dead && b.cool && lavaTrail.length) coolTrailAt(b.x, b.y, b.cool);   // 댓글: 용암 골렘 장판도 지워짐
         if (!dead) {
           for (let j = monsters.length - 1; j >= 0; j--) {
             const m = monsters[j];
@@ -3468,6 +3606,7 @@
           m.x += m.vx * spdOf(m) * dt;
           m.y += m.vy * spdOf(m) * dt;
         }
+        if (m.golem) dropLavaTrail(m, spdOf(m) * dt);   // 댓글: 용암 골렘 — 걸어 다닌 길에 용암 장판
         if (Math.abs(m.vx) > 0.15) m.face = m.vx < 0 ? -1 : 1;
       }
       if (frozen) { m.x = x0; m.y = y0; }   // 댓글: 빙결 — 어떤 이유로도 자리를 옮기지 않음
@@ -3494,13 +3633,36 @@
       if (!gone && Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
         if (dash.inv > 0) showDodge();   // 대쉬 무적: 탄이 몸을 통과함
         else {
-          hurtPlayer(s.dmg, s.x - s.vx, s.y - s.vy);
+          hurtPlayer(s.dmg, s.x - s.vx, s.y - s.vy, s.fixed);   // 댓글: 꼬마 골렘 불덩어리는 공격 15 고정
           gone = true;
         }
       }
       if (gone) enemyShots.splice(i, 1);
     }
 
+    // 댓글: 용암 골렘 충격파 — 퍼지는 고리 앞머리가 이번 프레임에 쓸고 지나간 자리에 내 몸이 걸치면 한 번 맞음
+    for (let i = golemWaves.length - 1; i >= 0; i--) {
+      const w = golemWaves[i];
+      w.t += dt;
+      const rad = w.r0 + (w.R - w.r0) * Math.min(1, w.t / GOLEM.wave);
+      if (!w.hit && w.prev < w.R) {
+        const d = Math.hypot(player.x - w.x, player.y - w.y);
+        if (d + player.r >= w.prev - GOLEM.band && d - player.r <= rad) {
+          w.hit = true;
+          if (hurtPlayer(w.dmg, w.x, w.y, true)) ignitePlayer(GOLEM.burn);   // 공격력 120 고정 + 화상 피해 40
+        }
+      }
+      w.prev = rad;
+      if (w.t >= GOLEM.wave + 0.35) golemWaves.splice(i, 1);
+    }
+    // 댓글: 용암 장판 — 뜨거운 장판 위에 서 있으면 화상 (대쉬 무적 중에는 안 붙음)
+    for (let i = lavaTrail.length - 1; i >= 0; i--) {
+      lavaTrail[i].t += dt;
+      if (lavaTrail[i].t >= GOLEM.trailLife) lavaTrail.splice(i, 1);
+    }
+    if (lavaTrail.length && dash.inv <= 0) {
+      for (const p of lavaTrail) if (lavaHot(p) && onLavaTrail(player.x, player.y, p)) { lavaFloorBurn(); break; }
+    }
     // 독장판: 안에 서 있으면 피해 (맞은 뒤 무적 시간마다 한 번)
     for (let i = pools.length - 1; i >= 0; i--) {
       const p = pools[i];
@@ -3841,8 +4003,9 @@
   function drawMonsterBody(m) {
     const sx = m.x - cam.x, sy = m.y - cam.y;
     let ox = 0, oy = 0;
-    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt') {
+    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam') {
       ox = (Math.random() - 0.5) * 3; oy = (Math.random() - 0.5) * 3;
+      if (m.state === 'gslam') oy -= 10 * Math.min(1, m.st / GOLEM.wind);   // 댓글: 용암 골렘 — 내리찍기 전에 몸을 들어 올림
       if (m.state === 'windup') { ox -= m.ax * 4 * (m.st / ATK.windup); oy -= m.ay * 4 * (m.st / ATK.windup); }
     } else if (m.state === 'attack') { ox = m.ax * 10; oy = m.ay * 10; }
     else if (m.state === 'leap') oy = -Math.sin(Math.PI * Math.min(1, m.st / SK.leap.dur)) * 44;   // 슬라임 점프
@@ -3912,7 +4075,7 @@
         ctx.fillStyle = gc; ctx.fillRect(sx - bw / 2, by0, bw * k, bh);
         ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(sx - bw / 2, by0, bw * k, bh * 0.4);
         ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(sx - bw / 2 - 1, by0 - 1, bw + 2, bh + 2);
-        const label = 'Lv.' + m.lv + ' ' + m.def.name + (m.final ? ' · 최종 보스' : ' · 중간 보스');
+        const label = 'Lv.' + m.lv + ' ' + m.def.name + (m.final ? ' · 최종 보스' : m.golem ? ' · 보스' : ' · 중간 보스');
         ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(label, sx, by0 - 11);
         ctx.fillStyle = gc; ctx.fillText(label, sx, by0 - 11);
@@ -3986,6 +4149,51 @@
       ctx.beginPath(); ctx.arc(w.x - cam.x, w.y - cam.y, R, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = `rgba(${w.color},${0.12 * (1 - k)})`;
       ctx.beginPath(); ctx.arc(w.x - cam.x, w.y - cam.y, R, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // 댓글: 용암 골렘이 남긴 용암 장판 — 겹친 장판이 한 줄기 용암 길로 이어져 보이게 테두리 → 용암 → 빛 순서로 겹겹이 그림 (식는 동안은 검게 굳으며 옅어짐)
+  function drawLavaTrail() {
+    if (!lavaTrail.length) return;
+    const now = performance.now() / 1000, vis = [];
+    for (const p of lavaTrail) {
+      const sx = p.x - cam.x, sy = p.y - cam.y;
+      if (sx < -p.r - 10 || sy < -p.r - 10 || sx > W + p.r + 10 || sy > H + p.r + 10) continue;
+      const cool = lavaHot(p) ? 0 : 1 - (GOLEM.trailLife - p.t) / GOLEM.trailCool;
+      vis.push({ p, sx, sy, a: Math.min(1, p.t / 0.25) * (1 - cool), cool });
+    }
+    const layer = (k, col) => {
+      for (const v of vis) {
+        ctx.globalAlpha = v.a; ctx.fillStyle = typeof col === 'function' ? col(v) : col;
+        ctx.beginPath(); ctx.ellipse(v.sx, v.sy, v.p.r * k, v.p.r * 0.7 * k, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+    layer(1, '#3a1410');
+    layer(0.82, v => v.cool > 0 ? '#2a1612' : PAL.R);
+    layer(0.6, v => v.cool > 0 ? 'rgba(120,40,20,0.8)' : PAL.O);
+    layer(0.32, v => v.cool > 0 ? 'rgba(0,0,0,0)' : `rgba(255,225,74,${0.55 + 0.35 * Math.sin(now * 4 + v.p.ph)})`);
+    // 부글거리는 거품
+    for (const v of vis) {
+      if (v.cool > 0) continue;
+      ctx.globalAlpha = v.a; ctx.fillStyle = PAL.y;
+      const ph = (now * 0.9 + v.p.ph) % 1, bx = v.sx + Math.cos(v.p.ph * 3) * v.p.r * 0.4, by = v.sy + Math.sin(v.p.ph * 5) * v.p.r * 0.25 - ph * 10;
+      ctx.fillRect(Math.round(bx), Math.round(by), PX * 2, PX * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 댓글: 용암 골렘 충격파 — 땅을 따라 퍼지는 주황 고리 (앞머리는 밝고 두꺼움)
+  function drawGolemWaves() {
+    for (const w of golemWaves) {
+      const sx = w.x - cam.x, sy = w.y - cam.y;
+      if (sx < -w.R - 20 || sy < -w.R - 20 || sx > W + w.R + 20 || sy > H + w.R + 20) continue;
+      const k = Math.min(1, w.t / GOLEM.wave), rad = w.r0 + (w.R - w.r0) * k, fade = w.t > GOLEM.wave ? 1 - (w.t - GOLEM.wave) / 0.35 : 1;
+      ctx.fillStyle = `rgba(255,110,40,${0.16 * fade})`;
+      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(200,50,20,${0.7 * fade})`; ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, rad - 6), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,150,50,${fade})`; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,240,170,${0.9 * fade})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(sx, sy, rad + 2, 0, Math.PI * 2); ctx.stroke();
     }
   }
   function drawPools() {
@@ -4477,6 +4685,15 @@
         ctx.restore();
         continue;
       }
+      if (s.fire) {
+        // 댓글: 꼬마 골렘 불덩어리 — 뒤로 흩날리는 불꽃 꼬리
+        const sp = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / sp, uy = s.vy / sp, now = performance.now() / 1000;
+        for (let i = 3; i >= 1; i--) {
+          const wob = Math.sin(now * 20 + i * 2) * 2;
+          ctx.fillStyle = i === 1 ? 'rgba(255,200,80,0.75)' : i === 2 ? 'rgba(255,120,40,0.6)' : 'rgba(200,50,30,0.45)';
+          ctx.beginPath(); ctx.arc(sx - ux * s.r * 1.1 * i - uy * wob, sy - uy * s.r * 1.1 * i + ux * wob, s.r * (1 - i * 0.2), 0, Math.PI * 2); ctx.fill();
+        }
+      }
       ctx.fillStyle = `rgba(${s.color},0.3)`;
       ctx.beginPath(); ctx.arc(sx, sy, s.r * 1.8, 0, Math.PI * 2); ctx.fill();
       // 빛나는 구슬 (입체 공 + 하얀 심지)
@@ -4505,7 +4722,7 @@
 
   function drawHitboxes() {
     for (const m of monsters) {
-      if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'leap' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt') { drawRangedTele(m); continue; }
+      if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'leap' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam') { drawRangedTele(m); continue; }
       if (m.state !== 'windup' && m.state !== 'attack') continue;
       const hb = hitboxOf(m);
       const sx = hb.x - cam.x, sy = hb.y - cam.y;
@@ -4582,6 +4799,26 @@
       ctx.beginPath(); ctx.arc(sx, sy, R * k, 0, Math.PI * 2); ctx.fill();
       ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(255,90,40,0.95)'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.stroke();
+    } else if (m.state === 'gslam') {
+      // 댓글: 용암 골렘 내리찍기 — 충격파가 퍼질 범위(3.5칸 원)가 점점 차오름
+      const k = Math.min(1, m.st / GOLEM.wind), R = GOLEM.slamR * TILE;
+      ctx.fillStyle = 'rgba(255,90,30,0.12)';
+      ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,90,30,0.3)';
+      ctx.beginPath(); ctx.arc(sx, sy, R * k, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([10, 6]); ctx.strokeStyle = 'rgba(255,110,40,0.95)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.stroke();
+    } else if (m.state === 'fireball') {
+      // 댓글: 용암 꼬마 골렘 불덩어리 — 주황 점선 + 손에서 커지는 불덩어리
+      const k = Math.min(1, m.st / FIREBALL.wind), px = player.x - cam.x, py = player.y - cam.y, d = Math.hypot(px - sx, py - sy) || 1;
+      ctx.strokeStyle = `rgba(${FIREBALL.color},${0.35 + 0.5 * k})`; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.setLineDash([]);
+      const gx = sx + (px - sx) / d * m.r, gy = sy + (py - sy) / d * m.r;
+      ctx.fillStyle = `rgba(${FIREBALL.color},${0.3 + 0.3 * k})`;
+      ctx.beginPath(); ctx.arc(gx, gy, 4 + FIREBALL.r * 1.4 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,230,120,${0.5 + 0.4 * k})`;
+      ctx.beginPath(); ctx.arc(gx, gy, 2 + FIREBALL.r * 0.5 * k, 0, Math.PI * 2); ctx.fill();
     } else if (m.state === 'howl' || m.state === 'heal') {
       // 늑대 울부짖기(주황) · 주술사 치유 포자(초록): 퍼질 범위가 모여듦
       const k = m.st / (m.state === 'howl' ? SK.howl.wind : SK.heal.wind), R = (m.state === 'howl' ? SK.howl.r : SK.heal.r) * TILE;
@@ -5012,7 +5249,7 @@
 
   // ----- 적 도감 탭 -----
   function dexScale(d, box) { const sp = enemySprite(d); return Math.max(1, Math.floor(box / sp.w)); }
-  const DEX_COLS = 7;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄 · 마그마 슬라임이 들어와 11종 = 6칸 × 두 줄 · 화산가디언이 들어와 12종 = 6칸 × 두 줄 (빈칸이 채워짐) · 댓글: 용암 슬라임이 들어와 13종 = 7칸 × 두 줄
+  const DEX_COLS = 8;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄 · 마그마 슬라임이 들어와 11종 = 6칸 × 두 줄 · 화산가디언이 들어와 12종 = 6칸 × 두 줄 (빈칸이 채워짐) · 댓글: 용암 슬라임이 들어와 13종 = 7칸 × 두 줄 · 댓글: 용암 꼬마 골렘 · 용암 골렘이 들어와 15종 = 8칸 × 두 줄
   function drawDexTab(y0) {
     const pad = 12, cw = (W - pad * 2 - 6 * (DEX_COLS - 1)) / DEX_COLS, ch = 96;
     ENEMY_DEFS.forEach((d, i) => {
@@ -5038,17 +5275,17 @@
     drawPx(seen ? sp.idle[Math.floor(performance.now() / 450) % 2] : sp.sil, pad + 62, y + 10 + 52 + sp.h * s / 2, false, s);
     const q = '???';
     mtext(seen ? d.name : q, pad + 126, y + 22, 18, gc);
-    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : ' · 최종보스') : '') + (d.zone === 'volcano' ? (d.lavaOnly ? ' · 화산 용암 안' : ' · 화산 지대') : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
+    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : d.boss === 'final' ? ' · 최종보스' : ' · 보스') : '') + (d.zone === 'volcano' ? (d.lavaOnly ? ' · 화산 용암 안' : ' · 화산 지대') : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
     mtext('처치 수 ' + e.kills + '마리', pad + 126, y + 66, 13, 'rgba(255,255,255,0.85)', 'left', false);
     const appear = d.boss === 'final' ? 'Lv.' + lordLevel() + (stage.n === 1 ? ' + 플레이 2시간부터 출현' : '부터 출현') : d.boss === 'mid' ? 'Lv.' + LEVEL.midLv + '부터 출현' : '내 레벨 ±1로 출현';
     const info = seen ? appear + ' · 스킬 ' + d.skill : q;
     fitText(info, W - pad * 2 - 136, 12, false); ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText(info, pad + 126, y + 86);
     // 보통 적: 지금 내 전투력·최대 체력 기준 값 / 보스: 고정 값
-    const L = d.boss ? enemyLevel(d) : lv.n;
-    //   댓글: 화산가디언은 체력 230 · 공격 80 고정 · 용암 슬라임은 체력 100 · 공격 15 고정 (스테이지 배율도 없음)
+    //   댓글: 화산가디언은 체력 230 · 공격 80 고정 · 용암 슬라임은 체력 100 · 공격 15 고정 (스테이지 배율도 없음) · 댓글: 용암 꼬마 골렘 70 · 15 / 용암 골렘(보스) 600 · 120 고정
     const fx = !!d.fixHp;
-    const dHp = d.boss ? bossHp(d) : fx ? d.fixHp : monHpK(d) * baseCP(), dAtk = fx ? d.fixAtk : (d.boss ? bossAtk(d) : monAtkK(d, L) * player.maxHp) * stageGrow(STAGE.dmgGrow);
-    const stats = [[d.boss ? 'HP (Lv.' + L + ' 고정)' : fx ? 'HP (고정)' : 'HP (내 전투력 비례)', Math.round(dHp)], [d.boss || fx ? '공격력 (고정)' : '공격력 (내 체력 비례)', Math.round(dAtk)], ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
+    const L = d.boss && !fx ? enemyLevel(d) : lv.n;
+    const dHp = fx ? d.fixHp : d.boss ? bossHp(d) : monHpK(d) * baseCP(), dAtk = fx ? d.fixAtk : (d.boss ? bossAtk(d) : monAtkK(d, L) * player.maxHp) * stageGrow(STAGE.dmgGrow);
+    const stats = [[fx ? 'HP (고정)' : d.boss ? 'HP (Lv.' + L + ' 고정)' : 'HP (내 전투력 비례)', Math.round(dHp)], [d.boss || fx ? '공격력 (고정)' : '공격력 (내 체력 비례)', Math.round(dAtk)], ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
     let yy = y + 128;
     const colW = (W - pad * 2 - 20) / 3;
     stats.forEach(([k, v], i) => {
@@ -5667,6 +5904,7 @@
     ctx.imageSmoothingEnabled = false;
     drawWorld();
     drawNukeGround();  // 댓글: 세상 파괴 — 타오르는 바닥
+    drawLavaTrail();   // 댓글: 용암 골렘이 남긴 용암 장판
     drawPortal();
     drawPools();
     drawSpikes();
@@ -5685,6 +5923,7 @@
     drawRings(waves, 0.3);
     drawRings(shocks, 0.45);
     drawRings(monRings, 0.5);
+    drawGolemWaves();  // 댓글: 용암 골렘 충격파
     drawMonsterBars();
     drawAimMark();     // 댓글: 자동 타겟팅 — 조준 중인 적 표시
     drawPetTag();
