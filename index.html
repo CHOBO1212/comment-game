@@ -923,6 +923,215 @@
     gLine(g, 10, 16, 9, 20, 'k'); gLine(g, 12, 16, 12, 20, 'k');
     return g;
   }
+  // ===== 댓글: 용암 동굴 신규 몬스터 그림 (옆모습 · 오른쪽을 봄) — 석탄 괴수 30×30 · 화산 거북 24×18 · 낙타 30×28 · 스피노 34×24
+  //   쌍검 · 포격 기사 20×20 · 마그마 괴수 30×24 · 루나 블레이드 26×22 · 불개미 16×12 · 보스 헤드노바 44×44 · 아스트레온 52×46 =====
+  // 2. 석탄 괴수 — 각진 검은 석탄 덩어리 몸 · 등에 짊어진 석탄 화산 더미 · 왼쪽 어깨 위 석탄 기둥 · 틈 사이 용암 불씨 · 지그재그 입
+  function artCoalGiant(glow) {
+    const g = gblank(30, 30);
+    for (let y = 2; y <= 13; y++) { const hw = Math.round(1 + (y - 2) * 0.72); gRect(g, 8 - hw, y, 8 + hw, y, 'K'); }   // 등의 석탄 화산 더미
+    gLine(g, 3, 12, 6, 7, 'G'); gLine(g, 12, 12, 10, 6, 'G'); gLine(g, 5, 10, 8, 9, 'h');
+    gRect(g, 7, 2, 9, 2, glow ? 'y' : 'R'); gPix(g, 8, 1, glow ? 'w' : 'O'); gPix(g, 7, 3, 'O'); gPix(g, 9, 3, 'R');   // 분화구
+    gLine(g, 8, 3, 6, 8, 'R'); gLine(g, 9, 4, 11, 9, 'O'); gPix(g, 6, 8, 'O');                                         // 흘러내리는 용암
+    gRect(g, 2, 14, 6, 21, 'K'); gEllipse(g, 4, 22.5, 2.6, 2.2, 'G'); gPix(g, 4, 17, 'R');                             // 뒤쪽 팔
+    gEllipse(g, 14.5, 18, 9.5, 7.5, 'K');                                                                               // 몸통
+    gLine(g, 7, 16, 10, 12, 'G'); gLine(g, 11, 24, 15, 21, 'G'); gLine(g, 19, 13, 22, 16, 'G'); gLine(g, 6, 20, 8, 23, 'h');
+    gLine(g, 12, 14, 15, 19, 'R'); gPix(g, 13, 16, 'O'); gPix(g, 14, 17, 'y'); gLine(g, 18, 19, 20, 23, 'O'); gPix(g, 9, 19, 'R'); gPix(g, 17, 15, 'O');   // 용암 틈
+    gLine(g, 15, 10, 16, 3, 'K', 2); gPix(g, 17, 2, 'K'); gPix(g, 16, 4, 'G'); gPix(g, 17, 6, 'G');                    // 왼쪽 어깨 위 석탄 기둥
+    gEllipse(g, 21, 10.5, 5, 4.2, 'K'); gLine(g, 18, 8, 20, 7, 'G');                                                   // 머리
+    gRect(g, 21, 8, 22, 9, 'O'); gPix(g, 22, 8, 'y');                                                                   // 눈
+    for (let x = 19; x <= 25; x++) gPix(g, x, 12 + (x % 2), 'R');                                                       // 지그재그 입 (안쪽 붉은 빛)
+    gPix(g, 20, 12, 'y'); gPix(g, 22, 12, 'O'); gPix(g, 24, 12, 'y');
+    gRect(g, 22, 15, 26, 20, 'K'); gEllipse(g, 25, 22.5, 3.6, 3.1, 'K'); gLine(g, 23, 21, 26, 20, 'G'); gPix(g, 24, 23, 'O'); gPix(g, 24, 17, 'R');   // 앞쪽 팔 · 큰 주먹
+    gRect(g, 9, 24, 13, 27, 'K'); gRect(g, 17, 24, 21, 27, 'K'); gRect(g, 8, 28, 14, 28, 'G'); gRect(g, 16, 28, 22, 28, 'G');   // 다리
+    gPix(g, 11, 25, 'O'); gPix(g, 19, 26, 'R');
+    return g;
+  }
+  // 3. 화산 거북 — 주황빛 갈색 피부 · 목과 다리의 회색 띠 · 육각형 무늬 회색 바위 등껍질 · 구멍 사이 붉은 석탄 빛 (shell: 등껍질 안으로 들어감)
+  function artTurtle(shell) {
+    const g = gblank(24, 18);
+    if (!shell) {
+      gRect(g, 4, 13, 6, 16, 'S'); gRect(g, 15, 13, 17, 16, 'S'); gRect(g, 4, 14, 6, 14, 'g'); gRect(g, 15, 14, 17, 14, 'g');   // 다리
+      gLine(g, 17, 9, 20, 7, 'S', 2); gRect(g, 18, 9, 19, 9, 'g');                                                       // 목 · 회색 띠
+      gEllipse(g, 21, 6.5, 2.6, 2.2, 'S'); gPix(g, 22, 5, 'k'); gPix(g, 23, 7, 'q'); gPix(g, 23, 6, 'q');                // 머리 · 콧구멍
+      gLine(g, 2, 11, 0, 13, 'S');                                                                                      // 꼬리
+    }
+    gEllipse(g, 11, 9, 9, shell ? 7 : 6, 'G');                                                                          // 바위 등껍질
+    gRect(g, 2, shell ? 13 : 12, 20, shell ? 14 : 13, 'q');                                                             // 껍질 아래 테
+    for (const [x, y] of [[7, 6], [11, 4], [15, 6], [9, 9], [13, 9], [6, 11], [17, 10]]) {                              // 육각 무늬 + 석탄 빛 구멍
+      gPix(g, x - 1, y, 'K'); gPix(g, x + 1, y, 'K'); gPix(g, x, y - 1, 'K'); gPix(g, x, y + 1, 'K'); gPix(g, x, y, (x + y) % 3 ? 'R' : 'O');
+    }
+    gPix(g, 11, 1, 'l'); gPix(g, 10, 0, 'w'); gPix(g, 12, 0, 'l');                                                      // 꼭대기 연기
+    return g;
+  }
+  // 4. 용암 분화구 낙타 — 치마처럼 늘어진 붉은 털 · 회색 주둥이 · 머리 위 붉은 뿔 장식 · 등 한가운데 회색 화산 분화구 + 검은 현무암 + 흘러내리는 용암
+  function artCamel(charge) {
+    const g = gblank(30, 28);
+    for (const x of [7, 11, 18, 22]) { gRect(g, x, 21, x + 1, 26, 'd'); gRect(g, x - 1, 27, x + 1, 27, 'K'); }            // 다리
+    gEllipse(g, 14.5, 16, 10, 5.5, 'R');                                                                                // 몸 (붉은 털)
+    for (let x = 5; x <= 24; x++) gPix(g, x, 21 + (x % 3 === 0 ? 1 : 0), x % 2 ? 'D' : 'R');                            // 치마처럼 늘어진 털 끝
+    for (let x = 6; x <= 23; x += 3) gLine(g, x, 14, x - 1, 20, 'D');
+    gLine(g, 22, 13, 25, 6, 'R', 2); gEllipse(g, 26, 5.5, 3, 2.4, 'R');                                                // 목 · 머리
+    gRect(g, 27, 6, 29, 8, 'g'); gPix(g, 29, 7, 'k'); gPix(g, 26, 4, 'k');                                               // 회색 주둥이 · 눈
+    gLine(g, 25, 3, 24, 0, 'D'); gLine(g, 27, 3, 28, 0, 'D'); gPix(g, 24, 0, 'R'); gPix(g, 28, 0, 'R');                 // 붉은 뿔 장식
+    gEllipse(g, 14.5, 9.5, 5.5, 3.2, 'K'); gPix(g, 9, 10, 'k'); gPix(g, 20, 9, 'k');                                    // 현무암 덩어리
+    gRect(g, 11, 4, 18, 10, 'g'); gRect(g, 10, 7, 19, 10, 'g'); gRect(g, 12, 3, 17, 3, 'G');                            // 회색 분화구
+    gRect(g, 13, 3, 16, 4, charge ? 'y' : 'O'); gPix(g, 14, 2, charge ? 'w' : 'y');                                     // 분화구 속 용암
+    gLine(g, 13, 5, 12, 10, 'O'); gLine(g, 16, 5, 17, 11, 'O'); gPix(g, 12, 11, 'R'); gPix(g, 17, 12, 'R');             // 흘러내리는 용암
+    gLine(g, 4, 15, 2, 19, 'D');                                                                                        // 꼬리
+    return g;
+  }
+  // 5. 용암 스피노 — 짙은 회색 바위 피부 · 악어 같은 긴 주둥이 · 불꽃 눈썹 뿔 · 등의 돛 모양 불꽃 지느러미 · 옆구리 하얀 바위 무늬 · 발톱 3개 · 긴 꼬리 (fury: 더 거세게)
+  function artSpino(fury) {
+    const g = gblank(34, 24);
+    const sail = fury ? [5, 9, 11, 12, 12, 11, 9, 6] : [3, 6, 8, 9, 9, 8, 6, 4];
+    sail.forEach((h, i) => { const x = 10 + i * 1.6; for (let k = 0; k < h; k++) gPix(g, x, 11 - k, k >= h - 2 ? 'y' : k >= h - 4 ? 'O' : 'R'); gPix(g, x + 1, 11 - Math.max(0, h - 3), 'O'); });   // 불꽃 지느러미
+    gLine(g, 9, 15, 0, 18, 'G', 2); gLine(g, 2, 18, 0, 20, 'G');                                                         // 긴 꼬리
+    gEllipse(g, 15, 15, 8, 4.5, 'G');                                                                                   // 몸통
+    gLine(g, 10, 15, 14, 16, 'l'); gLine(g, 15, 17, 19, 16, 'l'); gPix(g, 12, 17, 'w');                                 // 옆구리 하얀 바위 무늬
+    gLine(g, 21, 13, 24, 10, 'G', 2); gEllipse(g, 25.5, 9.5, 2.8, 2.4, 'G');                                           // 목 · 머리
+    gRect(g, 27, 9, 33, 10, 'G'); gRect(g, 27, 11, 32, 11, 'K'); gPix(g, 29, 11, 'w'); gPix(g, 31, 11, 'w'); gPix(g, 30, 10, 'w');   // 긴 주둥이 · 이빨
+    gPix(g, 26, 8, 'y'); gPix(g, 25, 6, 'O'); gPix(g, 26, 6, 'R'); gPix(g, 27, 5, 'y');                                  // 눈 · 불꽃 눈썹 뿔
+    gLine(g, 20, 17, 23, 19, 'G'); gPix(g, 23, 20, 'w'); gPix(g, 24, 19, 'w'); gPix(g, 24, 20, 'w');                    // 앞발 · 발톱
+    gRect(g, 11, 19, 13, 22, 'G'); gRect(g, 17, 19, 19, 22, 'G');                                                       // 뒷다리
+    for (const x of [10, 12, 14, 16, 18, 20]) gPix(g, x, 23, 'w');                                                       // 발톱 3개씩
+    return g;
+  }
+  // 6. 망령 쌍검 기사 — 버려진 보라색 갑옷에 푸른·보라 불꽃 영혼 · 투구 위 푸른 불꽃 · 양팔의 거대한 불꽃 쌍검
+  function artWraithKnight() {
+    const g = gblank(20, 20);
+    gLine(g, 1, 12, 5, 3, 'b', 2); gLine(g, 2, 12, 5, 5, 'w'); gPix(g, 5, 2, 'p'); gRect(g, 2, 13, 4, 13, 'V');          // 뒤쪽 불꽃 검
+    gRect(g, 7, 8, 12, 15, 'v'); gRect(g, 8, 9, 11, 9, 'V'); gPix(g, 9, 11, 'b'); gPix(g, 10, 12, 'u');                  // 갑옷 몸통 (가슴 틈 불꽃)
+    gRect(g, 6, 9, 6, 12, 'V'); gRect(g, 13, 9, 13, 12, 'V');                                                            // 어깨
+    gRect(g, 7, 3, 12, 7, 'v'); gRect(g, 8, 5, 12, 5, 'k'); gPix(g, 10, 5, 'b'); gPix(g, 12, 5, 'b');                    // 투구 · 빈 틈의 푸른 눈빛
+    gPix(g, 9, 2, 'u'); gPix(g, 10, 1, 'b'); gPix(g, 10, 2, 'b'); gPix(g, 11, 0, 'w'); gPix(g, 11, 1, 'p'); gPix(g, 12, 2, 'u');   // 투구 위 푸른 불꽃
+    gRect(g, 7, 16, 8, 18, 'V'); gRect(g, 11, 16, 12, 18, 'V'); gRect(g, 6, 19, 8, 19, 'K'); gRect(g, 11, 19, 13, 19, 'K');   // 다리
+    gLine(g, 14, 12, 19, 3, 'b', 2); gLine(g, 15, 12, 19, 5, 'w'); gPix(g, 19, 2, 'p'); gRect(g, 13, 13, 16, 13, 'V');   // 앞쪽 불꽃 검
+    return g;
+  }
+  // 7. 화염 포격 기사 — 버려진 황금빛 갑옷에 붉은 불꽃 영혼 · 투구 위 붉은 불꽃 · 노란 대포 어깨 방어구 (aim: 두 대포를 하나로 합침)
+  function artCannonKnight(aim) {
+    const g = gblank(20, 20);
+    gRect(g, 6, 8, 11, 15, 'O'); gRect(g, 7, 9, 10, 9, 'q'); gPix(g, 8, 11, 'R'); gPix(g, 9, 12, 'y');                 // 황금 갑옷 몸통
+    gRect(g, 6, 3, 11, 7, 'O'); gRect(g, 7, 5, 11, 5, 'k'); gPix(g, 9, 5, 'R'); gPix(g, 11, 5, 'R');                    // 투구 · 붉은 눈빛
+    gPix(g, 7, 2, 'R'); gPix(g, 8, 1, 'O'); gPix(g, 8, 2, 'R'); gPix(g, 9, 0, 'y'); gPix(g, 9, 1, 'O'); gPix(g, 10, 2, 'R');   // 투구 위 붉은 불꽃
+    gRect(g, 6, 16, 7, 18, 'q'); gRect(g, 10, 16, 11, 18, 'q'); gRect(g, 5, 19, 7, 19, 'K'); gRect(g, 10, 19, 12, 19, 'K');   // 다리
+    if (aim) {
+      gRect(g, 9, 8, 18, 12, 'y'); gRect(g, 9, 8, 18, 8, 'o'); gRect(g, 17, 9, 19, 11, 'O'); gRect(g, 19, 10, 19, 10, 'R');   // 하나로 합친 거대한 대포
+      gRect(g, 12, 9, 12, 12, 'q'); gRect(g, 15, 9, 15, 12, 'q');
+    } else {
+      gRect(g, 1, 7, 5, 11, 'y'); gRect(g, 1, 7, 5, 7, 'o'); gRect(g, 0, 8, 0, 10, 'q'); gPix(g, 0, 9, 'k');            // 왼쪽 어깨 대포
+      gRect(g, 12, 7, 17, 11, 'y'); gRect(g, 12, 7, 17, 7, 'o'); gRect(g, 18, 8, 18, 10, 'q'); gPix(g, 18, 9, 'k');      // 오른쪽 어깨 대포
+    }
+    return g;
+  }
+  // 8. 마그마 괴수 — 붉은 용암 무늬 갈색 거북·개구리 몸 · 얼굴 전체와 발목의 회색 강철 가면(장갑) · 머리 양옆 뿔 (guard: 강철 장갑으로 웅크림)
+  function artMagmaBeast(guard) {
+    const g = gblank(30, 24);
+    if (guard) {
+      gEllipse(g, 15, 15, 12, 8, 'g'); gRect(g, 3, 20, 27, 22, 'G');                                                   // 웅크린 강철 장갑
+      for (const x of [7, 12, 17, 22]) gLine(g, x, 9, x, 21, 'G');
+      gRect(g, 5, 12, 25, 12, 'l'); gPix(g, 9, 17, 'R'); gPix(g, 20, 16, 'R'); gPix(g, 15, 19, 'O');
+      gLine(g, 6, 9, 3, 5, 'l', 2); gLine(g, 24, 9, 27, 5, 'l', 2);                                                     // 뿔
+      return g;
+    }
+    for (const x of [5, 10, 18, 23]) { gRect(g, x, 18, x + 2, 21, 'B'); gRect(g, x, 20, x + 2, 21, 'g'); gRect(g, x - 1, 22, x + 3, 22, 'G'); }   // 다리 · 강철 발목 장갑
+    gEllipse(g, 14, 14, 11, 6.5, 'B');                                                                                  // 몸
+    gLine(g, 6, 12, 10, 16, 'R'); gLine(g, 12, 10, 15, 14, 'R'); gLine(g, 17, 16, 21, 12, 'O'); gPix(g, 9, 11, 'O'); gPix(g, 19, 18, 'R'); gPix(g, 14, 18, 'O');   // 용암 무늬
+    gEllipse(g, 24, 11, 5.5, 4.8, 'B');                                                                                 // 머리
+    gRect(g, 21, 8, 29, 14, 'g'); gRect(g, 22, 8, 29, 8, 'l'); gRect(g, 24, 10, 25, 10, 'k'); gPix(g, 25, 10, 'R'); gRect(g, 27, 10, 28, 10, 'k'); gPix(g, 28, 10, 'R');   // 강철 가면 · 눈 틈
+    gRect(g, 23, 13, 29, 13, 'G'); gPix(g, 24, 12, 'G'); gPix(g, 28, 12, 'G');
+    gLine(g, 21, 8, 18, 3, 'l', 2); gLine(g, 28, 7, 29, 2, 'l', 2);                                                     // 머리 양옆 뿔
+    return g;
+  }
+  // 9. 루나 블레이드 — 검은 털 · 짙은 보라 투구와 갑옷 · 이마의 붉은 초승달 · 머리 위 분홍·보라 불꽃 갈기 · 앞다리의 초월검 (flame: 검에 보라빛 불꽃)
+  function artLunaBlade(flame) {
+    const g = gblank(26, 22);
+    gLine(g, 6, 12, 0, 8, 'K', 2); gPix(g, 0, 7, 'p');                                                                  // 꼬리
+    for (const x of [6, 9, 15]) gLine(g, x, 15, x, 20, 'K');                                                             // 다리
+    gRect(g, 5, 21, 7, 21, 'V'); gRect(g, 8, 21, 10, 21, 'V'); gRect(g, 14, 21, 16, 21, 'V');
+    gEllipse(g, 11, 12, 7, 3.6, 'K');                                                                                   // 날렵한 몸 (검은 털)
+    gRect(g, 7, 10, 14, 13, 'V'); gRect(g, 8, 10, 13, 10, 'v');                                                         // 보라 갑옷
+    gLine(g, 16, 11, 19, 7, 'K', 2); gEllipse(g, 20.5, 6.5, 3.2, 2.6, 'K');                                             // 목 · 머리
+    gRect(g, 22, 7, 25, 8, 'K'); gPix(g, 25, 9, 'w');                                                                    // 주둥이
+    gRect(g, 18, 4, 22, 5, 'V'); gPix(g, 19, 3, 'V'); gPix(g, 21, 6, 'y');                                              // 투구 · 눈
+    gPix(g, 20, 4, 'R'); gPix(g, 21, 3, 'R');                                                                            // 이마의 붉은 초승달
+    gPix(g, 17, 3, 'i'); gPix(g, 16, 2, 'p'); gPix(g, 17, 1, 'i'); gPix(g, 18, 0, 'p'); gPix(g, 15, 4, 'i'); gPix(g, 14, 5, 'v'); gPix(g, 16, 5, 'p');   // 분홍·보라 불꽃 갈기
+    gLine(g, 18, 13, 18, 20, 'K'); gRect(g, 17, 21, 19, 21, 'V');                                                        // 앞다리
+    gLine(g, 18, 15, 25, 12, flame ? 'p' : 'l', 1); gLine(g, 18, 16, 25, 13, flame ? 'v' : 'w', 1); gPix(g, 17, 15, 'y'); gPix(g, 17, 16, 'y');   // 앞다리의 초월검
+    if (flame) { gPix(g, 21, 12, 'i'); gPix(g, 23, 11, 'p'); gPix(g, 25, 11, 'i'); gPix(g, 24, 14, 'v'); }
+    return g;
+  }
+  // 불개미 (헤드노바의 패거리) — 검보라 몸 · 붉은 턱
+  function artFireAnt() {
+    const g = gblank(16, 12);
+    gEllipse(g, 3.5, 6, 3, 2.4, 'K'); gEllipse(g, 8, 6.5, 2, 1.8, 'V'); gEllipse(g, 12, 5.5, 2.4, 2.2, 'K');
+    gPix(g, 13, 4, 'R'); gPix(g, 15, 6, 'R'); gPix(g, 15, 7, 'O'); gLine(g, 12, 3, 14, 0, 'K');
+    for (const x of [5, 8, 11]) { gLine(g, x, 8, x - 1, 10, 'K'); gLine(g, x, 8, x + 1, 10, 'K'); }
+    gPix(g, 2, 5, 'v'); gPix(g, 4, 4, 'v');
+    return g;
+  }
+  // 보스 헤드노바 (44×44) — 검정·보라 갑각의 거대 불개미 여왕 · 앞집게 2개와 뿔 · 붉은 칼날 발톱 · 보라 별빛 무늬의 반투명 크리스탈 불꽃 날개 4장 · 거대한 말벌·개미 배
+  //   (wing: 날개를 활짝 폄 — 필살기 · 노바 브레스)
+  function artHeadnova(wing) {
+    const g = gblank(44, 44);
+    const wings = wing ? [[-2.0, 21, 4.2], [-1.55, 19, 3.6], [-2.45, 17, 3.4], [-2.85, 15, 3]] : [[-2.55, 20, 3.6], [-2.85, 19, 3.2], [-2.25, 15, 3], [-3.05, 15, 2.6]];
+    wings.forEach(([a, L, w], i) => {                                                                                   // 크리스탈 불꽃 날개 4장 (뒤 날개부터)
+      const rx = 22, ry = 22, cx = rx + Math.cos(a) * L / 2, cy = ry + Math.sin(a) * L / 2, ca = Math.cos(a), sa = Math.sin(a);
+      for (let y = 0; y < 44; y++) for (let x = 0; x < 44; x++) {
+        const dx = x - cx, dy = y - cy, u = dx * ca + dy * sa, v = -dx * sa + dy * ca, q = (u / (L / 2)) ** 2 + (v / w) ** 2;
+        if (q <= 1) g[y][x] = q > 0.55 ? 'v' : i < 2 ? 'p' : 'i';
+      }
+      for (let k = 2; k < L - 2; k += 4) gPix(g, rx + ca * k + (k % 8 ? 1 : -1) * sa, ry + sa * k, k % 3 ? 'w' : 'y');   // 보라 별빛 문양
+    });
+    gEllipse(g, 9, 30, 8.5, 7, 'K');                                                                                    // 거대한 배
+    for (const x of [4, 8, 12]) gLine(g, x, 24, x - 1, 36, 'V');                                                        // 배 줄무늬
+    gPix(g, 2, 33, 'R'); gPix(g, 1, 31, 'R');                                                                            // 배 끝 불꽃
+    gEllipse(g, 20, 29, 5.5, 4.5, 'V'); gEllipse(g, 19, 28, 3, 2, 'v');                                                 // 가슴
+    for (const [x0, x1] of [[16, 13], [20, 20], [24, 27]]) { gLine(g, x0, 32, x1, 40, 'K', 2); gLine(g, x1, 40, x1 + 1, 42, 'R'); }   // 다리 · 붉은 칼날 발톱
+    gEllipse(g, 31, 25, 6, 5.5, 'K'); gEllipse(g, 30, 23.5, 3.5, 2.5, 'V');                                              // 머리
+    gRect(g, 33, 23, 34, 24, 'R'); gPix(g, 34, 23, 'y');                                                                 // 눈
+    gLine(g, 30, 20, 33, 13, 'K', 2); gPix(g, 33, 12, 'R'); gPix(g, 34, 12, 'r');                                         // 머리 뿔
+    gLine(g, 35, 27, 42, 24, 'K', 2); gLine(g, 42, 24, 43, 28, 'R', 1); gLine(g, 41, 25, 41, 27, 'r');                    // 위 앞집게
+    gLine(g, 35, 29, 42, 32, 'K', 2); gLine(g, 42, 32, 43, 28, 'R', 1); gLine(g, 41, 30, 41, 31, 'r');                    // 아래 앞집게
+    return g;
+  }
+  // 보스 아스트레온 (52×46) — 근육질 은빛 장갑과 검은 털의 쌍두 늑대 신수 · 두 머리 이마·콧등의 보라 우주 문양과 별빛 · 붉은 눈
+  //   목과 허리의 초승달 황금 고리 · 앞다리 정강이의 보라 우주 갑옷 · 황금 왕관 장식이 달린 거대한 꼬리 2개 (howl: 두 머리가 하늘을 봄)
+  function artAstreon(howl) {
+    const g = gblank(52, 46);
+    for (const [y0, x1, y1] of [[22, 2, 10], [26, 0, 18]]) { gLine(g, 12, y0, x1 + 2, y1 + 2, 'K', 3); gLine(g, x1 + 2, y1 + 2, x1, y1, 'K', 2); gRect(g, x1 - 1, y1 - 3, x1 + 2, y1 - 1, 'y'); gPix(g, x1 - 1, y1 - 4, 'y'); gPix(g, x1 + 2, y1 - 4, 'y'); gPix(g, x1 + 1, y1 - 2, 'R'); }   // 꼬리 2개 · 황금 왕관
+    for (const [x, ar] of [[11, 0], [18, 0], [30, 1], [37, 1]]) { gRect(g, x, 31, x + 4, 41, 'K'); if (ar) { gRect(g, x, 34, x + 4, 39, 'V'); gPix(g, x + 1, 35, 'w'); gPix(g, x + 3, 37, 'p'); gPix(g, x + 2, 39, 'w'); } gRect(g, x - 1, 42, x + 5, 43, 'g'); }   // 다리 (앞다리 정강이 우주 갑옷)
+    gEllipse(g, 25, 25, 16, 9.5, 'K');                                                                                 // 근육질 몸 (검은 털)
+    gEllipse(g, 26, 21.5, 12, 4.5, 'l'); gEllipse(g, 35, 25, 4, 5, 'l'); gLine(g, 14, 24, 34, 24, 'g'); gPix(g, 21, 20, 'w'); gPix(g, 29, 19, 'w'); gPix(g, 35, 23, 'w');   // 은빛 장갑 (등 · 가슴)
+    for (let y = 17; y <= 33; y++) gPix(g, 17 + Math.round(Math.sin((y - 17) / 16 * Math.PI) * 2.5), y, (y % 3) ? 'y' : 'o');   // 허리 초승달 황금 고리
+    const heads = howl ? [[38, 8, -1], [44, 12, -1]] : [[37, 13, 0], [44, 18, 0]];
+    for (const [hx, hy, up] of heads) {
+      gLine(g, 34, 21, hx - 2, hy + 3, 'K', 5);                                                                         // 목
+      gEllipse(g, hx, hy, 5, 4, 'K');                                                                               // 머리
+      if (up) { gRect(g, hx + 1, hy - 6, hx + 3, hy - 2, 'K'); gPix(g, hx + 2, hy - 7, 'w'); }                           // 하늘을 향한 주둥이
+      else { gRect(g, hx + 3, hy, hx + 7, hy + 2, 'K'); gPix(g, hx + 7, hy + 3, 'w'); gPix(g, hx + 5, hy + 3, 'w'); }    // 주둥이 · 이빨
+      gRect(g, hx - 2, hy - 3, hx + 2, hy - 2, 'V'); gPix(g, hx - 1, hy - 3, 'w'); gPix(g, hx + 1, hy - 2, 'p'); gPix(g, hx + 4, hy, 'v'); gPix(g, hx + 5, hy, up ? 'K' : 'w');   // 이마 · 콧등 우주 문양 별빛
+      gPix(g, hx + 1, hy, 'R'); gPix(g, hx + 2, hy, 'R');                                                                 // 붉은 눈
+      gLine(g, hx - 3, hy - 3, hx - 4, hy - 7, 'K', 2);                                                                  // 귀
+      gRing(g, hx - 4, hy + 4, 2.2, 3.1, 'y');                                                                           // 목의 초승달 황금 고리
+    }
+    return g;
+  }
+  // 아이콘: 석탄 · 아스트레온의 송곳니 · 쌍월의 성운검
+  const ICON_NEW = {
+    coal: icon(g => { gEllipse(g, 7.5, 9, 5.5, 4.5, 'K'); gLine(g, 4, 7, 7, 5, 'G'); gLine(g, 9, 12, 12, 9, 'G'); gPix(g, 6, 10, 'R'); gPix(g, 10, 7, 'O'); gPix(g, 8, 11, 'O'); gEllipse(g, 12, 4, 2, 1.8, 'K'); gPix(g, 12, 4, 'R'); }),
+    astrafang: icon(g => { gEllipse(g, 7, 4, 4.5, 2.5, 'l'); gLine(g, 5, 5, 8, 14, 'Y', 2); gLine(g, 9, 5, 9, 12, 'l'); gPix(g, 8, 14, 'w'); gPix(g, 6, 3, 'v'); gPix(g, 8, 3, 'w'); gPix(g, 12, 2, 'y'); gPix(g, 2, 9, 'p'); gPix(g, 13, 10, 'p'); }),
+    nebula: icon(g => { gLine(g, 4, 11, 13, 2, 'v', 2); gLine(g, 5, 11, 13, 3, 'p'); gPix(g, 8, 7, 'w'); gPix(g, 11, 4, 'w'); gLine(g, 2, 9, 6, 13, 'y', 2); gLine(g, 1, 14, 3, 12, 'K', 2); gPix(g, 14, 1, 'w'); gPix(g, 12, 1, 'y'); gPix(g, 14, 3, 'p'); })
+  };
+  // 손에 든 쌍월의 성운검 (손잡이 · 황금 코등이 · 보랏빛 성운 칼날)
+  const ART_NEBULA_SWORD = pgrid([
+    '...y............',
+    '...y.pppppppp...',
+    'KKKyvvwvvvpvvvw.',
+    '...y.VVVVVVVV...',
+    '...y............'
+  ]);
+  ART_GUNS.nebula = ART_NEBULA_SWORD;   // 댓글: 손에 든 쌍월의 성운검
   // 용암 광물 (동굴 바위벽 칸 위에 그림)
   const ART_ORE = (() => { const g = gblank(16, 16); gLine(g, 3, 13, 5, 6, 'O', 2); gLine(g, 7, 13, 9, 3, 'R', 2); gLine(g, 11, 13, 12, 7, 'o', 2); gPix(g, 5, 6, 'y'); gPix(g, 9, 3, 'w'); gPix(g, 12, 7, 'y'); gPix(g, 8, 8, 'y'); return g; })();
   // ----- 아이콘 (16×16, X·x·Z = 등급 색) -----
@@ -973,6 +1182,7 @@
     hardtwig: icon(g => { gLine(g, 2, 13, 13, 2, 'd', 3); gLine(g, 3, 12, 12, 3, 'B'); gLine(g, 7, 8, 4, 4, 'd', 2); gPix(g, 9, 6, 'c'); gPix(g, 5, 10, 'c'); }),
     fruit: icon(g => { gEllipse(g, 7.5, 9, 5, 4.8, 'O'); gEllipse(g, 6, 7.5, 1.8, 1.5, 'y'); gPix(g, 5, 7, 'w'); gLine(g, 8, 4, 9, 2, 'd'); gEllipse(g, 11, 3, 2, 1.2, 'n'); gPix(g, 10, 12, 'R'); gPix(g, 6, 12, 'R'); })
   };
+  Object.assign(ICON_ART, ICON_NEW);   // 댓글: 석탄 · 아스트레온의 송곳니 · 쌍월의 성운검
   const iconCache = {};
   function iconCv(name, gi) {
     const key = name + '|' + (gi === undefined ? -1 : gi);
@@ -1077,11 +1287,12 @@
   //   투사체·산탄: 대미지 × 탄 개수 × 명중계수 × 공속 / 레이저: 초당 대미지 / 파동: 1회 대미지 × 공속
   // 강화표는 N강 CP가 0강 × (1 + 0.2N)에서 ±3% 안, 10강은 정확히 3배가 되게 맞춰 둠
   // 레이저(레이저건·숲의 심판)는 판정을 초당 10번 → 5번, 1번 대미지 2배로 바꿈 (전투력은 같음 — 댓글: '몇 대 맞으면 죽는지'를 다른 무기와 맞춤)
-  const KIND_NAME = { shot: '투사체', spread: '산탄', laser: '레이저', wave: '파동', sweep: '휩쓸기(근접)', chop: '근접', bow: '활(장전)' };   // 댓글: 용암 검 · 도끼 · 활
+  const KIND_NAME = { shot: '투사체', spread: '산탄', laser: '레이저', wave: '파동', sweep: '휩쓸기(근접)', chop: '근접', bow: '활(장전)', slash: '참격 발사' };   // 댓글: 쌍월의 성운검   // 댓글: 용암 검 · 도끼 · 활
   const SKILLS = {
     stun:  { name: '스턴탄',     cd: 12, desc: '맞은 적을 2초 스턴' },
     shock: { name: '충격파',     cd: 10, desc: '반경 3칸에 전투력×2 대미지 + 넉백' },
-    focus: { name: '집중 레이저', cd: 15, desc: '3초 동안 대미지 2배' }
+    focus: { name: '집중 레이저', cd: 15, desc: '3초 동안 대미지 2배' },
+    nebula: { name: '대폭발',     cd: 10, desc: '바닥을 내리찍어 반경 4칸 대폭발 — 전투력×3 + 넘어뜨림' }   // 댓글: 쌍월의 성운검 특수 능력
   };
   const WEAPON_DEFS = [
     { id: 'pistol',   name: '권총',            grade: 0, kind: 'shot',   acc: 1,   icon: 'pistol',   color: '255,226,122',
@@ -1130,7 +1341,12 @@
       table: [[90,1,1.2],[108,1,1.2],[126,1,1.2],[144,1,1.2],[162,1,1.2],[180,1,1.2],[198,1,1.2],[216,1,1.2],[234,1,1.2],[252,1,1.2],[270,1,1.2]] },
     { id: 'lbow',     name: '용암 활',         grade: 2, kind: 'bow',    acc: 1,   icon: 'lbow',     color: '255,150,60',  gun: 'lbow', craft: true, burn: true, crit: 110 / 90, look: 'lavaarrow',
       trait: '꾹 눌러 장전 · 풀차지 판정에 떼면 치명타 · 2초 화상 · 강화하면 관통 + 4발',
-      table: [[90,1,1.2],[108,4,1.2],[126,4,1.2],[144,4,1.2],[162,4,1.2],[180,4,1.2],[198,4,1.2],[216,4,1.2],[234,4,1.2],[252,4,1.2],[270,4,1.2]] }
+      table: [[90,1,1.2],[108,4,1.2],[126,4,1.2],[144,4,1.2],[162,4,1.2],[180,4,1.2],[198,4,1.2],[216,4,1.2],[234,4,1.2],[252,4,1.2],[270,4,1.2]] },
+    // ===== 댓글: 최강 신화검 [쌍월의 성운검] — 아스트레온의 송곳니 + 용암 광물 조각으로 대장간 › 용암 에서 제작 (Mythic · 공격력 320) =====
+    //   일반 공격: 강력한 참격 발사 (적을 모두 뚫고 날아감) · 특수 능력(스킬): 바닥에 내리찍어 대폭발 → 주변 몬스터를 쓰러뜨림 · 공속은 댓글에 없어서 1/초
+    { id: 'nebula',   name: '쌍월의 성운검',   grade: 5, kind: 'slash',  acc: 1,   icon: 'nebula',   color: '200,150,255', gun: 'nebula', craft: true, skill: 'nebula',
+      trait: '일반 공격: 강력한 참격 발사 (관통) · 스킬: 내리찍어 대폭발 (주변 몬스터 쓰러뜨림)',
+      table: [[320,1,1],[384,1,1],[448,1,1],[512,1,1],[576,1,1],[640,1,1],[704,1,1],[768,1,1],[832,1,1],[896,1,1],[960,1,1]] }
   ];
   const WPN = {};
   for (const d of WEAPON_DEFS) WPN[d.id] = d;
@@ -1169,7 +1385,8 @@
     { key: 'boots',  kind: 'arm', need: { lavashard: 4 } },
     { key: 'lsword', kind: 'wpn', need: { lavashard: 2, hardtwig: 1 } },
     { key: 'laxe',   kind: 'wpn', need: { lavashard: 3 } },
-    { key: 'lbow',   kind: 'wpn', need: { lavashard: 3 } }
+    { key: 'lbow',   kind: 'wpn', need: { lavashard: 3 } },
+    { key: 'nebula', kind: 'wpn', need: { astrafang: 1, lavashard: 10 }, grade: 5 }   // 댓글: 쌍월의 성운검 (Mythic — Lv.30부터)
   ];
   function armorDef0It(it) { return it.set ? LAVA_ARMOR[it.slot].def : armorDef0(it.slot, it.grade); }
   function armorDefIt(it, lv) { const d0 = armorDef0It(it); lv = lv === undefined ? it.lv : lv; return lv >= ENH_MAX ? d0 * 3 : Math.round(d0 * (1 + 0.2 * lv)); }
@@ -1190,7 +1407,10 @@
     // 댓글: 용암 광물 조각 (용암 동굴에서 채굴) · 단단한 나뭇가지 · 과일 (동굴 괴물 나무를 처치하면)
     lavashard: { name: '용암 광물 조각', grade: 2, icon: 'lavashard' },
     hardtwig:  { name: '단단한 나뭇가지', grade: 1, icon: 'hardtwig' },
-    fruit:     { name: '과일',        grade: 1, icon: 'fruit' }
+    fruit:     { name: '과일',        grade: 1, icon: 'fruit' },
+    // 댓글: 석탄 (석탄 괴수 3~5개 · 화산 거북 1~2개) · 아스트레온의 송곳니 (아스트레온 처치)
+    coal:      { name: '석탄',        grade: 1, icon: 'coal' },
+    astrafang: { name: '아스트레온의 송곳니', grade: 5, icon: 'astrafang' }
   };
   const MAT_ORDER = Object.keys(MATS);
   // ===== 대장간 제작 — 골드 + 재료로 방어구 ([투구, 갑옷, 바지]) =====
@@ -1322,7 +1542,34 @@
     { id: 'pupa', name: '화염 곤충 (번데기)', grade: 2, fixHp: 140, fixAtk: 0, def: 0, range: 0, speed: 0, gold: 35, exp: 2, p: 0, kind: 'pupa', r: 16, foot: 0,
       art: artPupa, drop: [], skill: '공격 못 함 · 약 12초 뒤 성체로', zone: 'cave', appear: '애벌레가 진화하면 나옴' },
     { id: 'imago', name: '화염 곤충 (성체)', grade: 4, fixHp: 380, fixAtk: 140, def: 0, range: 7, speed: 3.2, gold: 150, exp: 5, p: 0, kind: 'imago', r: 24, foot: 0,
-      art: () => artImago(0), anim: () => [artImago(0), artImago(1), artImago(0)], drop: [], skill: '화염 포 · 화염탄 6연발 · 돌진 · 독', zone: 'cave', fly: true, appear: '번데기가 진화하면 나옴' }
+      art: () => artImago(0), anim: () => [artImago(0), artImago(1), artImago(0)], drop: [], skill: '화염 포 · 화염탄 6연발 · 돌진 · 독', zone: 'cave', fly: true, appear: '번데기가 진화하면 나옴' },
+    // ===== 댓글: 용암 동굴 일반 필드 신규 몬스터 8종 + 숨겨진 개미굴(불개미 · 보스 헤드노바) + 최심부 보스 아스트레온 (cave2: 도감 셋째 쪽) =====
+    //   체력 · 기본 공격력은 댓글 값 그대로 고정 (fixHp · fixAtk) · 기술 공격력도 댓글 값 (아래 COAL · TURT … 표) · 경험치 · 골드 · 출현확률 · 이동속도는 정한 값
+    //   망령 쌍검 기사가 나오면 짝인 화염 포격 기사가 옆에 같이 나옴 (pair) · 마그마 괴수는 천장에 매달린 채로 나옴
+    { id: 'coal', name: '석탄 괴수', grade: 3, fixHp: 650, fixAtk: 90, def: 0, range: 7, speed: 0.7, gold: 90, exp: 3.5, p: 0.0006, kind: 'coal', r: 30, foot: 3,
+      art: () => artCoalGiant(false), drop: [], dropN: [['coal', 3, 5]], skill: '화산 분출 90 · 괴수 강타 130', zone: 'cave', cave2: true },
+    { id: 'turtle', name: '화산 거북', grade: 2, fixHp: 300, fixAtk: 50, def: 0, range: 5, speed: 0.9, gold: 40, exp: 2, p: 0.0015, kind: 'turtle', r: 20, foot: 2,
+      art: () => artTurtle(false), drop: [], dropN: [['coal', 1, 2]], skill: '연막 분사 · 열기 뿜기 50 · 회전 돌진 70', zone: 'cave', cave2: true },
+    { id: 'camel', name: '용암 분화구 낙타', grade: 3, fixHp: 480, fixAtk: 75, def: 0, range: 7, speed: 1.0, gold: 70, exp: 3, p: 0.0008, kind: 'melee', r: 26, foot: 2,
+      art: () => artCamel(false), drop: [], skill: '화산 바위 투척 115 · 박치기 75', zone: 'cave', cave2: true },
+    { id: 'spino', name: '용암 스피노', grade: 3, fixHp: 650, fixAtk: 140, def: 0, range: 1.3, speed: 1.5, gold: 90, exp: 3.5, p: 0.0006, kind: 'spino', r: 26, foot: 2,
+      art: () => artSpino(false), drop: [], skill: '앞발 · 턱 140 · 분노 (체력 절반 이하)', zone: 'cave', cave2: true },
+    { id: 'wknight', name: '망령 쌍검 기사', grade: 3, fixHp: 540, fixAtk: 160, def: 0, range: 7, speed: 1.8, gold: 80, exp: 3.5, p: 0.0005, kind: 'wknight', r: 18, foot: 2,
+      art: artWraithKnight, drop: [], skill: '돌진 · 불꽃 쌍검 연속 베기 160', zone: 'cave', cave2: true, pair: 'cknight', appear: '화염 포격 기사와 짝으로 출현' },
+    { id: 'cknight', name: '화염 포격 기사', grade: 3, fixHp: 520, fixAtk: 180, def: 0, range: 8, speed: 1.0, gold: 80, exp: 3.5, p: 0, kind: 'cknight', r: 18, foot: 2,
+      art: () => artCannonKnight(false), drop: [], skill: '대포 화염탄 180 (원거리)', zone: 'cave', cave2: true, appear: '망령 쌍검 기사와 짝으로 출현' },
+    { id: 'magbeast', name: '마그마 괴수', grade: 3, fixHp: 680, fixAtk: 80, def: 0, range: 5.5, speed: 0.8, gold: 90, exp: 3.5, p: 0.0008, kind: 'melee', r: 28, foot: 2,
+      art: () => artMagmaBeast(false), drop: [], skill: '천장 기습 85 · 박치기 80 · 강철 방어 · 마그마 스톤 140', zone: 'cave', cave2: true, appear: '동굴 천장에 매달려 있다가 기습' },
+    { id: 'luna', name: '루나 블레이드', grade: 4, fixHp: 840, fixAtk: 245, def: 0, range: 6.5, speed: 3.4, gold: 150, exp: 5, p: 0.0003, kind: 'luna', r: 20, foot: 2,
+      art: () => artLunaBlade(false), drop: [], skill: '초고속 베기 245 · 보랏빛 불꽃 265 · 높이 점프', zone: 'cave', cave2: true },
+    { id: 'fant', name: '불개미', grade: 1, fixHp: 90, fixAtk: 40, def: 0, range: 1, speed: 2.4, gold: 10, exp: 0.6, p: 0, kind: 'melee', r: 12, foot: 2,
+      art: artFireAnt, drop: [], skill: '헤드노바의 패거리', zone: 'cave', cave2: true, appear: '숨겨진 개미굴에서 여왕과 함께 출현' },
+    { id: 'queen', name: '헤드노바', grade: 5, fixHp: 4500, fixAtk: 350, def: 0, range: 7, speed: 2.6, gold: 1500, exp: 25, p: 0, kind: 'queen', r: 44, foot: 3,
+      art: () => artHeadnova(false), drop: [], skill: '패거리 오라 · 헤드 크래시 · 블레이드 대시 · 테일 스윕 · 노바 브레스 · 링 바인드 · 헤드노바 폭발', zone: 'cave', cave2: true,
+      boss: 'queen', bossLabel: ' · 숨겨진 보스', appear: '금 간 벽 너머 숨겨진 개미굴의 여왕' },
+    { id: 'astra', name: '아스트레온', grade: 5, fixHp: 10000, fixAtk: 900, def: 0, range: 9, speed: 3.6, gold: 3000, exp: 60, p: 0, kind: 'astra', r: 52, foot: 3,
+      art: () => artAstreon(false), drop: [], dropN: [['astrafang', 1, 1]], skill: '광폭화 · 포식 회복 · 쌍월의 송곳니 · 파괴 브레스 · 골드 링 바인드 · 스타폴 심판', zone: 'cave', cave2: true,
+      boss: 'astra', bossLabel: ' · 최종 보스', bigBar: true, appear: '용암 동굴 최심부 (동굴 최강의 최종 보스)' }
   ];
   // 댓글(11/28): 몬스터 스폰률 5배 — 위 표의 출현확률에 곱함 (스탯 3배는 이번 댓글의 레벨 밸런스 '약 20대 · 약 100대'로 대신함)
   const MON_BOOST = { spawn: 5 };
@@ -1453,7 +1700,7 @@
     banner.text = '⚠ 경고! ' + m.def.name + ' 출현'; banner.t = 3.2; banner.color = '255,90,80';
   }
   // 스턴: 보스는 짧아짐(중간보스 50%, 최종보스 25%), 돌진·특수 패턴 중에는 스턴·넉백 완전 면역
-  const STUN_MUL = { mid: 0.5, final: 0.25, lava: 0.5 };   // 댓글: 용암 골렘은 중간 보스와 같음
+  const STUN_MUL = { mid: 0.5, final: 0.25, lava: 0.5, queen: 0.5, astra: 0.25 };   // 댓글: 헤드노바는 중간 보스 · 아스트레온은 최종 보스와 같음   // 댓글: 용암 골렘은 중간 보스와 같음
   function ccImmune(m) { return !!m.pat || m.state === 'charge' || m.state === 'cwind' || m.state === 'leap' || CC_FREE.has(m.state); }   // 댓글: 지네 구르기 · 곤충 돌진 · 도마뱀 점프도
   function stunMonster(m, sec) {
     if (ccImmune(m)) { floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '면역', color: '200,200,220' }); return; }
@@ -1550,7 +1797,9 @@
         if (!ccImmune(m)) { m.kbx += dx / d * 600; m.kby += dy / d * 600; }
         damageMonster(m, dmg, 0, 0);
       }
+      crackHitArea(player.x, player.y, R);   // 댓글: 금 간 벽
     } else if (id === 'focus') skill.focusT = 3;
+    else if (id === 'nebula') nebulaSlam();   // 댓글: 쌍월의 성운검 — 내리찍어 대폭발
     floats.push({ x: player.x, y: player.y - player.r - 40, t: 0, text: name + '!', color: '255,230,140' });
   }
 
@@ -1585,6 +1834,7 @@
   function tryDash() {
     if (trans.active || pick.open || menu.open || gacha.open) return;
     if (dash.cd > 0 || dash.t > 0) return;
+    if (pstat.bind > 0 || pstat.stagger > 0) return;   // 댓글: 묶이거나 휘청이는 동안은 대쉬 못 함
     // 움직이는 중이면 그 방향, 가만히 있으면 바라보는 방향으로
     const inp = getInput(), mag = Math.hypot(inp.x, inp.y);
     let dx = player.dirX, dy = player.dirY;
@@ -1618,13 +1868,13 @@
   // 지금 무기가 닿는 거리 (캐릭터 중심에서, 픽셀)
   function weaponReach() {
     const k = equip.weapon.def.kind;
-    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : k === 'sweep' ? SWEEP.r * TILE : k === 'chop' ? CHOP.r * TILE : gun.bulletSpeed * gun.bulletLife;
+    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : k === 'sweep' ? SWEEP.r * TILE : k === 'chop' ? CHOP.r * TILE : k === 'slash' ? NEBULA.speed * NEBULA.life : gun.bulletSpeed * gun.bulletLife;
   }
   // 화면에 보이고 reach 안에 있는 적 중 가장 가까운 적 (cur: 지금 조준 중인 적 — 조건에 맞으면 웬만하면 그대로 둠)
   function findTarget(reach, cur) {
     let best = null, bd = Infinity, curD = Infinity;
     for (const m of monsters) {
-      if (m.hidden) continue;   // 댓글: 땅속에 숨은 화염의 문어
+      if (m.hidden || m.air) continue;   // 댓글: 땅속에 숨은 화염의 문어 · 공중에 높이 뜬 적
       const dx = m.x - player.x, dy = m.y - player.y;
       if (Math.abs(dx) > W / 2 || Math.abs(dy) > H / 2) continue;   // 화면 밖의 적은 조준하지 않음
       const d = Math.max(0, Math.hypot(dx, dy) - m.r);              // 몸 끝까지의 거리 (큰 보스도 가까우면 가깝게 침)
@@ -1819,13 +2069,13 @@
   // 맞으면 true (대쉬로 피했거나 무적 시간 · 코코가 막음 · 이 공격에 쓰러짐이면 false) — 댓글: 용암 슬라임 화상은 내가 실제로 맞았을 때만
   //   fire: 불 공격 — 댓글: 용암 방어구 풀세트(화염 완전 면역)면 피해 없음
   function hurtPlayer(dmg, fromX, fromY, fixed, fire) {
-    if (dash.inv > 0) { showDodge(); return false; }   // 대쉬 무적: 공격을 피함
-    if (player.invuln > 0) return false;
+    if (dash.inv > 0 && !hurtSure) { showDodge(); return false; }   // 대쉬 무적: 공격을 피함 (댓글: 확정 공격은 못 피함)
+    if (player.invuln > 0 && !hurtSure) return false;
     if (fire && fireImmune()) { showFireImmune(); return false; }
     // 받는 피해 = 공격 × 100 ÷ (100 + 방어력) (반올림, 최소 1) — 스테이지가 오를수록 공격이 세짐
     //   fixed: 화산가디언처럼 공격이 고정된 적은 스테이지 배율을 곱하지 않음 (공격 80 그대로)
     dmg = takenDamage(dmg * (fixed ? 1 : stageGrow(STAGE.dmgGrow)), totalDefense());
-    if (petGuard(dmg, fromX, fromY)) return false;   // 댓글: 코코가 살아 있으면 앞을 막아서서 대신 맞음 (나는 피해도 밀려남도 없음)
+    if (!hurtSure && petGuard(dmg, fromX, fromY)) return false;   // 댓글: 코코가 살아 있으면 앞을 막아서서 대신 맞음 (나는 피해도 밀려남도 없음)
     player.hp = Math.max(0, player.hp - dmg);
     player.invuln = 0.7;
     player.hurt = 0.3;
@@ -1844,6 +2094,7 @@
     player.invuln = 1.5;
     burn.n = 0;   // 댓글: 화상도 꺼짐
     poison.n = 0;   // 댓글: 화염 곤충 독도
+    resetPstat(true);   // 댓글: 묶임 · 휘청거림 · 공격력 감소도
     const downMsg = () => floats.push({ x: SPAWN.x, y: SPAWN.y - player.r - 30, t: 0, text: '쓰러졌다! 다시 시작', color: '255,90,80' });
     // 댓글: 용암 동굴에서 쓰러지면 바깥 세계 처음 자리에서 다시 시작 (화면이 어두워졌다 밝아지는 동안 옮김)
     if (cave.in) { startTrans(() => { leaveCave(true); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }
@@ -2152,7 +2403,7 @@
   function playerMul() { return levelAtkMul(lv.n) * dmgMul(); }
   // 탄 1발(레이저 1틱 · 파동 1회) 대미지 = 무기 강화표 대미지 × 레벨 공격력 × 능력 (집중 레이저 중에는 2배 · 피버타임 중에는 +20%)
   //   plain = true: 피버타임 보너스를 뺀 값 (적 체력 기준을 정할 때만 씀)
-  function playerDmg(plain) { return wStat(equip.weapon).dmg * playerMul() * (skill.focusT > 0 ? 2 : 1) * (plain ? 1 : feverAtkMul()); }
+  function playerDmg(plain) { return wStat(equip.weapon).dmg * playerMul() * (skill.focusT > 0 ? 2 : 1) * (plain ? 1 : feverAtkMul() * weakMul()); }   // 댓글: 노바 브레스 — 공격력 80% 감소
   // 다음 공격까지 걸리는 시간 = 1 ÷ (공속 × (1 + 공격 속도 능력)) (피버타임 중에는 공속 +25%)
   function fireRate(plain) { return Math.max(PICK.minRate, 1 / (wStat(equip.weapon).rate * (1 + PICK.rateStep * pick.rateN) * (plain ? 1 : feverRateMul()))); }
   function noExtra(k) { return k === 'wave' || k === 'sweep' || k === 'chop'; }   // 댓글: 용암 검 · 도끼도 '총알 +1발'이 없음
@@ -2671,6 +2922,7 @@
     lavaBlock.clear(); burn.n = 0;   // 댓글: 막힌 용암 · 화상도 새 세계에서는 없음
     golemWaves.length = 0; lavaTrail.length = 0;   // 댓글: 용암 골렘 충격파 · 용암 장판도
     smashFx.length = 0;   // 댓글: 파이어 스매쉬 불기둥도
+    lobs.length = 0; erupts.length = 0; smokes.length = 0; cfx.length = 0;   // 댓글: 신규 몬스터 기술 자국
     resetLava();   // 댓글: 물총 · 얼음 활로 지운 용암도 새 세계에서는 처음 모양
     portal = null; warn.t = 0; warn.boss = null; aim.target = null;
     cave.gate = null; cave.gateT = 0; swarms.length = 0; slashes.length = 0;   // 댓글: 새 세계 벽에는 동굴 입구가 다시 확률로 뚫림 (동굴 안은 그대로)
@@ -2690,7 +2942,8 @@
   // kx, ky: 맞은 방향 (길이는 상관없음 · 0, 0이면 밀려나지 않음)
   // 댓글: byMon — 거대 용암 지네가 굴러서 친 몬스터 (쓰러져도 내 처치가 아니라 보상 없음)
   function damageMonster(m, dmg, kx, ky, byMon) {
-    if (m.dead || m.hidden) return;   // 댓글: 땅속에 숨은 화염의 문어는 맞지 않음
+    if (m.dead || m.hidden || m.air) return;   // 댓글: 땅속에 숨은 화염의 문어는 맞지 않음 · 공중에 높이 뜬 루나 블레이드 · 헤드노바도
+    if (m.dmgMul) dmg *= m.dmgMul;   // 댓글: 마그마 괴수 강철 방어 · 아스트레온 광폭화 (받는 피해 감소)
     m.hp -= takenDamage(dmg, m.defense);   // 적도 같은 공식으로 방어력만큼 덜 아픔
     m.hit = 0.12;
     knockMonster(m, kx, ky);   // 댓글: 맞았을 때 멈춤 말고 넉백
@@ -2700,7 +2953,8 @@
       if (m.final) { banner.text = '⚠ ' + m.def.name + ' 광폭화!'; banner.t = 2.5; banner.color = '255,90,80'; }
       else floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '분노!', color: '255,90,70' });
     }
-    if (m.hp > 0 && m.golem && !m.split && m.hp <= m.maxHp * GOLEM.splitAt) { m.split = true; golemSummon(m); }   // 댓글: 용암 골렘 — 체력 50% 이하면 꼬마 골렘 5마리 소환
+    if (m.hp > 0 && m.golem && !m.split && m.hp <= m.maxHp * GOLEM.splitAt) { m.split = true; golemSummon(m); }
+    if (m.hp > 0 && NEW_HURT[m.def.id]) NEW_HURT[m.def.id](m);   // 댓글: 스피노 분노 · 강철 방어 · 루나 점프 · 아스트레온 광폭화   // 댓글: 용암 골렘 — 체력 50% 이하면 꼬마 골렘 5마리 소환
     if (m.hp > 0) return;
     const j = monsters.indexOf(m);
     if (j < 0) return;
@@ -2718,6 +2972,7 @@
     // 골드는 처치 즉시 (스테이지 번호만큼 곱함 · 행운의 동전 +15%)
     giveGold(Math.round(d.gold * stage.n * (1 + goldBonus())), m.x, m.y);
     for (const [id, p] of d.drop) if (Math.random() < p) dropLoot(m.x, m.y, 'mat', id);
+    if (d.dropN) for (const [id, a, b] of d.dropN) { const k = a + Math.floor(Math.random() * (b - a + 1)); for (let i = 0; i < k; i++) dropLoot(m.x, m.y, 'mat', id); }   // 댓글: 석탄 3~5개 · 1~2개 · 아스트레온의 송곳니
     for (let i = 0; i < (m.fruit || 0); i++) dropLoot(m.x, m.y, 'mat', 'fruit');   // 댓글: 동굴 괴물 나무 — 남아 있던 과일 (도마뱀이 따 먹은 만큼 적음)
     if (d.wpn && Math.random() < d.wpn) {
       const pool = WEAPON_DEFS.filter(w => w.grade === d.grade && !w.gacha && !w.craft);   // 댓글: 용암 무기는 제작으로만   // 해당 등급 무기 중 무작위, 항상 0강 (댓글: 물총 · 얼음 활은 뽑기에서만)
@@ -2732,7 +2987,7 @@
       openPortal(m.x, m.y);
     } else if (m.golem) {
       floats.push({ x: m.x, y: m.y - m.r - 20, t: 0, text: d.name + ' 처치!', color: '255,140,60' });
-    }
+    } else if (d.boss === 'queen' || d.boss === 'astra') caveBossDown(m);   // 댓글: 헤드노바 · 아스트레온
   }
 
   function eatItem(it) {
@@ -3239,6 +3494,7 @@
     if (wd.kind === 'laser') { laserTick(dmg); return; }
     if (wd.kind === 'wave') { wavePulse(dmg); return; }
     if (wd.kind === 'sweep' || wd.kind === 'chop') { meleeSwing(dmg, wd.kind); return; }   // 댓글: 용암 검 휩쓸기 · 용암 도끼
+    if (wd.kind === 'slash') { fireSlash(dmg); return; }   // 댓글: 쌍월의 성운검 — 참격 발사
     gun.recoil = 1;
     // 쏘는 방향 = aim (자동 타겟팅: 조준 중인 적 쪽 · 없으면 바라보는 방향)
     const n = totalShots(), base = Math.atan2(aim.y, aim.x), px = -aim.y, py = aim.x;
@@ -3279,6 +3535,7 @@
   }
   // 레이저 한 틱: 빔에 닿은 적을 모두 관통해서 맞힘
   function laserTick(dmg) {
+    if (cave.in) for (const b of laserBeams()) { const a = Math.atan2(b.y1 - b.y0, b.x1 - b.x0); crackHitAt(b.x1 + Math.cos(a) * 10, b.y1 + Math.sin(a) * 10); }   // 댓글: 금 간 벽
     for (const b of laserBeams())
       for (const m of monsters.slice())
         if (!m.hidden && segDist(m.x, m.y, b) < m.r + LASER.width / 2) damageMonster(m, dmg, b.x1 - b.x0, b.y1 - b.y0);   // 댓글: 넉백 — 빔 방향으로 밀려남
@@ -3287,6 +3544,7 @@
   function wavePulse(dmg) {
     const R = WAVE.r * TILE;
     waves.push({ x: player.x, y: player.y, t: 0, r: R, color: equip.weapon.def.color });
+    crackHitArea(player.x, player.y, R);   // 댓글: 금 간 벽
     for (const m of monsters.slice())
       if (Math.hypot(m.x - player.x, m.y - player.y) <= R + m.r) damageMonster(m, dmg, m.x - player.x, m.y - player.y);   // 댓글: 넉백 — 나에게서 멀어지는 방향으로 밀려남
   }
@@ -3539,7 +3797,7 @@
   const slashes = [];   // 용암 검 · 도끼 휘두르기 자국
   const SLASH_T = 0.2;
   const caveQ = { evolve: [], summon: [], hits: [], burns: [] };   // 몬스터마다 돌면서 생긴 일 — 반복이 끝난 뒤에 처리 (도는 중에 목록이 바뀌지 않게)
-  const CC_FREE = new Set(['curl', 'roll', 'idash', 'jAir']);     // 이 동작 중에는 스턴 · 넉백 · 빙결 면역 (돌진처럼)
+  const CC_FREE = new Set(['curl', 'roll', 'idash', 'jAir', 'tspin', 'kdash', 'ldash', 'ljump', 'cdrop', 'mguard', 'qrush', 'qblade', 'qflank', 'qback', 'qbind', 'qnovaW', 'qnovaUp', 'qnovaMark', 'adash', 'ajump', 'aeat', 'abind', 'astarW']);   // 댓글: 신규 몬스터 돌진 · 점프 · 낙하 · 보스 필살기 중     // 이 동작 중에는 스턴 · 넉백 · 빙결 면역 (돌진처럼)
 
   // ----- 동굴 칸 · 바위벽 -----
   function caveWallT(tx, ty) { return tx < 0 || ty < 0 || tx >= CAVE.N || ty >= CAVE.N || cave.wall[ty * CAVE.N + tx] === 1; }
@@ -3623,6 +3881,7 @@
     cave.wall = w;
     cave.exit = { x: (sx + 0.5) * TILE, y: (sy - 0.2) * TILE };
     cave.start = { x: (sx + 0.5) * TILE, y: (sy + 1.4) * TILE };
+    carveSpecial(w, sx, sy);   // 댓글: 최심부 동굴방 · 숨겨진 개미굴과 금 간 벽
     // 용암 웅덩이 (출구에서 6칸 넘게 떨어진 곳에 4~12칸짜리 덩어리)
     const lava = new Set();
     for (let p = 0, guard = 0; p < CAVE.pools && guard < 5000; guard++) {
@@ -3645,7 +3904,7 @@
     cave.oreCand = []; cave.ore = new Set();
     for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
       const i = y * N + x;
-      if (!w[i] || Math.hypot(x - sx, y - sy) < 5) continue;
+      if (!w[i] || Math.hypot(x - sx, y - sy) < 5 || cave.crack.has(i) || cave.colony.has(i)) continue;   // 댓글: 금 간 벽 · 개미굴 자리에는 광물이 없음
       if (!w[i - 1] || !w[i + 1] || !w[i - N] || !w[i + N]) cave.oreCand.push(i);
     }
     for (const i of cave.oreCand) if (R() < CAVE.oreP) cave.ore.add(i);
@@ -3665,7 +3924,9 @@
       const X = tx * 16, Y = ty * 16;
       if (!caveWallT(tx, ty)) {
         // 바닥: 검은 현무암 + 작은 돌 + 가끔 빛나는 금
-        g.fillStyle = '#2b2230'; g.fillRect(X, Y, 16, 16);
+        const colT = cave.colonyOpen && cave.colony.has(ty * N + tx), lairT = cave.lair && Math.hypot(tx - cave.lair.tx, ty - cave.lair.ty) <= DEEP.lairR;   // 댓글: 개미굴 흙바닥 · 최심부 보랏빛 바닥
+        g.fillStyle = colT ? '#3a2a22' : lairT ? '#2a2038' : '#2b2230'; g.fillRect(X, Y, 16, 16);
+        if (colT && hs(tx, ty, 21) < 0.07) { g.fillStyle = '#120a08'; g.fillRect(X + 5, Y + 6, 6, 4); g.fillRect(X + 6, Y + 5, 4, 6); }   // 개미 구멍
         for (let k = 0; k < 7; k++) dot(X + Math.floor(hs(tx, ty, k) * 15), Y + Math.floor(hs(ty, tx, k + 3) * 15), k % 3 ? P.K : P.h);
         if (hs(tx, ty, 9) < 0.09) { let x = 2 + Math.floor(hs(tx, ty, 10) * 5), y = 3 + Math.floor(hs(tx, ty, 11) * 9); for (let i = 0; i < 8; i++) { dot(X + x, Y + y, i % 3 === 1 ? P.O : P.q); x++; y += hs(tx + i, ty, 12) < 0.5 ? 1 : -1; y = Math.max(1, Math.min(14, y)); } }
         g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(X, Y + 15, 16, 1); g.fillRect(X + 15, Y, 1, 16);
@@ -3723,7 +3984,7 @@
   }
 
   // ----- 바깥 세계 ↔ 용암 동굴 (지역마다 몬스터 · 탄 · 전리품 · 구슬 목록을 따로 보관) -----
-  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
+  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
   function stashArea() { const L = areaLists(), s = { portal }; for (const k in L) s[k] = L[k].splice(0); return s; }
   function loadArea(s) { const L = areaLists(); for (const k in L) { L[k].length = 0; if (s && s[k]) for (const o of s[k]) L[k].push(o); } portal = s ? s.portal : null; }
   function areaReset() {
@@ -3731,6 +3992,7 @@
     aim.target = null; warn.t = 0; warn.boss = null; cave.mine.i = -1; cave.mine.t = 0;
     caveQ.evolve.length = caveQ.summon.length = caveQ.hits.length = caveQ.burns.length = 0;
     player.kbx = player.kby = 0; bow.c = 0; bow.on = false; nuke.shakeX = nuke.shakeY = 0;
+    resetPstat(false);   // 댓글: 묶임 · 휘청거림
   }
   function placePet() {
     if (pet.dead) return;
@@ -3795,7 +4057,10 @@
     for (const h of shuffle(hits)) {
       if (n >= free) break;
       if (h.d.swarm) { if (swarms.length < CAVE.swarms && free - n >= h.d.swarm[0]) n += spawnSwarm(h.d, h.cx, h.cy, free - n); }
-      else if (other < freeOther) { spawnEnemy(h.d, h.cx, h.cy); n++; other++; }
+      else if (other < freeOther) {
+        spawnEnemy(h.d, h.cx, h.cy); n++; other++;
+        if (h.d.pair && other < freeOther && n < free) { const k = spawnEnemy(EN[h.d.pair], h.cx + TILE, h.cy); cavePush(k, k.r); n++; other++; }   // 댓글: 망령 쌍검 기사 + 화염 포격 기사 짝
+      }
     }
     spawner.spawned += n;
     return n;
@@ -3864,6 +4129,7 @@
     else if (id === 'larva') m.evoT = INSECT.larva + Math.random() * INSECT.jitter;
     else if (id === 'pupa') m.evoT = INSECT.pupa + Math.random() * INSECT.jitter / 2;
     else if (id === 'imago') { m.gcd = 1 + Math.random(); m.cds = { icannon: 0.5, itail: 2, idash: 1, ispit: 0.5 }; m.strafe = Math.random() < 0.5 ? -1 : 1; m.strT = 2; }
+    else initNewMon(m);   // 댓글: 신규 몬스터 8종 · 불개미 · 보스 2종
   }
 
   // ----- 화상 (용암 검 · 용암 활에 맞은 적) — 2초 동안 0.5초마다 맞은 대미지의 10% (다시 맞으면 2초부터 다시 · 겹쳐 쌓이지 않음) -----
@@ -3930,7 +4196,7 @@
     const C = kind === 'sweep' ? SWEEP : CHOP, R = C.r * TILE, a0 = Math.atan2(aim.y, aim.x);
     let hits = [];
     for (const m of monsters) {
-      if (m.hidden || m.dead) continue;
+      if (m.hidden || m.dead || m.air) continue;
       const dx = m.x - player.x, dy = m.y - player.y, d = Math.hypot(dx, dy);
       if (d - m.r > R) continue;
       const da = Math.abs(((Math.atan2(dy, dx) - a0 + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
@@ -3946,6 +4212,7 @@
     }
     if (batBurn) ignitePlayer();
     slashes.push({ a: a0, t: 0, kind, r: R, arc: C.arc });
+    crackHitArea(player.x + Math.cos(a0) * R * 0.5, player.y + Math.sin(a0) * R * 0.5, R * 0.5);   // 댓글: 금 간 벽
   }
 
   // ----- 용암 활 장전 -----
@@ -3996,6 +4263,7 @@
     if (id === 'fmage') return updateFMage(m, dt, pdx, pdy, pd);
     if (id === 'lizard') return updateLizard(m, dt, pdx, pdy, pd, frozen);
     if (id === 'imago') return updateImago(m, dt, pdx, pdy, pd, frozen);
+    if (NEW_UPD[id]) return updNew(m, dt, pdx, pdy, pd, frozen);   // 댓글: 신규 몬스터 8종 · 불개미 · 헤드노바 · 아스트레온
     return false;   // 스켈레톤: 예전 근접 · 화살 공격 그대로 (든 무기에 따라 사거리 · 공격력 · 빠르기만 다름)
   }
   // 1. 화염 박쥐 (군집형) — 무리 한가운데를 맴돌며 날아다님 · 무리가 7칸 안에서 나를 보면 쫓아와 나를 둘러싸고 맴돎
@@ -4338,6 +4606,7 @@
     if (caveQ.hits.length) { for (const [o, dmg, kx, ky] of caveQ.hits) if (!o.dead) damageMonster(o, dmg, kx, ky, true); caveQ.hits.length = 0; }
     if (caveQ.evolve.length) { for (const m of caveQ.evolve) evolveMonster(m); caveQ.evolve.length = 0; }
     if (caveQ.summon.length) { for (const s of caveQ.summon) doSummon(s); caveQ.summon.length = 0; }
+    if (newQ.eat.length) flushNewQ();   // 댓글: 아스트레온 포식
   }
 
   // ----- 용암 광물 캐기 · 다시 생기기 -----
@@ -4401,6 +4670,1311 @@
     updateMining(dt);
     cave.oreT += dt;
     if (cave.oreT >= CAVE.oreEvery) { cave.oreT -= CAVE.oreEvery; growOre(); }
+  }
+
+  // ===== 댓글: 용암 동굴 신규 몬스터 8종 (일반 필드) · 보스 2종 (숨겨진 개미굴 헤드노바 · 최심부 아스트레온) · 석탄 · 쌍월의 성운검 =====
+  //   모두 용암 동굴에서만 나옴 · 체력과 기술마다의 공격력은 댓글 값 그대로 고정 (스테이지 배율 없음)
+  //   사거리 · 쿨타임 · 범위 · 예고 시간 · 출현확률처럼 댓글에 없는 값은 정한 값
+  const lobs = [];     // 하늘로 던져져 떨어지는 것 (석탄 덩어리 · 용암 바위 · 운석) — 떨어질 자리에 예고 원
+  const erupts = [];   // 바닥에서 솟구치는 마그마 (마그마 스톤)
+  const smokes = [];   // 화산 거북 연막
+  const cfx = [];      // 휘두르기 · 물기 · 폭발 그림 (피해는 따로 · 그림만)
+  const newQ = { eat: [] };   // 아스트레온 포식 — 몬스터 목록을 도는 중에 바꾸지 않게 반복이 끝난 뒤에 처리
+  // 내 캐릭터 상태: 묶임(다크 · 골드 링 바인드 — 움직이지 못함) · 휘청거림(헤드 크래시 — 움직이지도 공격하지도 못함) · 공격력 80% 감소(노바 브레스)
+  const pstat = { bind: 0, bindMax: 1, bindKind: 'dark', stagger: 0, weak: 0 };
+  let hurtSure = false;   // 확정 공격 — 대쉬 무적 · 맞은 뒤 무적 · 코코가 막아 주기를 무시 (불 공격이면 화염 면역은 그대로)
+
+  // ----- 공통 도우미 -----
+  function skD(m, v) { return v * atkOf(m) / m.atk * (m.aMul || 1); }   // 기술 공격력 (헤드노바 패거리 오라 · 아스트레온 광폭화 배율)
+  function faceTo(m, dx) { if (Math.abs(dx) > 1) m.face = dx < 0 ? -1 : 1; }
+  function pHit(x, y, R) { return Math.hypot(player.x - x, player.y - y) < R + player.r * 0.6; }
+  function pInArc(x, y, a, R, arc) {
+    const dx = player.x - x, dy = player.y - y, d = Math.hypot(dx, dy);
+    if (d - player.r > R) return false;
+    if (d < player.r) return true;
+    const da = Math.abs(((Math.atan2(dy, dx) - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    return da <= arc / 2 + Math.asin(Math.min(1, player.r / d));
+  }
+  function chase(m, dt, pdx, pdy, pd, frozen, stop, mul) {
+    const ux = pdx / (pd || 1), uy = pdy / (pd || 1);
+    m.vx = ux; m.vy = uy; faceTo(m, pdx);
+    if (!frozen && pd - player.r - m.r > stop) { const v = spdOf(m) * (mul || 1) * dt; m.x += ux * v; m.y += uy * v; }
+    return true;
+  }
+  function walkTo(m, dt, x, y, frozen, mul) {
+    const dx = x - m.x, dy = y - m.y, d = Math.hypot(dx, dy);
+    if (d < 4) { m.vx = m.vy = 0; return; }
+    m.vx = dx / d; m.vy = dy / d; faceTo(m, dx);
+    if (!frozen) { const v = Math.min(d, spdOf(m) * (mul || 1) * dt); m.x += m.vx * v; m.y += m.vy * v; }
+  }
+  function dashMove(m, a, tilesPerSec, dt) {
+    const v = tilesPerSec * TILE * wetMul(m) * dt;
+    m.x += Math.cos(a) * v; m.y += Math.sin(a) * v; m.vx = Math.cos(a); m.vy = Math.sin(a); m.face = m.vx < 0 ? -1 : 1;
+  }
+  function solidAhead(m, a) { return cave.in && caveSolidAt(m.x + Math.cos(a) * (m.r + 4), m.y + Math.sin(a) * (m.r + 4)); }
+  function touching(m) { return Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r; }
+  function freeAt(x, y, r) { return cave.in && caveSolidAt(x, y) ? caveFreeSpot(x, y, r || 8) : { x, y }; }
+  function sayMon(m, text, color) { floats.push({ x: m.x, y: m.y - m.r * 1.6 - 10, t: 0, text, color: color || '255,170,110' }); }
+
+  // ----- 내 캐릭터 상태 (묶임 · 휘청거림 · 공격력 감소) -----
+  function bindPlayer(sec, kind) {
+    pstat.bind = Math.max(pstat.bind, sec); pstat.bindMax = pstat.bind; pstat.bindKind = kind;
+    player.kbx = player.kby = 0; dash.t = 0;
+    floats.push({ x: player.x, y: player.y - player.r - 34, t: 0, text: '묶임!', color: kind === 'gold' ? '255,220,90' : '200,130,255' });
+  }
+  function staggerPlayer(sec) { pstat.stagger = Math.max(pstat.stagger, sec); floats.push({ x: player.x, y: player.y - player.r - 34, t: 0, text: '휘청!', color: '255,230,120' }); }
+  function weakenPlayer(sec) {
+    if (!(pstat.weak > 0)) floats.push({ x: player.x, y: player.y - player.r - 50, t: 0, text: '공격력 80% 감소!', color: '210,120,255' });
+    pstat.weak = Math.max(pstat.weak, sec);
+  }
+  function weakMul() { return pstat.weak > 0 ? 0.2 : 1; }
+  function sureHurt(dmg, x, y, fire) { hurtSure = true; const ok = hurtPlayer(dmg, x, y, true, fire); hurtSure = false; return ok; }
+  function updatePstat(dt, inp) {
+    pstat.bind = Math.max(0, pstat.bind - dt); pstat.stagger = Math.max(0, pstat.stagger - dt); pstat.weak = Math.max(0, pstat.weak - dt);
+    if (pstat.bind > 0 || pstat.stagger > 0) { inp.x = 0; inp.y = 0; player.kbx = player.kby = 0; }
+  }
+  function resetPstat(all) { pstat.bind = pstat.stagger = 0; if (all) pstat.weak = 0; }
+
+  // ----- 떨어지는 것 · 솟구치는 것 · 연막 · 그림 효과 -----
+  function lobLaunch(x0, y0, tx, ty, T, R, dmg, kind, fire, delay) {
+    const p = freeAt(tx, ty, 6);
+    lobs.push({ x0, y0, tx: p.x, ty: p.y, t: -(delay || 0), T, R, dmg, kind, fire, hit: false, H: kind === 'star' ? 0 : 150 + Math.random() * 70 });
+  }
+  function updateLobs(dt) {
+    for (let i = lobs.length - 1; i >= 0; i--) {
+      const l = lobs[i];
+      l.t += dt;
+      if (!l.hit && l.t >= l.T) {
+        l.hit = true;
+        if (pHit(l.tx, l.ty, l.R)) hurtPlayer(l.dmg, l.tx, l.ty, true, l.fire);
+        cfx.push({ kind: l.kind === 'star' ? 'starboom' : 'boom', x: l.tx, y: l.ty, R: l.R, t: 0, T: 0.5, coal: l.kind === 'coal' });
+      }
+      if (l.hit) lobs.splice(i, 1);
+    }
+  }
+  function updateErupts(dt) {
+    for (let i = erupts.length - 1; i >= 0; i--) {
+      const e = erupts[i];
+      e.t += dt;
+      if (!e.hit && e.t >= e.wind) { e.hit = true; if (pHit(e.x, e.y, e.R)) hurtPlayer(e.dmg, e.x, e.y, true, true); }
+      if (e.t >= e.wind + 0.7) erupts.splice(i, 1);
+    }
+  }
+  function smokeK(s) { return Math.min(1, s.t / 0.5) * Math.min(1, (s.life - s.t) / 1.2); }   // 퍼지고 · 흩어짐
+  function inSmoke() { for (const s of smokes) if (smokeK(s) > 0.35 && Math.hypot(player.x - s.x, player.y - s.y) < s.R) return true; return false; }
+  function tickList(list, dt, key) { for (let i = list.length - 1; i >= 0; i--) { list[i].t += dt; if (list[i].t >= list[i][key]) list.splice(i, 1); } }
+
+  // ===== 2. 석탄 괴수 — 화산 분출 90 (등의 화산에서 불타는 석탄 덩어리를 하늘로 뿜어 주변에 떨어뜨림 · 광역) · 괴수 강타 130 (주먹으로 땅을 내리찍음) =====
+  //   8칸 안에서 나를 보면 천천히 쫓아옴 · 7칸 안: 분출 (덩어리 7개 — 하나는 내 자리, 나머지는 내 둘레 2.6칸 안 · 떨어지는 자리에 예고 원) · 1.4칸 안: 강타
+  const COAL = { see: 8, erR: 7, erWind: 1.0, erN: 7, erSpread: 2.6, erFly: 1.1, erHit: 0.85, erDmg: 90, erCd: 7, slR: 1.4, slWind: 0.7, slHit: 1.3, slDmg: 130, slCd: 2.4 };
+  function updCoal(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r;
+    if (m.state === 'cerupt') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.st >= COAL.erWind) {
+        const vx = m.x - m.face * m.r * 0.45, vy = m.y - m.r * 1.9;   // 등의 화산 꼭대기
+        for (let i = 0; i < COAL.erN; i++) {
+          const a = Math.random() * Math.PI * 2, d = i === 0 ? 0 : (0.45 + Math.random() * 0.55) * COAL.erSpread * TILE;
+          lobLaunch(vx, vy, player.x + Math.cos(a) * d, player.y + Math.sin(a) * d, COAL.erFly * (0.85 + Math.random() * 0.3), COAL.erHit * TILE, skD(m, COAL.erDmg), 'coal', true);
+        }
+        cfx.push({ kind: 'puff', x: vx, y: vy, t: 0, T: 0.7 });
+        sayMon(m, '화산 분출!', '255,140,60');
+        m.state = 'wander'; m.skCd = COAL.erCd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, 0.8);
+      }
+      return true;
+    }
+    if (m.state === 'cslam') {
+      m.st += dt;
+      if (m.st >= COAL.slWind) {
+        if (pHit(m.tx, m.ty, COAL.slHit * TILE)) hurtPlayer(skD(m, COAL.slDmg), m.x, m.y, true);
+        cfx.push({ kind: 'slam', x: m.tx, y: m.ty, R: COAL.slHit * TILE, t: 0, T: 0.45 });
+        poofs.push({ x: m.tx, y: m.ty, t: 0 });
+        sayMon(m, '괴수 강타!');
+        m.state = 'wander'; m.atkCd = COAL.slCd;
+      }
+      return true;
+    }
+    if (m.state !== 'wander') return false;
+    if (m.atkCd <= 0 && edge < COAL.slR * TILE) {
+      const ux = pdx / (pd || 1), uy = pdy / (pd || 1), d = Math.min(pd, m.r + 0.8 * TILE);
+      m.state = 'cslam'; m.st = 0; m.tx = m.x + ux * d; m.ty = m.y + uy * d; faceTo(m, pdx);
+      return true;
+    }
+    if (m.skCd <= 0 && pd < COAL.erR * TILE && edge > 1 * TILE) { m.state = 'cerupt'; m.st = 0; return true; }
+    if (pd < COAL.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.6 * TILE);
+    return false;
+  }
+
+  // ===== 3. 화산 거북 — 연막 분사 (둘레에 거대한 연기 → 안에 들어가면 화면이 뿌옇게) · 열기 뿜기 50 (뜨거운 증기 부채꼴) · 등껍질 회전 돌진 70 =====
+  const TURT = { see: 7, smR: 5, smWind: 0.6, smokeR: 3.6, smLife: 7, smCd: 15, stR: 2.0, stWind: 0.5, stLen: 2.4, stArc: 1.1, stDmg: 50, stCd: 3,
+    spMin: 2, spMax: 6, spWind: 0.6, spDur: 1.3, spSpeed: 7, spDmg: 70, spCd: 6.5 };
+  function updTurtle(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx);
+    if (m.state === 'tsmoke') {
+      m.st += dt;
+      if (m.st >= TURT.smWind) {
+        smokes.push({ x: m.x, y: m.y, R: TURT.smokeR * TILE, t: 0, life: TURT.smLife, seed: Math.random() * 100 });
+        sayMon(m, '연막 분사!', '230,230,240');
+        m.state = 'wander'; m.cd.sm = TURT.smCd * (0.8 + Math.random() * 0.4);
+      }
+      return true;
+    }
+    if (m.state === 'tsteam') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.st < TURT.stWind * 0.7) m.aim = toP;
+      if (m.st >= TURT.stWind) {
+        const L = TURT.stLen * TILE + m.r;
+        if (pInArc(m.x, m.y, m.aim, L, TURT.stArc)) hurtPlayer(skD(m, TURT.stDmg), m.x, m.y, true, true);   // 뜨거운 증기 = 불 공격
+        cfx.push({ kind: 'steam', x: m.x, y: m.y, a: m.aim, L, arc: TURT.stArc, t: 0, T: 0.5 });
+        sayMon(m, '열기 뿜기!', '255,200,160');
+        m.state = 'wander'; m.atkCd = TURT.stCd;
+      }
+      return true;
+    }
+    if (m.state === 'tshellW') {
+      m.st += dt; if (m.st < TURT.spWind * 0.7) m.aim = toP;
+      if (m.st >= TURT.spWind) { m.state = 'tspin'; m.st = 0; m.dealt = false; sayMon(m, '회전 돌진!'); }
+      return true;
+    }
+    if (m.state === 'tspin') {
+      m.st += dt;
+      if (!frozen) {
+        const v = TURT.spSpeed * TILE * wetMul(m) * dt, c = Math.cos(m.aim), s = Math.sin(m.aim);
+        if (cave.in && caveSolidAt(m.x + c * (m.r + v), m.y)) m.aim = Math.PI - m.aim;          // 바위벽에 부딪히면 튕겨 나감
+        else if (cave.in && caveSolidAt(m.x, m.y + s * (m.r + v))) m.aim = -m.aim;
+        else { m.x += c * v; m.y += s * v; }
+      }
+      if (!m.dealt && touching(m)) { m.dealt = true; hurtPlayer(skD(m, TURT.spDmg), m.x, m.y, true); }
+      if (m.st >= TURT.spDur) { m.state = 'wander'; m.cd.sp = TURT.spCd; m.turn = 0.3; }
+      return true;
+    }
+    if (m.state !== 'wander') return false;
+    if (m.cd.sm <= 0 && pd < TURT.smR * TILE) { m.state = 'tsmoke'; m.st = 0; return true; }
+    if (m.atkCd <= 0 && edge < TURT.stR * TILE) { m.state = 'tsteam'; m.st = 0; m.aim = toP; return true; }
+    if (m.cd.sp <= 0 && edge > TURT.spMin * TILE && edge < TURT.spMax * TILE) { m.state = 'tshellW'; m.st = 0; m.aim = toP; return true; }
+    if (pd < TURT.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 1.2 * TILE);
+    return false;
+  }
+
+  // ===== 4. 용암 분화구 낙타 — 화산 바위 투척 115 (몸에 힘을 꽉 줘 기를 모으면 등의 화산이 폭발 → 용암 바위 3개를 나에게 던짐) · 박치기 75 (가까이 오면 머리로 들이받음) =====
+  const CAMEL = { see: 8, thR: 7.5, thWind: 1.3, thN: 3, thOff: 1.5, thFly: 0.95, thHit: 1.0, thDmg: 115, thCd: 6 };
+  function updCamel(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r;
+    if (m.state === 'cthrow') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.st >= CAMEL.thWind) {
+        const vx = m.x - m.face * 2, vy = m.y - m.r * 1.6, a = Math.atan2(pdy, pdx), px = -Math.sin(a), py = Math.cos(a);
+        for (let i = 0; i < CAMEL.thN; i++) {
+          const o = (i - (CAMEL.thN - 1) / 2) * CAMEL.thOff * TILE;
+          lobLaunch(vx, vy, player.x + px * o, player.y + py * o, CAMEL.thFly * (0.9 + i * 0.08), CAMEL.thHit * TILE, skD(m, CAMEL.thDmg), 'lavarock', true);
+        }
+        cfx.push({ kind: 'puff', x: vx, y: vy, t: 0, T: 0.7 });
+        sayMon(m, '화산 바위 투척!', '255,140,60');
+        m.state = 'wander'; m.cd.th = CAMEL.thCd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, 0.8);
+      }
+      return true;
+    }
+    if (m.state !== 'wander') return false;   // 박치기(근접) 중
+    if (m.cd.th <= 0 && pd < CAMEL.thR * TILE && edge > 1.5 * TILE) { m.state = 'cthrow'; m.st = 0; sayMon(m, '기를 모은다…', '255,200,120'); return true; }
+    if (edge < m.range * TILE) return m.atkCd > 0;   // 박치기는 예전 근접 공격 그대로 (빨간 원 예고 뒤 들이받음)
+    if (pd < CAMEL.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.3 * TILE);
+    return false;
+  }
+
+  // ===== 5. 용암 스피노 — 앞발(할퀴기)과 턱(물기)으로 번갈아 공격 140 · 체력 절반 이하: 등의 불꽃 지느러미가 거세게 타오르며 이동 · 공격 속도가 빨라짐 (분노) =====
+  const SPINO = { see: 9, atkR: 1.3, clawWind: 0.45, clawR: 1.5, clawArc: 1.9, biteWind: 0.5, lunge: 0.18, lungeD: 1.1, biteR: 0.95, cd: 1.3, furyAt: 0.5, fury: 1.6 };
+  function updSpino(m, dt, pdx, pdy, pd, frozen) {
+    const f = m.fury ? SPINO.fury : 1, edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx);
+    if (m.state === 'sclaw') {
+      m.st += dt * f; faceTo(m, pdx); if (m.st < SPINO.clawWind * 0.7) m.aim = toP;
+      if (m.st >= SPINO.clawWind) {
+        if (pInArc(m.x, m.y, m.aim, m.r + SPINO.clawR * TILE, SPINO.clawArc)) hurtPlayer(skD(m, 140), m.x, m.y, true);
+        cfx.push({ kind: 'claw', x: m.x + Math.cos(m.aim) * m.r * 0.6, y: m.y + Math.sin(m.aim) * m.r * 0.6, a: m.aim, R: m.r * 0.5 + SPINO.clawR * TILE * 0.7, t: 0, T: 0.3, color: '255,140,60' });
+        m.state = 'wander'; m.atkCd = SPINO.cd / f; m.alt = 1;
+      }
+      return true;
+    }
+    if (m.state === 'sbite') {
+      m.st += dt * f; faceTo(m, pdx); if (m.st < SPINO.biteWind * 0.7) m.aim = toP;
+      if (m.st >= SPINO.biteWind) {
+        const k = Math.min(1, (m.st - SPINO.biteWind) / SPINO.lunge);
+        if (!frozen) dashMove(m, m.aim, SPINO.lungeD / SPINO.lunge * f, dt);
+        if (k >= 1) {
+          const hx = m.x + Math.cos(m.aim) * (m.r + 0.3 * TILE), hy = m.y + Math.sin(m.aim) * (m.r + 0.3 * TILE);
+          if (pHit(hx, hy, SPINO.biteR * TILE)) hurtPlayer(skD(m, 140), m.x, m.y, true);
+          cfx.push({ kind: 'bite', x: hx, y: hy, a: m.aim, R: SPINO.biteR * TILE, t: 0, T: 0.3, color: '255,240,220' });
+          m.state = 'wander'; m.atkCd = SPINO.cd / f; m.alt = 0;
+        }
+      }
+      return true;
+    }
+    if (m.state !== 'wander') return false;
+    if (m.atkCd <= 0 && edge < SPINO.atkR * TILE) { m.state = m.alt ? 'sbite' : 'sclaw'; m.st = 0; m.aim = toP; return true; }
+    if (pd < SPINO.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.4 * TILE, f);
+    return false;
+  }
+
+  // ===== 6. 망령 쌍검 기사 — 빠른 속도로 돌진해 불꽃 쌍검 연속 베기 160 (불꽃 = 불 공격) =====
+  const WKN = { see: 9, dMin: 1.6, dMax: 7, dWind: 0.35, dSpeed: 12, dDur: 0.5, near: 1.3, hits: [0.18, 0.4, 0.62], end: 0.9, hitR: 1.4, arc: 2.4, dmg: 160, cd: 2.4 };
+  function updWKnight(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx);
+    if (m.state === 'kdashW') {
+      m.st += dt; if (m.st < WKN.dWind * 0.7) m.aim = toP; m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= WKN.dWind) { m.state = 'kdash'; m.st = 0; }
+      return true;
+    }
+    if (m.state === 'kdash') {
+      m.st += dt;
+      if (!frozen) dashMove(m, m.aim, WKN.dSpeed, dt);
+      if (Math.hypot(player.x - m.x, player.y - m.y) - player.r - m.r < 0.5 * TILE || m.st >= WKN.dDur || solidAhead(m, m.aim)) { m.state = 'kslash'; m.st = 0; m.n = 0; }
+      return true;
+    }
+    if (m.state === 'kslash') {
+      m.st += dt; m.aim = toP; faceTo(m, pdx);
+      while (m.n < WKN.hits.length && m.st >= WKN.hits[m.n]) {
+        if (pInArc(m.x, m.y, m.aim, m.r + WKN.hitR * TILE, WKN.arc)) hurtPlayer(skD(m, WKN.dmg), m.x, m.y, true, true);
+        cfx.push({ kind: 'kslash', x: m.x, y: m.y, a: m.aim, side: m.n % 2 ? 1 : -1, R: m.r + WKN.hitR * TILE * 0.8, t: 0, T: 0.22, color: '130,190,255' });
+        m.n++;
+      }
+      if (m.st >= WKN.end) { m.state = 'wander'; m.atkCd = WKN.cd; m.turn = 0.4; }
+      return true;
+    }
+    if (m.state !== 'wander') return false;
+    if (m.atkCd <= 0 && edge < WKN.near * TILE) { m.state = 'kslash'; m.st = 0; m.n = 0; sayMon(m, '연속 베기!', '150,200,255'); return true; }
+    if (m.atkCd <= 0 && edge > WKN.dMin * TILE && edge < WKN.dMax * TILE) { m.state = 'kdashW'; m.st = 0; m.aim = toP; sayMon(m, '돌진!', '150,200,255'); return true; }
+    if (pd < WKN.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.6 * TILE);
+    return false;
+  }
+
+  // ===== 7. 화염 포격 기사 — 망령 쌍검 기사와 짝을 이루는 원거리 포격수 · 양팔의 대포 어깨 방어구를 하나로 합쳐 화염탄 발사 180 (불 공격) =====
+  //   나와 4.5~7칸 거리를 두고 섬 (가까우면 물러남)
+  const CKN = { see: 10, far: 7, near: 4.5, aimR: 8, wind: 1.0, speed: 330, r: 15, dmg: 180, cd: 3.2 };
+  function updCKnight(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx);
+    if (m.state === 'kaim') {
+      m.st += dt; faceTo(m, pdx); if (m.st < CKN.wind * 0.75) m.aim = toP;
+      if (m.st >= CKN.wind) {
+        const mx = m.x + Math.cos(m.aim) * m.r, my = m.y - m.r * 0.6 + Math.sin(m.aim) * m.r;
+        enemyShots.push({ x: mx, y: my, vx: Math.cos(m.aim) * CKN.speed, vy: Math.sin(m.aim) * CKN.speed, r: CKN.r, life: (CKN.aimR + 2) * TILE / CKN.speed,
+          dmg: skD(m, CKN.dmg), color: '255,120,40', fire: true, fixed: true });
+        cfx.push({ kind: 'puff', x: mx, y: my, t: 0, T: 0.4 });
+        m.state = 'wander'; m.atkCd = CKN.cd * (0.85 + Math.random() * 0.3);
+      }
+      return true;
+    }
+    if (m.state !== 'wander') return false;
+    if (m.atkCd <= 0 && edge < CKN.aimR * TILE) { m.state = 'kaim'; m.st = 0; m.aim = toP; sayMon(m, '포격 준비!', '255,170,90'); return true; }
+    if (pd < CKN.see * TILE) {
+      faceTo(m, pdx);
+      if (edge < CKN.near * TILE) { walkTo(m, dt, m.x - pdx, m.y - pdy, frozen, 0.9); faceTo(m, pdx); }
+      else if (edge > CKN.far * TILE) walkTo(m, dt, player.x, player.y, frozen);
+      else { m.vx = m.vy = 0; }
+      return true;
+    }
+    return false;
+  }
+
+  // ===== 8. 마그마 괴수 — 천장 기습 낙하 85 (평소엔 동굴 천장에 매달려 있다가 내가 아래를 지나가면 쿵! 떨어짐) · 박치기 80 · 강철 방어 · 마그마 스톤 140 =====
+  //   천장에 있는 동안은 안 보이고 맞지도 않음 (바닥에 아주 옅은 그림자만) · 내려온 뒤로는 다시 올라가지 않음
+  //   강철 방어: 맞았을 때 가끔(50%) 강철 장갑으로 몸을 웅크려 2.5초 동안 받는 피해 85% 감소 (9초마다)
+  //   마그마 스톤: 땅을 내리찍으면 0.9초 뒤 내 자리와 둘레 4곳 바닥에서 마그마와 바위가 솟구침 (불 공격)
+  const MAGB = { dropSee: 1.6, dropWind: 0.55, dropHigh: 260, dropR: 1.5, dropDmg: 85, see: 8, stR: 5.5, stWind: 0.8, stN: 5, stSpread: 1.7, stDelay: 0.9, stHit: 0.95, stDmg: 140, stCd: 7.5,
+    gP: 0.5, gT: 2.5, gMul: 0.15, gCd: 9 };
+  function updMagBeast(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r;
+    if (m.state !== 'mguard') m.dmgMul = 1;
+    if (m.state === 'ceil') {
+      m.hidden = true; m.vx = m.vy = 0;
+      if (pd < MAGB.dropSee * TILE + player.r) { m.state = 'cdrop'; m.st = 0; m.hidden = false; }
+      return true;
+    }
+    if (m.state === 'cdrop') {
+      m.st += dt;
+      if (m.st >= MAGB.dropWind) {
+        if (pHit(m.x, m.y, MAGB.dropR * TILE)) hurtPlayer(skD(m, MAGB.dropDmg), m.x, m.y, true);
+        cfx.push({ kind: 'slam', x: m.x, y: m.y, R: MAGB.dropR * TILE, t: 0, T: 0.5 });
+        poofs.push({ x: m.x, y: m.y, t: 0 });
+        sayMon(m, '쿵! 천장 기습!', '255,150,90');
+        m.state = 'wander'; m.atkCd = 0.6;
+      }
+      return true;
+    }
+    if (m.state === 'mguard') {
+      m.st += dt; m.vx = m.vy = 0; m.dmgMul = MAGB.gMul;
+      if (m.st >= MAGB.gT) { m.state = 'wander'; m.dmgMul = 1; }
+      return true;
+    }
+    if (m.state === 'mstone') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.st >= MAGB.stWind) {
+        for (let i = 0; i < MAGB.stN; i++) {
+          const a = i * Math.PI * 2 / (MAGB.stN - 1) + Math.random() * 0.5, d = i === 0 ? 0 : MAGB.stSpread * TILE, p = freeAt(player.x + Math.cos(a) * d, player.y + Math.sin(a) * d, 8);
+          erupts.push({ x: p.x, y: p.y, R: MAGB.stHit * TILE, t: 0, wind: MAGB.stDelay, dmg: skD(m, MAGB.stDmg), hit: false, seed: Math.random() * 10 });
+        }
+        cfx.push({ kind: 'slam', x: m.x + m.face * m.r * 0.6, y: m.y + m.r * 0.3, R: m.r, t: 0, T: 0.45 });
+        sayMon(m, '마그마 스톤!', '255,120,50');
+        m.state = 'wander'; m.cd.st = MAGB.stCd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, 0.8);
+      }
+      return true;
+    }
+    if (m.state !== 'wander') return false;   // 박치기(근접) 중
+    if (m.cd.st <= 0 && pd < MAGB.stR * TILE && edge > 1 * TILE) { m.state = 'mstone'; m.st = 0; return true; }
+    if (edge < m.range * TILE) return m.atkCd > 0;   // 박치기는 예전 근접 공격 그대로
+    if (pd < MAGB.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.3 * TILE);
+    return false;
+  }
+
+  // ===== 9. 루나 블레이드 — 매우 빠르게 달려들어 초월검으로 베기 245 · 능력으로 검에 보라빛 불꽃을 두르면 265 (8초) · 몸이 가벼워 높이 점프해 공격을 피하거나 공중에서 기습 =====
+  //   점프: 맞으면 바로 높이 뛰어올라(공중에서는 맞지 않음) 내 자리로 내려꽂힘 · 3~8칸 거리에서도 가끔 공중 기습 (4.5초마다)
+  const LUNA = { see: 10, dMin: 1.4, dMax: 6.5, dWind: 0.3, dSpeed: 14, dDur: 0.42, near: 1.2, sWind: 0.32, sR: 1.6, sArc: 2.3, dmg: 245, fDmg: 265, cd: 1.5,
+    flEvery: 14, flCast: 0.6, flT: 8, jAir: 0.75, jR: 1.3, jCd: 4.5, jHigh: 170, amb: 3 };
+  function lunaDmg(m) { return skD(m, m.flame > 0 ? LUNA.fDmg : LUNA.dmg); }
+  function lunaJump(m, text) {
+    m.state = 'ljump'; m.st = 0; m.air = true; m.lx = m.x; m.ly = m.y; m.tx = player.x; m.ty = player.y; m.cd.j = LUNA.jCd;
+    sayMon(m, text, '220,170,255');
+  }
+  function updLuna(m, dt, pdx, pdy, pd, frozen) {
+    const edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx);
+    m.flame = Math.max(0, m.flame - dt);
+    if (m.state === 'lflameW') { m.st += dt; if (m.st >= LUNA.flCast) { m.flame = LUNA.flT; sayMon(m, '보랏빛 불꽃! 공격력 265', '220,140,255'); m.state = 'wander'; m.cd.fl = LUNA.flEvery; } return true; }
+    if (m.state === 'ldashW') { m.st += dt; if (m.st < LUNA.dWind * 0.7) m.aim = toP; m.face = Math.cos(m.aim) < 0 ? -1 : 1; if (m.st >= LUNA.dWind) { m.state = 'ldash'; m.st = 0; m.dealt = false; } return true; }
+    if (m.state === 'ldash') {
+      m.st += dt;
+      if (!frozen) dashMove(m, m.aim, LUNA.dSpeed, dt);
+      if (!m.dealt && touching(m)) { m.dealt = true; hurtPlayer(lunaDmg(m), m.x, m.y, true, m.flame > 0); cfx.push({ kind: 'kslash', x: m.x, y: m.y, a: m.aim, side: 1, R: m.r + TILE, t: 0, T: 0.25, color: m.flame > 0 ? '210,140,255' : '235,235,255' }); }
+      if (m.st >= LUNA.dDur || solidAhead(m, m.aim)) { m.state = 'wander'; m.atkCd = LUNA.cd; m.turn = 0.2; }
+      return true;
+    }
+    if (m.state === 'lslash') {
+      m.st += dt; faceTo(m, pdx); if (m.st < LUNA.sWind * 0.7) m.aim = toP;
+      if (m.st >= LUNA.sWind) {
+        if (pInArc(m.x, m.y, m.aim, m.r + LUNA.sR * TILE, LUNA.sArc)) hurtPlayer(lunaDmg(m), m.x, m.y, true, m.flame > 0);
+        cfx.push({ kind: 'kslash', x: m.x, y: m.y, a: m.aim, side: -1, R: m.r + LUNA.sR * TILE * 0.8, t: 0, T: 0.25, color: m.flame > 0 ? '210,140,255' : '235,235,255' });
+        m.state = 'wander'; m.atkCd = LUNA.cd;
+      }
+      return true;
+    }
+    if (m.state === 'ljump') {
+      m.st += dt; m.air = true;
+      const k = Math.min(1, m.st / LUNA.jAir);
+      if (k < 0.6) { const a = Math.atan2(m.ly - player.y, m.lx - player.x), d = player.r + m.r * 0.6; m.tx = player.x + Math.cos(a) * d; m.ty = player.y + Math.sin(a) * d; }
+      m.x = m.lx + (m.tx - m.lx) * k; m.y = m.ly + (m.ty - m.ly) * k; faceTo(m, m.tx - m.lx);
+      if (k >= 1) {
+        m.air = false;
+        if (pHit(m.x, m.y, LUNA.jR * TILE)) hurtPlayer(lunaDmg(m), m.x, m.y, true, m.flame > 0);
+        cfx.push({ kind: 'slam', x: m.x, y: m.y, R: LUNA.jR * TILE, t: 0, T: 0.4, color: '210,150,255' });
+        sayMon(m, '공중 기습!', '220,170,255');
+        m.state = 'wander'; m.atkCd = 0.8;
+      }
+      return true;
+    }
+    if (m.state !== 'wander') return false;
+    if (m.cd.fl <= 0 && pd < LUNA.see * TILE) { m.state = 'lflameW'; m.st = 0; return true; }
+    if (m.cd.j <= 0 && m.cd.amb <= 0 && edge > 3 * TILE && edge < 8 * TILE) { m.cd.amb = LUNA.amb; if (Math.random() < 0.5) { lunaJump(m, '높이 점프!'); return true; } }
+    if (m.atkCd <= 0 && edge < LUNA.near * TILE) { m.state = 'lslash'; m.st = 0; m.aim = toP; return true; }
+    if (m.atkCd <= 0 && edge > LUNA.dMin * TILE && edge < LUNA.dMax * TILE) { m.state = 'ldashW'; m.st = 0; m.aim = toP; return true; }
+    if (pd < LUNA.see * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.8 * TILE);
+    return false;
+  }
+
+  // ----- 불개미 (헤드노바의 패거리) — 9칸 안에서 나를 보면 쫓아와 물어뜯음 (근접) · 아니면 개미굴 근처를 돌아다님 -----
+  function updAnt(m, dt, pdx, pdy, pd, frozen) {
+    if (m.state !== 'wander') return false;
+    const edge = pd - player.r - m.r;
+    if (edge < m.range * TILE) return m.atkCd > 0;
+    if (pd < 9 * TILE) return chase(m, dt, pdx, pdy, pd, frozen, 0.2 * TILE);
+    const h = cave.colonyC;
+    if (h && Math.hypot(m.x - h.x, m.y - h.y) > 8 * TILE) { walkTo(m, dt, h.x, h.y, frozen, 0.7); return true; }
+    return false;
+  }
+
+  // ===== 11. 보스 헤드노바 (숨겨진 개미굴의 여왕) — 체력 4,500 · 공격력 350 ~ 700 =====
+  //   패거리 오라: 공격을 맞힐수록 다음 공격이 빨라짐 (최대 5번 · 6초 동안 못 맞히면 처음으로) ·
+  //                8칸 안의 불개미가 많을수록 공격력 +8% · 속도 +5% · 방어력 +12 (개미 한 마리마다 · 최대 12마리)
+  //   기본 루틴: 정면 돌파(350) → 집게 3연타(헤드 크래시 380, 마지막 박치기 맞으면 1초 휘청) → 뒤로 빠져 불꽃 뿌리기(350) → 다시 돌진
+  //              내가 피하면(돌진 · 첫 집게가 빗나가면) 바로 옆으로 돌아가 옆구리를 침(350)
+  //   기술: 블레이드 대시 350 (몸을 낮춰 초고속 돌진해 지나간 뒤 바로 뒤돌아 재돌진) · 아이언 테일 스윕 360 (가까이 붙으면 배와 꼬리로 밀어냄)
+  //         노바 브레스 450 (날개에서 보라 + 붉은 불꽃 — 화상 + 20초 동안 내 공격력 80% 감소) · 다크 링 바인드 (보라 고리가 날아와 묶음 → 확정 2연타 350)
+  //         필살기 헤드노바 폭발 700 (날개를 펴고 하늘로 뛰어올라 → 예고 원에 머리부터 내리꽂히며 온몸의 불꽃이 터짐)
+  const QUEEN = {
+    aggro: 13, lose: 20, home: 3,
+    aura: { r: 8, cap: 12, atk: 0.08, spd: 0.05, def: 12 },
+    combo: { max: 5, step: 0.15, keep: 6 },
+    rush: { wind: 0.45, speed: 11, dur: 0.7, dmg: 350 },
+    crash: { at: [0.3, 0.58, 0.9], end: 1.15, reach: 0.7, r: 1.3, dmg: 380, stagger: 1, step: 1.2 },
+    back: { hop: 2.6, hopT: 0.35, at: [0.55, 0.75, 0.95], n: 5, spread: 0.34, speed: 330, r: 9, dmg: 350 },
+    flank: { move: 0.28, wind: 0.22, r: 1.4, dmg: 350 },
+    blade: { wind: 0.4, turn: 0.18, speed: 15, dur: 0.5, dmg: 350, cd: 9 },
+    tail: { near: 1.6, wind: 0.45, r: 2.0, dmg: 360, push: 900, cd: 6 },
+    breath: { range: 7, wind: 0.85, n: 8, gap: 0.08, speed: 360, r: 11, dmg: 450, burn: 10, burnN: 5, weak: 20, cd: 15 },
+    ring: { range: 7, wind: 0.6, speed: 520, r: 16, bind: 2.3, wait: 1.3, rushT: 0.3, at: [0.45, 1.05], dmg: 350, cd: 18 },
+    nova: { see: 9, wind: 0.7, up: 0.7, high: 460, mark: 0.8, lock: 0.45, R: 3, dmg: 700, cd: 28, first: 16, rest: 0.6 }
+  };
+  const QUEEN_WING = new Set(['qbreathW', 'qbreath', 'qnovaW', 'qnovaUp', 'qnovaMark']);
+  function queenAura(m) {
+    let n = 0;
+    const R2 = (QUEEN.aura.r * TILE) ** 2;
+    for (const o of monsters) if (o.def.id === 'fant' && !o.dead && (o.x - m.x) ** 2 + (o.y - m.y) ** 2 < R2) n++;
+    n = Math.min(n, QUEEN.aura.cap);
+    m.ants = n; m.aMul = 1 + QUEEN.aura.atk * n; m.spdK = 1 + QUEEN.aura.spd * n; m.defense = QUEEN.aura.def * n;
+  }
+  function qLanded(m) { m.combo = Math.min(QUEEN.combo.max, m.combo + 1); m.comboT = QUEEN.combo.keep; }
+  function qHit(m, dmg, fire, sure) {
+    const ok = sure ? sureHurt(skD(m, dmg), m.x, m.y, fire) : hurtPlayer(skD(m, dmg), m.x, m.y, true, fire);
+    if (ok) qLanded(m);
+    return ok;
+  }
+  function qNext(m, pd, edge) {
+    const Q = QUEEN, c = m.cd;
+    m.st = 0; m.dealt = false; m.n = 0; m.fired = 0;
+    if (pd > Q.lose * TILE) { m.state = 'qidle'; return; }
+    if (c.nova <= 0 && pd < Q.nova.see * TILE) { m.state = 'qnovaW'; sayMon(m, '필살기 · 헤드노바 폭발!', '230,120,255'); return; }
+    if (c.ring <= 0 && pd < Q.ring.range * TILE) { m.state = 'qringW'; sayMon(m, '다크 링 바인드!', '200,130,255'); return; }
+    if (c.breath <= 0 && pd < Q.breath.range * TILE) { m.state = 'qbreathW'; sayMon(m, '노바 브레스!', '230,120,255'); return; }
+    if (c.tail <= 0 && edge < Q.tail.near * TILE) { m.state = 'qtail'; sayMon(m, '아이언 테일 스윕!'); return; }
+    if (c.blade <= 0 && edge > 2 * TILE) { m.state = 'qbladeW'; m.redash = false; sayMon(m, '블레이드 대시!'); return; }
+    m.state = 'qrushW'; m.aim = Math.atan2(player.y - m.y, player.x - m.x);
+  }
+  function qFlank(m) {
+    const a = Math.atan2(player.y - m.y, player.x - m.x), d = m.r + player.r + 0.3 * TILE;
+    let s = Math.random() < 0.5 ? -1 : 1, tx = player.x - Math.sin(a) * s * d, ty = player.y + Math.cos(a) * s * d;
+    if (cave.in && caveSolidAt(tx, ty)) { s = -s; tx = player.x - Math.sin(a) * s * d; ty = player.y + Math.cos(a) * s * d; }
+    const p = freeAt(tx, ty, m.r);
+    m.state = 'qflank'; m.st = 0; m.dealt = false; m.lx = m.x; m.ly = m.y; m.tx = p.x; m.ty = p.y;
+    sayMon(m, '측면 공격!', '255,140,120');
+  }
+  function qBack(m) {
+    const a = Math.atan2(m.y - player.y, m.x - player.x);
+    let d = QUEEN.back.hop * TILE;
+    if (cave.in) d = Math.max(0, Math.min(d, caveRay(m.x, m.y, a, d + m.r) - m.r));
+    m.state = 'qback'; m.st = 0; m.fired = 0; m.lx = m.x; m.ly = m.y; m.tx = m.x + Math.cos(a) * d; m.ty = m.y + Math.sin(a) * d;
+  }
+  function qBolt(m, a, color, dmg, extra) {
+    const o = { x: m.x + Math.cos(a) * m.r * 0.5, y: m.y - m.r * 0.5 + Math.sin(a) * m.r * 0.5 };
+    enemyShots.push(Object.assign({ x: o.x, y: o.y, vx: Math.cos(a) * QUEEN.back.speed, vy: Math.sin(a) * QUEEN.back.speed, r: QUEEN.back.r, life: 9 * TILE / QUEEN.back.speed,
+      dmg, color, fire: true, fixed: true, onHit: () => qLanded(m) }, extra));
+  }
+  function updQueen(m, dt, pdx, pdy, pd, frozen) {
+    const Q = QUEEN, c = m.cd, edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx);
+    queenAura(m);
+    m.comboT -= dt; if (m.comboT <= 0) m.combo = 0;
+    const f = 1 + Q.combo.step * m.combo, sp = m.spdK;
+    const S = m.state;
+    if (S === 'qidle' || S === 'wander') {
+      m.state = 'qidle';
+      if (pd < Q.aggro * TILE) { qNext(m, pd, edge); return true; }
+      const h = cave.colonyC;
+      if (h && Math.hypot(m.x - h.x, m.y - h.y) > Q.home * TILE) walkTo(m, dt, h.x, h.y, frozen, 0.6); else m.vx = m.vy = 0;
+      return true;
+    }
+    if (S === 'qrushW') {
+      m.st += dt * f; if (m.st < Q.rush.wind * 0.7) m.aim = toP; m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= Q.rush.wind) { m.state = 'qrush'; m.st = 0; m.dealt = false; m.hitOk = false; sayMon(m, '정면 돌파!'); }
+      return true;
+    }
+    if (S === 'qrush') {
+      m.st += dt;
+      if (!frozen) dashMove(m, m.aim, Q.rush.speed * sp, dt);
+      if (!m.dealt && touching(m)) { m.dealt = true; m.hitOk = qHit(m, Q.rush.dmg); }
+      const near = Math.hypot(player.x - m.x, player.y - m.y) - player.r - m.r < 0.4 * TILE;
+      if (m.dealt || near || m.st >= Q.rush.dur || solidAhead(m, m.aim)) {
+        if (m.hitOk || (near && !m.dealt)) { m.state = 'qcrash'; m.st = 0; m.n = 0; sayMon(m, '헤드 크래시!'); }
+        else qFlank(m);   // 피하면 즉시 측면으로
+      }
+      return true;
+    }
+    if (S === 'qcrash') {
+      m.st += dt * f; m.aim = toP; faceTo(m, pdx);
+      if (!frozen && edge > 0.3 * TILE) dashMove(m, toP, Q.crash.step * sp, dt);
+      while (m.n < 3 && m.st >= Q.crash.at[m.n]) {
+        const hx = m.x + Math.cos(m.aim) * (m.r + Q.crash.reach * TILE), hy = m.y + Math.sin(m.aim) * (m.r + Q.crash.reach * TILE), hit = pHit(hx, hy, Q.crash.r * TILE);
+        const ok = hit && qHit(m, Q.crash.dmg);
+        cfx.push({ kind: m.n < 2 ? 'claw' : 'slam', x: hx, y: hy, a: m.aim, side: m.n === 0 ? -1 : 1, R: Q.crash.r * TILE, t: 0, T: 0.3, color: m.n < 2 ? '255,90,80' : '220,140,255' });
+        if (m.n === 2 && ok) staggerPlayer(Q.crash.stagger);   // 마지막 박치기가 맞으면 1초 휘청
+        if (m.n === 0 && !hit) { qFlank(m); return true; }    // 첫 집게를 피하면 즉시 측면으로
+        m.n++;
+      }
+      if (m.st >= Q.crash.end) qBack(m);
+      return true;
+    }
+    if (S === 'qflank') {
+      m.st += dt * f;
+      const k = Math.min(1, m.st / Q.flank.move);
+      if (!frozen) { m.x = m.lx + (m.tx - m.lx) * k; m.y = m.ly + (m.ty - m.ly) * k; }
+      m.aim = toP; faceTo(m, pdx);
+      if (!m.dealt && m.st >= Q.flank.move + Q.flank.wind) {
+        m.dealt = true;
+        const hx = m.x + Math.cos(toP) * m.r * 0.8, hy = m.y + Math.sin(toP) * m.r * 0.8;
+        if (pHit(hx, hy, Q.flank.r * TILE)) qHit(m, Q.flank.dmg);
+        cfx.push({ kind: 'claw', x: hx, y: hy, a: toP, side: 1, R: Q.flank.r * TILE, t: 0, T: 0.3, color: '255,90,80' });
+      }
+      if (m.st >= Q.flank.move + Q.flank.wind + 0.25) qBack(m);
+      return true;
+    }
+    if (S === 'qback') {
+      m.st += dt * f;
+      const k = Math.min(1, m.st / Q.back.hopT);
+      if (!frozen) { m.x = m.lx + (m.tx - m.lx) * k; m.y = m.ly + (m.ty - m.ly) * k; }
+      faceTo(m, pdx);
+      while (m.fired < Q.back.at.length && m.st >= Q.back.at[m.fired]) {   // 불꽃 뿌리기: 부채꼴로 불꽃 5개씩 3번
+        for (let s = 0; s < Q.back.n; s++) qBolt(m, toP + (s - (Q.back.n - 1) / 2) * Q.back.spread, s % 2 ? '200,110,255' : '255,100,40', skD(m, Q.back.dmg));
+        if (m.fired === 0) sayMon(m, '불꽃 뿌리기!', '255,130,90');
+        m.fired++;
+      }
+      if (m.fired >= Q.back.at.length && m.st >= Q.back.at[Q.back.at.length - 1] + 0.2) qNext(m, pd, edge);
+      return true;
+    }
+    if (S === 'qbladeW') {
+      m.st += dt * f; if (m.st < Q.blade.wind * 0.75) m.aim = toP; m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= Q.blade.wind) { m.state = 'qblade'; m.st = 0; m.dealt = false; }
+      return true;
+    }
+    if (S === 'qblade') {
+      m.st += dt;
+      if (!frozen) dashMove(m, m.aim, Q.blade.speed * sp, dt);
+      if (!m.dealt && touching(m)) { m.dealt = true; qHit(m, Q.blade.dmg); cfx.push({ kind: 'claw', x: player.x, y: player.y, a: m.aim, side: 1, R: m.r, t: 0, T: 0.3, color: '255,90,80' }); }
+      if (m.st >= Q.blade.dur || solidAhead(m, m.aim)) {
+        if (!m.redash) { m.redash = true; m.state = 'qbladeW'; m.st = Q.blade.wind - Q.blade.turn; m.aim = Math.atan2(player.y - m.y, player.x - m.x); sayMon(m, '재돌진!'); }
+        else { c.blade = Q.blade.cd; qNext(m, pd, edge); }
+      }
+      return true;
+    }
+    if (S === 'qtail') {
+      m.st += dt * f; faceTo(m, pdx);
+      if (m.st >= Q.tail.wind) {
+        if (pd - player.r < m.r + Q.tail.r * TILE && qHit(m, Q.tail.dmg)) { player.kbx = pdx / (pd || 1) * Q.tail.push; player.kby = pdy / (pd || 1) * Q.tail.push; }
+        cfx.push({ kind: 'ring', x: m.x, y: m.y, R: m.r + Q.tail.r * TILE, t: 0, T: 0.4, color: '200,140,255' });
+        c.tail = Q.tail.cd; qNext(m, pd, edge);
+      }
+      return true;
+    }
+    if (S === 'qbreathW') {
+      m.st += dt * f; faceTo(m, pdx); m.aim = toP;
+      if (m.st >= Q.breath.wind) { m.state = 'qbreath'; m.st = 0; m.fired = 0; }
+      return true;
+    }
+    if (S === 'qbreath') {
+      m.st += dt; faceTo(m, pdx);
+      while (m.fired < Q.breath.n && m.st >= m.fired * Q.breath.gap) {
+        const a = toP + (Math.random() - 0.5) * 0.22, purple = m.fired % 2 === 0;
+        qBolt(m, a, purple ? '190,90,255' : '255,70,50', skD(m, Q.breath.dmg), { r: Q.breath.r, vx: Math.cos(a) * Q.breath.speed, vy: Math.sin(a) * Q.breath.speed,
+          onHit: () => { qLanded(m); ignitePlayer(Q.breath.burn, Q.breath.burnN); weakenPlayer(Q.breath.weak); } });
+        m.fired++;
+      }
+      if (m.fired >= Q.breath.n) { c.breath = Q.breath.cd; qNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'qringW') {
+      m.st += dt * f; faceTo(m, pdx); m.aim = toP;
+      if (m.st >= Q.ring.wind) {
+        enemyShots.push({ x: m.x + Math.cos(toP) * m.r, y: m.y + Math.sin(toP) * m.r, vx: Math.cos(toP) * Q.ring.speed, vy: Math.sin(toP) * Q.ring.speed, r: Q.ring.r,
+          life: (Q.ring.range + 2) * TILE / Q.ring.speed, dmg: 0, ring: 'dark', bind: Q.ring.bind, by: m, color: '190,110,255' });
+        m.state = 'qringWait'; m.st = 0; m.bound = false;
+      }
+      return true;
+    }
+    if (S === 'qringWait') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.bound) { m.state = 'qbind'; m.st = 0; m.n = 0; m.lx = m.x; m.ly = m.y; }
+      else if (m.st >= Q.ring.wait) { c.ring = Q.ring.cd; qNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'qbind') {
+      m.st += dt; faceTo(m, pdx);
+      const k = Math.min(1, m.st / Q.ring.rushT), a = Math.atan2(m.ly - player.y, m.lx - player.x), d = m.r + player.r;
+      if (!frozen) { m.x = m.lx + (player.x + Math.cos(a) * d - m.lx) * k; m.y = m.ly + (player.y + Math.sin(a) * d - m.ly) * k; }
+      while (m.n < Q.ring.at.length && m.st >= Q.ring.at[m.n]) {   // 묶인 동안 확정 2연타
+        qHit(m, Q.ring.dmg, false, true);
+        cfx.push({ kind: 'claw', x: player.x, y: player.y, a: toP, side: m.n ? 1 : -1, R: player.r + 20, t: 0, T: 0.3, color: '200,120,255' });
+        m.n++;
+      }
+      if (m.st >= Q.ring.at[Q.ring.at.length - 1] + 0.25) { c.ring = Q.ring.cd; qNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'qnovaW') {
+      m.st += dt * f; faceTo(m, pdx);
+      if (m.st >= Q.nova.wind) { m.state = 'qnovaUp'; m.st = 0; m.air = true; m.tx = player.x; m.ty = player.y; }
+      return true;
+    }
+    if (S === 'qnovaUp' || S === 'qnovaMark') {
+      m.st += dt; m.air = true;
+      const lock = S === 'qnovaMark' && m.st > Q.nova.mark * Q.nova.lock;
+      if (!lock) { m.tx = player.x; m.ty = player.y; }
+      const kk = Math.min(1, dt * 4); m.x += (m.tx - m.x) * kk; m.y += (m.ty - m.y) * kk;   // 그림자가 내 쪽으로 따라옴
+      if (S === 'qnovaUp' && m.st >= Q.nova.up) { m.state = 'qnovaMark'; m.st = 0; }
+      else if (S === 'qnovaMark' && m.st >= Q.nova.mark) {
+        const p = freeAt(m.tx, m.ty, m.r * 0.5);
+        m.x = p.x; m.y = p.y; m.air = false;
+        if (pHit(m.tx, m.ty, Q.nova.R * TILE)) qHit(m, Q.nova.dmg, true);
+        cfx.push({ kind: 'nova', x: m.tx, y: m.ty, R: Q.nova.R * TILE, t: 0, T: 0.8 });
+        poofs.push({ x: m.x, y: m.y, t: 0 });
+        m.state = 'qrest'; m.st = 0;
+      }
+      return true;
+    }
+    if (S === 'qrest') { m.st += dt; m.vx = m.vy = 0; if (m.st >= Q.nova.rest) { c.nova = Q.nova.cd; qNext(m, pd, edge); } return true; }
+    qNext(m, pd, edge);
+    return true;
+  }
+
+  // ===== 12. 보스 아스트레온 (쌍두 늑대 신수 · 용암 동굴 최심부의 최종 보스) — 체력 10,000 · 기본 공격력 900 ~ 1,600 · 이동 속도 매우 빠름 =====
+  //   초고속 기동: 정신없이 점프했다가 돌진하기를 반복 (돌진에 닿으면 900)
+  //   광폭화: 체력 5,000 이하 — 공격력 · 스피드(점프 · 돌진 포함) 2배 · 내 공격 피해 절반
+  //   포식 회복: 체력이 35% 이하면 10칸 안의 다른 몬스터에게 뛰어가 잡아먹고 체력 600 회복 (8초마다)
+  //   기술: 쌍월의 송곳니 1000 (왼쪽 머리 → 0.5초 뒤 오른쪽 머리 — 두 번째는 회피 불가) · 파괴 브레스 1150 (두 머리에서 동시에 보라 우주 브레스)
+  //         골드 링 바인드 (황금 고리가 날아와 묶음 → 확정 공격 900) · 필살기 스타폴 심판 1600 (울부짖으며 동굴에 운석을 떨어뜨림 → 5초 동안 지쳐서 못 움직임: 반격 찬스)
+  const ASTRA = {
+    aggro: 14, lose: 22, home: 3, rageAt: 0.5, rage: 2, taken: 0.5,
+    eat: { at: 0.35, r: 10, heal: 600, cd: 8, leap: 0.45 },
+    jump: { wind: 0.18, air: 0.55, min: 2.2, max: 3.6, high: 120 },
+    dash: { wind: 0.32, speed: 14, dur: 0.42, dmg: 900 },
+    bite: { range: 1.9, wind: 0.35, gap: 0.5, reach: 0.8, r: 1.5, sureK: 1.35, dmg: 1000, cd: 4.5 },
+    breath: { range: 9, wind: 0.9, dur: 0.8, len: 9, w: 0.65, off: 0.55, dmg: 1150, cd: 12 },
+    ring: { range: 7.5, wind: 0.5, speed: 560, r: 18, bind: 2.0, wait: 1.3, rushT: 0.3, at: 0.5, dmg: 900, cd: 16 },
+    star: { howl: 1.3, n: 44, span: 2.6, R: 1.15, fall: 0.9, area: 11, near: 0.33, dmg: 1600, tired: 5, cd: 34, first: 20 }
+  };
+  function aD(m, v) { return skD(m, v) * (m.rage2 ? ASTRA.rage : 1); }
+  function aSpd(m) { return m.rage2 ? ASTRA.rage : 1; }
+  function eatTarget(m) {
+    let best = null, bd = ASTRA.eat.r * TILE;
+    for (const o of monsters) {
+      if (o === m || o.dead || o.hidden || o.def.boss) continue;
+      const d = Math.hypot(o.x - m.x, o.y - m.y);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  function astraBeams(m) {
+    const A = ASTRA.breath, a = m.aim, c = Math.cos(a), s = Math.sin(a), out = [];
+    for (const side of [-1, 1]) {
+      const x0 = m.x + c * m.r * 0.7 - s * side * A.off * TILE, y0 = m.y + s * m.r * 0.7 + c * side * A.off * TILE;
+      const L = cave.in ? caveRay(x0, y0, a, A.len * TILE) : A.len * TILE;
+      out.push({ x0, y0, x1: x0 + c * L, y1: y0 + s * L });
+    }
+    return out;
+  }
+  function aNext(m, pd, edge) {
+    const A = ASTRA, c = m.cd;
+    m.st = 0; m.dealt = false; m.n = 0;
+    if (pd > A.lose * TILE) { m.state = 'aidle'; return; }
+    if (m.hp <= m.maxHp * A.eat.at && c.eat <= 0) {
+      const t = eatTarget(m);
+      if (t) { m.state = 'aeat'; m.prey = t; m.lx = m.x; m.ly = m.y; sayMon(m, '포식!', '255,120,100'); return; }
+      c.eat = 2;
+    }
+    if (c.star <= 0) { m.state = 'astarW'; sayMon(m, '필살기 · 스타폴 심판!', '200,160,255'); banner.text = '⚠ 스타폴 심판 — 운석이 쏟아진다!'; banner.t = 2.4; banner.color = '200,160,255'; return; }
+    if (c.ring <= 0 && pd < A.ring.range * TILE) { m.state = 'aringW'; sayMon(m, '골드 링 바인드!', '255,220,90'); return; }
+    if (c.breath <= 0 && pd < A.breath.range * TILE) { m.state = 'abreathW'; m.aim = Math.atan2(player.y - m.y, player.x - m.x); sayMon(m, '파괴 브레스!', '200,140,255'); return; }
+    if (c.bite <= 0 && edge < A.bite.range * TILE) { m.state = 'abite'; sayMon(m, '쌍월의 송곳니!', '255,120,100'); return; }
+    m.state = m.last === 'jump' ? 'adashW' : 'ajumpW';
+    m.aim = Math.atan2(player.y - m.y, player.x - m.x);
+  }
+  function updAstra(m, dt, pdx, pdy, pd, frozen) {
+    const A = ASTRA, c = m.cd, edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx), K = aSpd(m);
+    const S = m.state;
+    if (S === 'aidle' || S === 'wander') {
+      m.state = 'aidle';
+      if (pd < A.aggro * TILE) { aNext(m, pd, edge); return true; }
+      const h = cave.lair;
+      if (h && Math.hypot(m.x - h.x, m.y - h.y) > A.home * TILE) walkTo(m, dt, h.x, h.y, frozen, 0.5); else m.vx = m.vy = 0;
+      return true;
+    }
+    if (S === 'ajumpW') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.st >= A.jump.wind) {
+        const a = Math.random() * Math.PI * 2, d = (A.jump.min + Math.random() * (A.jump.max - A.jump.min)) * TILE, p = freeAt(player.x + Math.cos(a) * d, player.y + Math.sin(a) * d, m.r * 0.5);
+        m.state = 'ajump'; m.st = 0; m.lx = m.x; m.ly = m.y; m.tx = p.x; m.ty = p.y;
+      }
+      return true;
+    }
+    if (S === 'ajump') {
+      m.st += dt;
+      const k = Math.min(1, m.st / (A.jump.air / K));
+      if (!frozen) { m.x = m.lx + (m.tx - m.lx) * k; m.y = m.ly + (m.ty - m.ly) * k; }
+      faceTo(m, m.tx - m.lx);
+      if (k >= 1) { m.last = 'jump'; faceTo(m, player.x - m.x); aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'adashW') {
+      m.st += dt; if (m.st < A.dash.wind * 0.7) m.aim = toP; m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= A.dash.wind) { m.state = 'adash'; m.st = 0; m.dealt = false; }
+      return true;
+    }
+    if (S === 'adash') {
+      m.st += dt;
+      if (!frozen) dashMove(m, m.aim, A.dash.speed * K, dt);
+      if (!m.dealt && touching(m)) { m.dealt = true; hurtPlayer(aD(m, A.dash.dmg), m.x, m.y, true); }
+      if (m.st >= A.dash.dur || solidAhead(m, m.aim)) { m.last = 'dash'; aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'abite') {
+      m.st += dt; m.aim = toP; faceTo(m, pdx);
+      if (!frozen && edge > 0.3 * TILE) dashMove(m, toP, 2 * K, dt);
+      const at = [A.bite.wind, A.bite.wind + A.bite.gap];
+      while (m.n < 2 && m.st >= at[m.n]) {
+        const hx = m.x + Math.cos(m.aim) * (m.r + A.bite.reach * TILE), hy = m.y + Math.sin(m.aim) * (m.r + A.bite.reach * TILE);
+        if (m.n === 0) { if (pHit(hx, hy, A.bite.r * TILE)) hurtPlayer(aD(m, A.bite.dmg), m.x, m.y, true); }   // 왼쪽 머리
+        else if (pHit(hx, hy, A.bite.r * TILE * A.bite.sureK)) sureHurt(aD(m, A.bite.dmg), m.x, m.y);   // 오른쪽 머리 — 회피 불가급
+        cfx.push({ kind: 'bite', x: hx, y: hy, a: m.aim, R: A.bite.r * TILE * (m.n ? A.bite.sureK : 1), t: 0, T: 0.32, color: m.n ? '255,90,90' : '255,200,200' });
+        m.n++;
+      }
+      if (m.st >= at[1] + 0.25) { c.bite = A.bite.cd; aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'abreathW') {
+      m.st += dt; if (m.st < A.breath.wind * 0.8) m.aim = toP; m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= A.breath.wind) { m.state = 'abreath'; m.st = 0; m.dealt = false; }
+      return true;
+    }
+    if (S === 'abreath') {
+      m.st += dt;
+      if (!m.dealt) for (const b of astraBeams(m)) if (segDist(player.x, player.y, b) < A.breath.w * TILE / 2 + player.r * 0.6) { m.dealt = true; hurtPlayer(aD(m, A.breath.dmg), m.x, m.y, true); break; }
+      if (m.st >= A.breath.dur) { c.breath = A.breath.cd; aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'aringW') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.st >= A.ring.wind) {
+        enemyShots.push({ x: m.x + Math.cos(toP) * m.r, y: m.y + Math.sin(toP) * m.r, vx: Math.cos(toP) * A.ring.speed, vy: Math.sin(toP) * A.ring.speed, r: A.ring.r,
+          life: (A.ring.range + 2) * TILE / A.ring.speed, dmg: 0, ring: 'gold', bind: A.ring.bind, by: m, color: '255,215,80' });
+        m.state = 'aringWait'; m.st = 0; m.bound = false;
+      }
+      return true;
+    }
+    if (S === 'aringWait') {
+      m.st += dt; faceTo(m, pdx);
+      if (m.bound) { m.state = 'abind'; m.st = 0; m.n = 0; m.lx = m.x; m.ly = m.y; }
+      else if (m.st >= A.ring.wait) { c.ring = A.ring.cd; aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'abind') {
+      m.st += dt; faceTo(m, pdx);
+      const k = Math.min(1, m.st / A.ring.rushT), a = Math.atan2(m.ly - player.y, m.lx - player.x), d = m.r + player.r;
+      if (!frozen) { m.x = m.lx + (player.x + Math.cos(a) * d - m.lx) * k; m.y = m.ly + (player.y + Math.sin(a) * d - m.ly) * k; }
+      if (m.n === 0 && m.st >= A.ring.at) { m.n = 1; sureHurt(aD(m, A.ring.dmg), m.x, m.y); cfx.push({ kind: 'bite', x: player.x, y: player.y, a: toP, R: player.r + 26, t: 0, T: 0.32, color: '255,220,90' }); }   // 확정 공격
+      if (m.st >= A.ring.at + 0.3) { c.ring = A.ring.cd; aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'astarW') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (m.st >= A.star.howl) {
+        const St = A.star;
+        for (let i = 0; i < St.n; i++) {
+          const near = i < St.n * St.near, a = Math.random() * Math.PI * 2, d = (near ? Math.random() * 2.2 : 1.5 + Math.random() * (St.area - 1.5)) * TILE;
+          const tx = player.x + Math.cos(a) * d, ty = player.y + Math.sin(a) * d;
+          lobLaunch(tx + 220, ty - 820, tx, ty, St.fall, St.R * TILE, aD(m, St.dmg), 'star', false, i / St.n * St.span);
+        }
+        cfx.push({ kind: 'howl', x: m.x, y: m.y - m.r, R: m.r * 3, t: 0, T: 1.0 });
+        m.state = 'atired'; m.st = 0;
+      }
+      return true;
+    }
+    if (S === 'atired') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (m.st < dt * 1.5) sayMon(m, '지쳐서 못 움직인다! (반격 찬스 5초)', '160,230,255');
+      if (m.st >= A.star.tired) { c.star = A.star.cd; aNext(m, pd, edge); }
+      return true;
+    }
+    if (S === 'aeat') {
+      m.st += dt;
+      const t = m.prey;
+      if (!t || t.dead) { c.eat = 1; aNext(m, pd, edge); return true; }
+      const k = Math.min(1, m.st / A.eat.leap);
+      m.x = m.lx + (t.x - m.lx) * k; m.y = m.ly + (t.y - m.ly) * k; faceTo(m, t.x - m.lx);
+      if (k >= 1) { newQ.eat.push([m, t]); c.eat = A.eat.cd; m.st = 0; aNext(m, pd, edge); }
+      return true;
+    }
+    aNext(m, pd, edge);
+    return true;
+  }
+  // 포식: 잡아먹힌 몬스터는 내 처치가 아니라 보상 없음
+  function flushNewQ() {
+    for (const [m, o] of newQ.eat) {
+      if (m.dead || o.dead) continue;
+      const j = monsters.indexOf(o);
+      if (j < 0) continue;
+      monsters.splice(j, 1); o.dead = true;
+      if (o.sw) o.sw.n--;
+      if (aim.target === o) aim.target = null;
+      const heal = Math.min(ASTRA.eat.heal, m.maxHp - m.hp);
+      m.hp += heal;
+      poofs.push({ x: o.x, y: o.y, t: 0 });
+      cfx.push({ kind: 'bite', x: o.x, y: o.y, a: 0, R: o.r + 20, t: 0, T: 0.35, color: '255,90,90' });
+      floats.push({ x: m.x, y: m.y - m.r - 40, t: 0, text: '포식 회복 +' + Math.round(heal), color: '120,230,140' });
+    }
+    newQ.eat.length = 0;
+  }
+
+  // ----- 몬스터마다 처음 정할 것 · 상태에 따라 바뀌는 그림 -----
+  const NEW_UPD = { coal: updCoal, turtle: updTurtle, camel: updCamel, spino: updSpino, wknight: updWKnight, cknight: updCKnight, magbeast: updMagBeast, luna: updLuna, fant: updAnt, queen: updQueen, astra: updAstra };
+  const AIR = new Set(['ljump', 'qnovaUp', 'qnovaMark']);   // 공중 — 맞지 않음 (높이 점프 · 하늘로 뛰어오름)
+  function updNew(m, dt, pdx, pdy, pd, frozen) {
+    if (m.cd) for (const k in m.cd) m.cd[k] -= dt;
+    if (!AIR.has(m.state)) m.air = false;
+    return NEW_UPD[m.def.id](m, dt, pdx, pdy, pd, frozen);
+  }
+  function newSpr(key, make, foot) { return cspr(key, () => makeSprite(make(), foot)); }
+  function initNewMon(m) {
+    const id = m.def.id;
+    if (!NEW_UPD[id]) return;
+    m.cd = {};
+    if (id === 'coal') m.spr = o => o.state === 'cerupt' ? newSpr('coalG', () => artCoalGiant(true), 3) : enemySprite(o.def);
+    else if (id === 'turtle') { m.cd.sm = 2 + Math.random() * 4; m.cd.sp = 2 + Math.random() * 3; m.spr = o => o.state === 'tshellW' || o.state === 'tspin' ? newSpr('turS', () => artTurtle(true), 0) : enemySprite(o.def); }
+    else if (id === 'camel') { m.cd.th = 1 + Math.random() * 3; m.range = 1; m.reach = 0.45 * TILE; m.hbR = 0.55 * TILE; m.spr = o => o.state === 'cthrow' ? newSpr('camC', () => artCamel(true), 2) : enemySprite(o.def); }
+    else if (id === 'spino') { m.alt = 0; m.spr = o => o.fury ? newSpr('spiF', () => artSpino(true), 2) : enemySprite(o.def); }
+    else if (id === 'cknight') m.spr = o => o.state === 'kaim' ? newSpr('cknA', () => artCannonKnight(true), 2) : enemySprite(o.def);
+    else if (id === 'magbeast') { m.state = 'ceil'; m.hidden = true; m.cd.st = 2; m.cd.g = 0; m.range = 1; m.reach = 0.45 * TILE; m.hbR = 0.6 * TILE; m.spr = o => o.state === 'mguard' ? newSpr('magG', () => artMagmaBeast(true), 0) : enemySprite(o.def); }
+    else if (id === 'luna') { m.cd.fl = 3 + Math.random() * 5; m.cd.j = 1.5; m.cd.amb = 3; m.flame = 0; m.spr = o => o.flame > 0 ? newSpr('lunF', () => artLunaBlade(true), 2) : enemySprite(o.def); }
+    else if (id === 'fant') { m.range = 1; m.reach = 0.3 * TILE; m.hbR = 0.4 * TILE; }
+    else if (id === 'queen') { m.state = 'qidle'; m.cd = { blade: 4, tail: 0, breath: 6, ring: 9, nova: QUEEN.nova.first }; m.combo = 0; m.comboT = 0; m.aMul = 1; m.spdK = 1; m.ants = 0; m.spr = o => QUEEN_WING.has(o.state) ? newSpr('quW', () => artHeadnova(true), 3) : enemySprite(o.def); }
+    else if (id === 'astra') { m.state = 'aidle'; m.cd = { bite: 0, breath: 5, ring: 8, star: ASTRA.star.first, eat: 0 }; m.last = 'dash'; m.spr = o => o.state === 'astarW' ? newSpr('asH', () => artAstreon(true), 3) : enemySprite(o.def); }
+  }
+  // 맞았을 때 (체력이 남아 있으면): 스피노 분노 · 마그마 괴수 강철 방어 · 루나 블레이드 점프 회피 · 아스트레온 광폭화
+  const NEW_HURT = {
+    spino: m => { if (!m.fury && m.hp <= m.maxHp * SPINO.furyAt) { m.fury = true; sayMon(m, '분노! 지느러미가 거세게 타오른다', '255,90,60'); } },
+    magbeast: m => { if (m.state === 'wander' && m.cd.g <= 0 && Math.random() < MAGB.gP) { m.state = 'mguard'; m.st = 0; m.dmgMul = MAGB.gMul; m.cd.g = MAGB.gCd; sayMon(m, '강철 방어!', '200,210,230'); } },
+    luna: m => { if (m.cd.j <= 0 && (m.state === 'wander' || m.state === 'lslash')) lunaJump(m, '높이 점프 — 회피!'); },
+    astra: m => {
+      if (!m.rage2 && m.hp <= m.maxHp * ASTRA.rageAt) {
+        m.rage2 = true; m.dmgMul = ASTRA.taken;
+        banner.text = '⚠ 아스트레온 광폭화! 공격력 · 스피드 2배 · 받는 피해 절반'; banner.t = 3; banner.color = '255,90,80';
+      }
+    }
+  };
+  const NEW_SHAKE = new Set(['cerupt', 'cslam', 'tsmoke', 'tsteam', 'tshellW', 'cthrow', 'sclaw', 'sbite', 'kdashW', 'kaim', 'mstone', 'lflameW', 'ldashW', 'lslash',
+    'qrushW', 'qbladeW', 'qtail', 'qbreathW', 'qringW', 'qnovaW', 'adashW', 'abreathW', 'aringW', 'astarW', 'ajumpW']);
+  const NEW_TELE = new Set(['cslam', 'tsteam', 'tshellW', 'cthrow', 'sclaw', 'sbite', 'kdashW', 'kaim', 'mstone', 'ldashW', 'lslash', 'ljump', 'cdrop',
+    'qrushW', 'qcrash', 'qflank', 'qbladeW', 'qtail', 'qbreathW', 'qringW', 'qnovaUp', 'qnovaMark', 'adashW', 'abite', 'abreathW', 'abreath', 'aringW', 'abind', 'qbind']);
+
+  // ===== 숨겨진 개미굴 (금 간 벽) · 최심부 동굴방 — 동굴을 처음 만들 때 같이 만듦 =====
+  //   최심부: 출구에서 굴을 따라 가장 먼 곳에 반지름 7칸 둥근 동굴방 → 내가 9칸 안에 오면 아스트레온이 나타남 (처치하면 5분 뒤 다시)
+  //   개미굴: 바위 속에 숨겨진 큰 굴 (가로 19 × 세로 15칸쯤) — 동굴 쪽으로 난 3칸짜리 금 간 벽을 12번 때리면 부서지며 열림
+  //           열리면 헤드노바와 불개미 14마리가 나옴 · 헤드노바를 처치하면 5분 뒤 개미굴 안에 다시 (불개미와 함께)
+  const DEEP = { lairR: 7, colRx: 9, colRy: 7, shell: 2, tunnel: 14, crackHits: 12, ants: 14, queenEvery: 300, astraEvery: 300, astraSee: 9, queenSee: 11 };
+  function caveFlood(w, start) {
+    const N = CAVE.N, dist = new Int32Array(N * N).fill(-1), q = [start];
+    dist[start] = 0;
+    for (let h = 0; h < q.length; h++) {
+      const j = q[h];
+      for (const k of [j - 1, j + 1, j - N, j + N]) if (!w[k] && dist[k] < 0) { dist[k] = dist[j] + 1; q.push(k); }
+    }
+    return dist;
+  }
+  function carveSpecial(w, sx, sy) {
+    const N = CAVE.N, R = cave.rng, st = sy * N + sx;
+    cave.colony = new Set(); cave.crack = new Set(); cave.colonyOpen = false; cave.crackN = 0; cave.colonyC = null; cave.crackC = null; cave.lair = null;
+    cave.queenNext = 0; cave.astraNext = 0;
+    // 최심부: 굴을 따라 걸어서 가장 먼 바닥
+    let dist = caveFlood(w, st), far = st;
+    for (let i = 0; i < N * N; i++) if (dist[i] > dist[far]) far = i;
+    const LR = DEEP.lairR, lx = Math.max(LR + 2, Math.min(N - LR - 3, far % N)), ly = Math.max(LR + 2, Math.min(N - LR - 3, Math.floor(far / N)));   // 둥근 방이 동굴 안에 다 들어가게 (가장 먼 칸은 방 안에 그대로 있음)
+    for (let y = ly - LR; y <= ly + LR; y++) for (let x = lx - LR; x <= lx + LR; x++) if (x >= 2 && y >= 2 && x < N - 2 && y < N - 2 && Math.hypot(x - lx, y - ly) <= LR + 0.3) w[y * N + x] = 0;
+    cave.lair = { tx: lx, ty: ly, x: (lx + 0.5) * TILE, y: (ly + 0.5) * TILE, R: LR * TILE };
+    // 숨겨진 개미굴: 바닥이 가장 적게 묻히는 바위 자리 (출구 · 최심부에서 멀리) — 굴이 끊기면 다음 자리
+    const rx = DEEP.colRx, ry = DEEP.colRy, sh = DEEP.shell, cand = [];
+    for (let cy = ry + sh + 3; cy < N - ry - sh - 3; cy += 2) for (let cx = rx + sh + 3; cx < N - rx - sh - 3; cx += 2) {
+      if (Math.hypot(cx - sx, cy - sy) < 24 || Math.hypot(cx - lx, cy - ly) < LR + rx + 6) continue;
+      let n = 0;
+      for (let y = cy - ry - sh; y <= cy + ry + sh; y++) for (let x = cx - rx - sh; x <= cx + rx + sh; x++)
+        if (((x - cx) / (rx + sh)) ** 2 + ((y - cy) / (ry + sh)) ** 2 <= 1 && !w[y * N + x]) n++;
+      cand.push({ cx, cy, n });
+    }
+    cand.sort((a, b) => a.n - b.n);
+    for (const c of cand.slice(0, 40)) {
+      const w2 = w.slice(), col = new Set();
+      for (let y = c.cy - ry - sh; y <= c.cy + ry + sh; y++) for (let x = c.cx - rx - sh; x <= c.cx + rx + sh; x++) {
+        const e = ((x - c.cx) / (rx + sh)) ** 2 + ((y - c.cy) / (ry + sh)) ** 2;
+        if (e > 1) continue;
+        w2[y * N + x] = 1;
+        if (((x - c.cx) / rx) ** 2 + ((y - c.cy) / ry) ** 2 <= 1) col.add(y * N + x);
+      }
+      for (let p = 0; p < 3; p++) {   // 개미굴 안 바위 기둥 3개
+        const a = R() * Math.PI * 2, x = Math.round(c.cx + Math.cos(a) * rx * 0.55), y = Math.round(c.cy + Math.sin(a) * ry * 0.55);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (Math.abs(dx) + Math.abs(dy) < 2) col.delete((y + dy) * N + x + dx);
+      }
+      // 금 간 벽: 개미굴 가장자리에서 위 · 아래 · 왼쪽 · 오른쪽으로 곧게 파서 가장 먼저 동굴 바닥에 닿는 쪽 (폭 3칸)
+      const dist2 = caveFlood(w2, st);
+      if (dist2[ly * N + lx] < 0) continue;   // 최심부로 가는 길이 끊김
+      let best = null;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const e0 = dx ? rx : ry;
+        for (let s = e0 + 1; s <= e0 + sh + DEEP.tunnel; s++) {
+          const x = c.cx + dx * s, y = c.cy + dy * s;
+          if (x < 2 || y < 2 || x >= N - 2 || y >= N - 2) break;
+          if (dist2[y * N + x] >= 0) { if (!best || s < best.s) best = { dx, dy, s }; break; }
+        }
+      }
+      if (!best) continue;
+      // 금 간 벽 = 가운데 줄이 동굴 바닥에 닿기 바로 앞 칸이 있는 한 줄 (바닥과 맞닿은 칸만 · 1~3칸) · 그 안쪽은 개미굴로 이어지는 굴
+      const crack = new Set(), row = best.s - 1, at = (s, o) => (c.cy + best.dy * s + (best.dx ? o : 0)) * N + c.cx + best.dx * s + (best.dy ? o : 0);
+      for (let o = -1; o <= 1; o++) {
+        const i = at(row, o), f = at(row + 1, o);
+        if (dist2[i] < 0 && (o === 0 || dist2[f] >= 0)) crack.add(i);
+        for (let s = 1; s < row; s++) { const j = at(s, o); if (dist2[j] < 0) col.add(j); }
+      }
+      if (!crack.size) continue;
+      for (let i = 0; i < N * N; i++) w[i] = w2[i] || (dist2[i] < 0 ? 1 : 0);   // 끊겨 나간 작은 굴은 바위로
+      for (const i of col) w[i] = 1;   // 열리기 전까지 개미굴은 바위 속
+      cave.colony = col; cave.crack = crack; cave.crackDir = { x: best.dx, y: best.dy };
+      cave.colonyC = { x: (c.cx + 0.5) * TILE, y: (c.cy + 0.5) * TILE, rx: rx * TILE, ry: ry * TILE };
+      let ax = 0, ay = 0;
+      for (const i of crack) { ax += i % N; ay += Math.floor(i / N); }
+      cave.crackC = { x: (ax / crack.size + 0.5) * TILE, y: (ay / crack.size + 0.5) * TILE };
+      return;
+    }
+  }
+  // 금 간 벽 때리기 (총알 · 화살 · 참격이 박힘 · 레이저 · 휘두르기 · 파동 · 스킬이 닿음) — 한 번 닿을 때마다 1번 (같은 프레임에 여러 번이면 1번)
+  const crack = { fxT: 0, lastT: -1 };
+  function crackHitAt(x, y) {
+    if (!cave.in || cave.colonyOpen || !cave.crack || !cave.crack.size) return;
+    const N = CAVE.N, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    if (tx < 0 || ty < 0 || tx >= N || ty >= N || !cave.crack.has(ty * N + tx)) return;
+    crackHit();
+  }
+  function crackHitArea(x, y, R) {
+    if (!cave.in || cave.colonyOpen || !cave.crackC) return;
+    if (Math.hypot(cave.crackC.x - x, cave.crackC.y - y) < R + TILE * 1.2) crackHit();
+  }
+  function crackHit() {
+    if (crack.lastT === play.t) return;
+    crack.lastT = play.t;
+    cave.crackN++; crack.fxT = 1;
+    const c = cave.crackC, left = DEEP.crackHits - cave.crackN;
+    floats.push({ x: c.x + (Math.random() - 0.5) * 30, y: c.y - 30, t: 0, text: left > 0 ? '쩍! (' + left + ')' : '와르르!', color: '210,170,255' });
+    if (cave.crackN >= DEEP.crackHits) openColony();
+  }
+  function openColony() {
+    const N = CAVE.N;
+    for (const i of cave.crack) { cave.wall[i] = 0; poofs.push({ x: (i % N + 0.5) * TILE, y: (Math.floor(i / N) + 0.5) * TILE, t: 0 }); }
+    for (const i of cave.colony) cave.wall[i] = 0;
+    cave.colonyOpen = true;
+    cave.cv = bakeCave();
+    cfx.push({ kind: 'rubble', x: cave.crackC.x, y: cave.crackC.y, R: TILE * 2, t: 0, T: 0.8 });
+    spawnColony();
+    banner.text = '⚠ 벽이 무너졌다! 숨겨진 개미굴 — 헤드노바 출현'; banner.t = 3.4; banner.color = '210,150,255';
+  }
+  function spawnColony() {
+    const c = cave.colonyC, tiles = [...cave.colony], have = monsters.filter(m => m.def.id === 'fant').length;
+    for (let k = have; k < DEEP.ants && monsters.length < SPAWN_RULE.cap; k++) {   // 남아 있는 불개미까지 합쳐 14마리
+      for (let tries = 0; tries < 20; tries++) {
+        const i = tiles[Math.floor(Math.random() * tiles.length)], x = (i % CAVE.N + 0.5) * TILE, y = (Math.floor(i / CAVE.N) + 0.5) * TILE;
+        if (Math.hypot(x - c.x, y - c.y) < 2.5 * TILE || Math.hypot(x - player.x, y - player.y) < 3 * TILE) continue;
+        spawnEnemy(EN.fant, x, y);
+        break;
+      }
+    }
+    spawnEnemy(EN.queen, c.x, c.y);
+  }
+  // 1프레임마다 (동굴 안): 헤드노바 다시 나옴 · 아스트레온이 최심부에 나타남
+  function updateDeep() {
+    if (!cave.in || !cave.made) return;
+    const L = cave.lair;
+    if (L && play.t >= cave.astraNext && Math.hypot(player.x - L.x, player.y - L.y) < DEEP.astraSee * TILE && !monsters.some(m => m.def.id === 'astra')) {
+      spawnEnemy(EN.astra, L.x, L.y);
+      banner.text = '⚠ 용암 동굴 최심부 — 아스트레온이 깨어났다!'; banner.t = 3.2; banner.color = '200,150,255';
+    }
+    const C = cave.colonyC;
+    if (C && cave.colonyOpen && play.t >= cave.queenNext && Math.hypot(player.x - C.x, player.y - C.y) < DEEP.queenSee * TILE && !monsters.some(m => m.def.id === 'queen')) spawnColony();
+  }
+  // 보스를 처치했을 때 (보상은 예전 처치 규칙 그대로 + 아스트레온의 송곳니)
+  function caveBossDown(m) {
+    if (m.def.id === 'queen') { cave.queenNext = play.t + DEEP.queenEvery; banner.text = '헤드노바 처치!'; banner.t = 3; banner.color = '255,214,90'; }
+    else { cave.astraNext = play.t + DEEP.astraEvery; banner.text = '아스트레온 처치! · 아스트레온의 송곳니 획득'; banner.t = 3.5; banner.color = '255,214,90'; }
+  }
+
+  // ===== 쌍월의 성운검 — 일반 공격: 강력한 참격 발사 (적을 모두 뚫고 날아감 · 6칸) · 특수 능력(스킬): 바닥에 내리찍어 대폭발 =====
+  //   대폭발: 내 둘레 4칸 안의 적에게 전투력 × 3 대미지 + 크게 밀어냄 + 1.5초 넘어짐(스턴)
+  const NEBULA = { speed: 620, life: 0.5, hr: 26, R: 4, mul: 3, push: 900, stun: 1.5 };
+  function fireSlash(dmg) {
+    const n = totalShots(), base = Math.atan2(aim.y, aim.x);
+    const mx = player.x + aim.x * (player.r + 16), my = player.y + aim.y * (player.r + 16);
+    for (let s = 0; s < n; s++) {
+      const a = base + (s - (n - 1) / 2) * 0.16;
+      bullets.push({ x: mx, y: my, vx: Math.cos(a) * NEBULA.speed, vy: Math.sin(a) * NEBULA.speed, spd: NEBULA.speed, color: '200,150,255', glow: true,
+        life: NEBULA.life, w: 6, dmg, pierce: 999, hits: [], homing: false, look: 'slash', hr: NEBULA.hr, keep: true });
+    }
+    gun.recoil = 1;
+  }
+  function nebulaSlam() {
+    const R = NEBULA.R * TILE, dmg = effectiveCP() * NEBULA.mul;
+    shocks.push({ x: player.x, y: player.y, t: 0, r: R, color: '200,140,255' });
+    cfx.push({ kind: 'pboom', x: player.x, y: player.y, R, t: 0, T: 0.7 });
+    poofs.push({ x: player.x, y: player.y + 10, t: 0 });
+    for (const m of monsters.slice()) {
+      const dx = m.x - player.x, dy = m.y - player.y, d = Math.hypot(dx, dy) || 1;
+      if (d > R + m.r || m.hidden || m.air) continue;
+      if (!ccImmune(m)) { m.kbx += dx / d * NEBULA.push; m.kby += dy / d * NEBULA.push; }
+      damageMonster(m, dmg, 0, 0);
+      if (!m.dead) stunMonster(m, NEBULA.stun);
+    }
+    crackHitArea(player.x, player.y, R);
+  }
+
+  // 1프레임마다
+  function updateCaveNew(dt) {
+    updateLobs(dt); updateErupts(dt);
+    tickList(smokes, dt, 'life'); tickList(cfx, dt, 'T');
+    crack.fxT = Math.max(0, crack.fxT - dt * 3);
+    updateDeep();
+  }
+
+  // ===== 그리기 =====
+  function cullOut(sx, sy, m) { return sx < -m || sy < -m || sx > W + m || sy > H + m; }
+  // 동굴 바닥 위: 최심부 별빛 문양 · 금 간 벽
+  function drawCaveSpecial(now) {
+    const L = cave.lair;
+    if (L) {
+      const sx = L.x - cam.x, sy = L.y - cam.y, R = L.R * 0.82;
+      if (!cullOut(sx, sy, R + 20)) {
+        ctx.strokeStyle = `rgba(170,120,255,${0.22 + 0.08 * Math.sin(now * 1.5)})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R * 0.62, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 8; i++) {   // 두 초승달 · 별 문양
+          const a = now * 0.15 + i * Math.PI / 4, x = Math.round(sx + Math.cos(a) * R * 0.81), y = Math.round(sy + Math.sin(a) * R * 0.81);
+          ctx.fillStyle = i % 2 ? 'rgba(255,225,120,0.55)' : 'rgba(210,170,255,0.6)'; ctx.fillRect(x - PX, y - PX, PX * 2, PX * 2);
+        }
+        ctx.fillStyle = 'rgba(200,160,255,0.16)'; ctx.beginPath(); ctx.arc(sx - R * 0.12, sy, R * 0.3, 0, Math.PI * 2); ctx.arc(sx + R * 0.12, sy, R * 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (cave.crack && cave.crack.size && !cave.colonyOpen) {
+      const N = CAVE.N, k = cave.crackN / DEEP.crackHits;
+      for (const i of cave.crack) {
+        const tx = i % N, ty = Math.floor(i / N), sx = tx * TILE - cam.x, sy = ty * TILE - cam.y;
+        if (cullOut(sx, sy, TILE)) continue;
+        ctx.fillStyle = `rgba(190,120,255,${0.1 + 0.12 * k + 0.08 * Math.sin(now * 3 + tx) + 0.3 * crack.fxT})`; ctx.fillRect(sx, sy, TILE, TILE);
+        const n = 2 + Math.floor(k * 4);
+        for (let c = 0; c < n; c++) {
+          let x = sx + 6 + tileHash(tx * 3 + c, ty) * (TILE - 12), y = sy + 4;
+          ctx.strokeStyle = PAL.k; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y);
+          const pts = [[x, y]];
+          for (let s = 1; s <= 5; s++) { x += (tileHash(tx + s, ty * 7 + c) - 0.5) * 18; y += (TILE - 8) / 5; x = Math.max(sx + 3, Math.min(sx + TILE - 3, x)); ctx.lineTo(x, y); pts.push([x, y]); }
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(220,170,255,${0.55 + 0.3 * k})`; ctx.lineWidth = 1; ctx.beginPath(); pts.forEach(([px, py], j) => j ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke();
+        }
+      }
+      const c = cave.crackC, d = Math.hypot(player.x - c.x, player.y - c.y);
+      if (d < 6 * TILE) {
+        ctx.font = 'bold 12px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const t = '금 간 벽 (공격해서 부수기 ' + cave.crackN + '/' + DEEP.crackHits + ')';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(t, c.x - cam.x, c.y - cam.y - TILE);
+        ctx.fillStyle = '#d8b4ff'; ctx.fillText(t, c.x - cam.x, c.y - cam.y - TILE);
+      }
+    }
+  }
+  // 바닥 예고 (떨어질 자리 · 솟구칠 자리) · 천장의 마그마 괴수 그림자
+  function drawCaveNewGround() {
+    ctx.save();
+    for (const l of lobs) {
+      if (l.t < -0.45) continue;
+      const sx = l.tx - cam.x, sy = l.ty - cam.y;
+      if (cullOut(sx, sy, l.R + 10)) continue;
+      teleCircle(sx, sy, l.R, Math.max(0, l.t / l.T), l.kind === 'star' ? '190,140,255' : '255,110,40');
+    }
+    for (const e of erupts) if (e.t < e.wind) { const sx = e.x - cam.x, sy = e.y - cam.y; if (!cullOut(sx, sy, e.R + 10)) teleCircle(sx, sy, e.R, e.t / e.wind, '255,80,30'); }
+    for (const m of monsters) {
+      if (m.def.id !== 'magbeast' || (m.state !== 'ceil' && m.state !== 'cdrop')) continue;
+      const sx = m.x - cam.x, sy = m.y - cam.y;
+      if (cullOut(sx, sy, 80)) continue;
+      const k = m.state === 'cdrop' ? Math.min(1, m.st / MAGB.dropWind) : 0;
+      ctx.fillStyle = `rgba(0,0,0,${0.1 + 0.3 * k})`; ctx.beginPath(); ctx.ellipse(sx, sy + m.r * 0.6, m.r * (0.6 + 0.5 * k), m.r * (0.25 + 0.2 * k), 0, 0, Math.PI * 2); ctx.fill();
+      if (m.state === 'cdrop') teleCircle(sx, sy, MAGB.dropR * TILE, k, '255,90,60');
+    }
+    ctx.restore();
+  }
+  // 예고 (drawHitboxes에서)
+  function drawNewTele(m) {
+    const sx = m.x - cam.x, sy = m.y - cam.y;
+    if (cullOut(sx, sy, 640)) return;
+    const px = player.x - cam.x, py = player.y - cam.y, S = m.state;
+    ctx.save();
+    if (S === 'cslam') teleCircle(m.tx - cam.x, m.ty - cam.y, COAL.slHit * TILE, m.st / COAL.slWind, '255,90,60');
+    else if (S === 'tsteam' || S === 'sclaw' || S === 'lslash') {
+      const L = S === 'tsteam' ? TURT.stLen * TILE + m.r : S === 'sclaw' ? m.r + SPINO.clawR * TILE : m.r + LUNA.sR * TILE, arc = S === 'tsteam' ? TURT.stArc : S === 'sclaw' ? SPINO.clawArc : LUNA.sArc;
+      ctx.fillStyle = 'rgba(255,90,40,0.14)'; ctx.setLineDash([7, 5]); ctx.strokeStyle = 'rgba(255,110,60,0.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.arc(sx, sy, L, m.aim - arc / 2, m.aim + arc / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    else if (S === 'tshellW') teleLane(sx, sy, m.aim, TURT.spSpeed * TILE * 0.5, m.r, m.st / TURT.spWind);
+    else if (S === 'cthrow') teleLine(sx, sy - m.r, px, py, '255,120,40', m.st / CAMEL.thWind, 3);
+    else if (S === 'sbite') teleLane(sx, sy, m.aim, m.r + SPINO.lungeD * TILE, m.r * 0.6, m.st / SPINO.biteWind);
+    else if (S === 'kdashW') teleLane(sx, sy, m.aim, WKN.dSpeed * TILE * WKN.dDur, m.r, m.st / WKN.dWind);
+    else if (S === 'ldashW') teleLane(sx, sy, m.aim, LUNA.dSpeed * TILE * LUNA.dDur, m.r, m.st / LUNA.dWind);
+    else if (S === 'kaim') { teleLine(sx, sy - m.r * 0.6, px, py, '255,140,40', m.st / CKN.wind, 3); ctx.fillStyle = `rgba(255,170,60,${0.3 + 0.5 * m.st / CKN.wind})`; ctx.beginPath(); ctx.arc(sx + m.face * m.r * 1.2, sy - m.r * 0.9, 4 + 10 * m.st / CKN.wind, 0, Math.PI * 2); ctx.fill(); }
+    else if (S === 'mstone') { const k = m.st / MAGB.stWind; ctx.strokeStyle = `rgba(255,90,40,${0.3 + 0.5 * k})`; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.arc(sx, sy, m.r + 30 - 20 * k, 0, Math.PI * 2); ctx.stroke(); }
+    else if (S === 'ljump') teleCircle(m.tx - cam.x, m.ty - cam.y, LUNA.jR * TILE, m.st / LUNA.jAir, '200,130,255');
+    else if (S === 'qrushW') teleLane(sx, sy, m.aim, QUEEN.rush.speed * TILE * QUEEN.rush.dur * (m.spdK || 1), m.r * 0.8, m.st / QUEEN.rush.wind);
+    else if (S === 'qbladeW') teleLane(sx, sy, m.aim, QUEEN.blade.speed * TILE * QUEEN.blade.dur * (m.spdK || 1), m.r * 0.6, m.st / QUEEN.blade.wind);
+    else if (S === 'qcrash' && m.n < 3) { const hx = m.x + Math.cos(m.aim) * (m.r + QUEEN.crash.reach * TILE) - cam.x, hy = m.y + Math.sin(m.aim) * (m.r + QUEEN.crash.reach * TILE) - cam.y; teleCircle(hx, hy, QUEEN.crash.r * TILE, (m.st - (m.n ? QUEEN.crash.at[m.n - 1] : 0)) / 0.3, '255,70,60'); }
+    else if (S === 'qflank' && !m.dealt) teleCircle(px, py, QUEEN.flank.r * TILE, m.st / (QUEEN.flank.move + QUEEN.flank.wind), '255,70,60');
+    else if (S === 'qtail') teleCircle(sx, sy, m.r + QUEEN.tail.r * TILE, m.st / QUEEN.tail.wind, '200,120,255');
+    else if (S === 'qbreathW') teleLine(sx, sy - m.r, px, py, '210,110,255', m.st / QUEEN.breath.wind, 4);
+    else if (S === 'qringW' || S === 'aringW') teleLine(sx, sy, px, py, S === 'qringW' ? '200,130,255' : '255,215,80', m.st / (S === 'qringW' ? QUEEN.ring.wind : ASTRA.ring.wind), 3);
+    else if (S === 'qnovaUp' || S === 'qnovaMark') teleCircle(m.tx - cam.x, m.ty - cam.y, QUEEN.nova.R * TILE, S === 'qnovaUp' ? 0.2 * m.st / QUEEN.nova.up : 0.2 + 0.8 * m.st / QUEEN.nova.mark, '230,90,255');
+    else if (S === 'adashW') teleLane(sx, sy, m.aim, ASTRA.dash.speed * TILE * ASTRA.dash.dur * aSpd(m), m.r * 0.8, m.st / ASTRA.dash.wind);
+    else if (S === 'abite' && m.n < 2) { const hx = m.x + Math.cos(m.aim) * (m.r + ASTRA.bite.reach * TILE) - cam.x, hy = m.y + Math.sin(m.aim) * (m.r + ASTRA.bite.reach * TILE) - cam.y; teleCircle(hx, hy, ASTRA.bite.r * TILE * (m.n ? ASTRA.bite.sureK : 1), m.st / (ASTRA.bite.wind + m.n * ASTRA.bite.gap), '255,70,60'); }
+    else if (S === 'abreathW') for (const b of astraBeams(m)) teleLane(b.x0 - cam.x, b.y0 - cam.y, m.aim, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), ASTRA.breath.w * TILE / 2, m.st / ASTRA.breath.wind);
+    ctx.restore();
+  }
+  // 몬스터 몸 그림의 위치 (점프 · 낙하 · 하늘로 뛰어오름)
+  function newPose(m) {
+    const S = m.state;
+    if (S === 'cdrop') return -MAGB.dropHigh * (1 - Math.min(1, m.st / MAGB.dropWind)) ** 2;
+    if (S === 'ljump') return -Math.sin(Math.PI * Math.min(1, m.st / LUNA.jAir)) * LUNA.jHigh;
+    if (S === 'ajump') return -Math.sin(Math.PI * Math.min(1, m.st / (ASTRA.jump.air / aSpd(m)))) * ASTRA.jump.high;
+    if (S === 'aeat') return -Math.sin(Math.PI * Math.min(1, m.st / ASTRA.eat.leap)) * 70;
+    if (S === 'qback') return -Math.sin(Math.PI * Math.min(1, m.st / QUEEN.back.hopT)) * 40;
+    if (S === 'qnovaUp') return -QUEEN.nova.high * Math.min(1, m.st / QUEEN.nova.up) ** 0.7;
+    if (S === 'qnovaMark') { const k = Math.max(0, (m.st - QUEEN.nova.mark * 0.75) / (QUEEN.nova.mark * 0.25)); return -QUEEN.nova.high * (1 - k * k); }
+    if (S === 'qbladeW' || S === 'qblade') return 6;   // 몸을 낮춤
+    return 0;
+  }
+  // 몸에 붙는 효과 (몸 그림 위에)
+  function drawNewMonFx(m, sx, sy) {
+    const now = performance.now() / 1000, id = m.def.id, feet = sy + m.r * 0.75;
+    if (id === 'turtle' && m.state !== 'tspin' && m.state !== 'tshellW') {   // 등껍질 꼭대기 · 콧구멍 연기
+      for (let i = 0; i < 4; i++) {
+        const f = (now * 0.7 + i / 4 + (m.t % 1)) % 1, x = i < 2 ? sx - m.face * 4 + Math.sin(now * 2 + i) * 4 : sx + m.face * m.r * 1.05, y = (i < 2 ? feet - 17 * PX : feet - 12 * PX) - f * 40;
+        ctx.fillStyle = `rgba(235,235,240,${0.55 * (1 - f)})`; ctx.beginPath(); ctx.arc(x + (i % 2) * m.face * 6, y, 4 + f * (m.state === 'tsmoke' ? 22 : 10), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if ((id === 'coal' && m.state === 'cerupt') || (id === 'camel' && m.state === 'cthrow')) {   // 화산이 달아오름 · 기를 모음
+      const k = Math.min(1, m.st / (id === 'coal' ? COAL.erWind : CAMEL.thWind)), x = sx - m.face * (id === 'coal' ? m.r * 0.47 : 2), y = feet - (id === 'coal' ? 28 : 25) * PX;
+      ctx.fillStyle = `rgba(255,140,40,${0.25 + 0.4 * k})`; ctx.beginPath(); ctx.arc(x, y, 8 + 22 * k, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 5; i++) { const a = now * 7 + i * 1.3, r = 10 + 18 * k * ((now * 2 + i * 0.2) % 1); ctx.fillStyle = i % 2 ? PAL.y : PAL.O; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.6), PX, PX); }
+    }
+    if (id === 'luna' && m.flame > 0) {   // 검에 두른 보라빛 불꽃
+      for (let i = 0; i < 4; i++) { const x = sx + m.face * (8 + i * 6) * PX * 0.5, h = 3 + Math.floor((Math.sin(now * 13 + i * 1.7) + 1) * 1.5), y = feet - 7 * PX; ctx.fillStyle = PAL.v; ctx.fillRect(Math.round(x), y - PX * h, PX * 2, PX * h); ctx.fillStyle = PAL.p; ctx.fillRect(Math.round(x), y - PX * (h - 1), PX, PX * (h - 1)); }
+    }
+    if (id === 'wknight') {   // 불꽃 쌍검이 일렁임
+      for (const s of [-1, 1]) { const x = sx + s * 7 * PX, y = feet - 16 * PX + Math.sin(now * 12 + s) * 2; ctx.fillStyle = 'rgba(130,190,255,0.35)'; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); }
+    }
+    if (id === 'magbeast' && m.state === 'mguard') { ctx.strokeStyle = `rgba(220,230,255,${0.5 + 0.3 * Math.sin(now * 10)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, m.r + 8, Math.PI, Math.PI * 2); ctx.stroke(); }
+    if (id === 'queen') {   // 몸 주변을 도는 보랏빛 우주 에너지 고리 + 패거리 오라
+      if (m.ants > 0) { ctx.fillStyle = `rgba(190,90,255,${0.08 + 0.015 * m.ants})`; ctx.beginPath(); ctx.arc(sx, sy - m.r * 0.4, m.r + 10 + m.ants * 2, 0, Math.PI * 2); ctx.fill(); }
+      const cy = sy - m.r * 0.5, rx = m.r * 1.15, ry = m.r * 0.35;
+      ctx.strokeStyle = 'rgba(180,110,255,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, cy, rx, ry, -0.15, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 6; i++) { const a = now * 2.4 + i * Math.PI / 3; ctx.fillStyle = i % 2 ? PAL.w : PAL.p; ctx.fillRect(Math.round(sx + Math.cos(a) * rx - PX), Math.round(cy + Math.sin(a) * ry - PX), PX * 2, PX * 2); }
+      if (m.combo > 0) { ctx.font = 'bold 11px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffb0ff'; ctx.fillText('연타 ×' + m.combo, sx, feet + 12); }
+    }
+    if (id === 'astra') {
+      if (m.rage2) { ctx.strokeStyle = `rgba(255,60,50,${0.4 + 0.25 * Math.sin(now * 10)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sx, sy - m.r * 0.3, m.r + 14, 0, Math.PI * 2); ctx.stroke(); }
+      if (m.state === 'atired') { ctx.font = 'bold 16px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#a8e4ff'; ctx.fillText('헥헥…', sx + 30, feet - 46 * PX - 6 + Math.sin(now * 4) * 4); }
+      if (m.state === 'astarW') for (let i = 0; i < 3; i++) { const f = (now * 1.6 + i / 3) % 1; ctx.strokeStyle = `rgba(210,170,255,${0.7 * (1 - f)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx + m.face * 30, feet - 40 * PX, 20 + f * 90, -2.4, -0.7); ctx.stroke(); }
+    }
+  }
+  // 위에 그리는 것: 날아가는 덩어리 · 운석 · 솟구치는 마그마 · 브레스 · 휘두르기 · 연막 구름
+  function drawCaveNewTop() {
+    const now = performance.now() / 1000;
+    for (const m of monsters) if (m.state === 'abreath') {   // 파괴 브레스 (두 머리에서 보라 우주 빔)
+      for (const b of astraBeams(m)) {
+        const x0 = b.x0 - cam.x, y0 = b.y0 - cam.y, x1 = b.x1 - cam.x, y1 = b.y1 - cam.y, w = ASTRA.breath.w * TILE;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(140,60,255,0.45)'; ctx.lineWidth = w * (1.2 + 0.2 * Math.sin(now * 30)); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = 'rgba(210,160,255,0.9)'; ctx.lineWidth = w * 0.55; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 0.18; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.lineCap = 'butt';
+        for (let i = 0; i < 6; i++) { const f = (now * 3 + i / 6) % 1; ctx.fillStyle = PAL.w; ctx.fillRect(Math.round(x0 + (x1 - x0) * f + Math.sin(i * 7 + now * 20) * w * 0.4), Math.round(y0 + (y1 - y0) * f + Math.cos(i * 5 + now * 20) * w * 0.4), PX, PX); }
+      }
+    }
+    for (const l of lobs) {
+      if (l.t < 0) continue;
+      const k = Math.min(1, l.t / l.T), x = l.x0 + (l.tx - l.x0) * k - cam.x, y = l.y0 + (l.ty - l.y0) * k - Math.sin(Math.PI * k) * l.H - cam.y;
+      if (cullOut(x, y, 40)) continue;
+      if (l.kind === 'star') {
+        const dx = l.tx - l.x0, dy = l.ty - l.y0, d = Math.hypot(dx, dy) || 1;
+        ctx.strokeStyle = 'rgba(190,140,255,0.45)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dx / d * 60, y - dy / d * 60); ctx.stroke();
+        ctx.fillStyle = 'rgba(210,170,255,0.5)'; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+      } else if (l.kind === 'coal') {
+        ctx.fillStyle = 'rgba(255,120,40,0.35)'; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#26202e'; ctx.fillRect(Math.round(x - 7), Math.round(y - 6), 14, 12); ctx.fillStyle = PAL.R; ctx.fillRect(Math.round(x - 2), Math.round(y - 1), 4, 3); ctx.fillStyle = PAL.y; ctx.fillRect(Math.round(x + 2), Math.round(y - 4), 2, 2);
+      } else drawRock(x, y, 11);
+    }
+    for (const e of erupts) if (e.t >= e.wind) {   // 바닥에서 솟구치는 마그마와 바위
+      const k = (e.t - e.wind) / 0.7, sx = e.x - cam.x, sy = e.y - cam.y, h = Math.sin(Math.PI * Math.min(1, k * 1.4)) * 90;
+      if (cullOut(sx, sy, 120)) continue;
+      ctx.fillStyle = `rgba(255,110,30,${0.8 * (1 - k)})`; ctx.fillRect(Math.round(sx - e.R * 0.45), Math.round(sy - h), Math.round(e.R * 0.9), Math.round(h));
+      ctx.fillStyle = `rgba(255,230,120,${0.9 * (1 - k)})`; ctx.fillRect(Math.round(sx - e.R * 0.18), Math.round(sy - h * 0.9), Math.round(e.R * 0.36), Math.round(h * 0.9));
+      for (let i = 0; i < 4; i++) drawRock(sx + Math.cos(e.seed + i * 1.7) * e.R * 0.6, sy - h * (0.6 + 0.4 * Math.sin(e.seed * 3 + i)), 6);
+    }
+    for (const f of cfx) {
+      const sx = f.x - cam.x, sy = f.y - cam.y, k = f.t / f.T;
+      if (cullOut(sx, sy, (f.R || f.L || 60) + 40)) continue;
+      ctx.save();
+      if (f.kind === 'slam' || f.kind === 'boom' || f.kind === 'starboom' || f.kind === 'rubble') {
+        const c = f.kind === 'starboom' ? '210,170,255' : f.color || (f.coal ? '255,110,40' : '255,150,80');
+        ctx.strokeStyle = `rgba(${c},${1 - k})`; ctx.lineWidth = 6 * (1 - k) + 2; ctx.beginPath(); ctx.arc(sx, sy, f.R * (0.4 + 0.7 * k), 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = `rgba(${c},${0.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(sx, sy, f.R * (0.3 + 0.6 * k), 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 6; i++) { const a = i * 1.05 + f.x, r = f.R * (0.3 + k); ctx.fillStyle = f.kind === 'starboom' ? PAL.p : f.kind === 'rubble' ? PAL.B : PAL.d; ctx.fillRect(Math.round(sx + Math.cos(a) * r), Math.round(sy + Math.sin(a) * r * 0.7 - Math.sin(Math.PI * k) * 20), PX * 2, PX * 2); }
+      } else if (f.kind === 'puff') {
+        for (let i = 0; i < 5; i++) { ctx.fillStyle = `rgba(80,70,80,${0.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(sx + Math.cos(i * 1.3) * 14 * k, sy - 30 * k - i * 4, 8 + 14 * k, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = `rgba(255,140,40,${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(sx, sy, 10 + 10 * k, 0, Math.PI * 2); ctx.fill();
+      } else if (f.kind === 'steam') {
+        for (let i = 0; i < 14; i++) { const ff = (k + i / 14) % 1, a = f.a + Math.sin(i * 7.1) * f.arc * 0.42, d = 10 + ff * f.L; ctx.fillStyle = `rgba(255,${220 - Math.round(ff * 80)},${200 - Math.round(ff * 120)},${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * d, sy + Math.sin(a) * d * 0.85, 6 + ff * 14, 0, Math.PI * 2); ctx.fill(); }
+      } else if (f.kind === 'claw' || f.kind === 'kslash') {
+        const R = f.R, a0 = f.a - 1.0 * (f.side || 1), a1 = f.a + 1.0 * (f.side || 1), c = f.color || '255,255,255';
+        ctx.lineCap = 'round';
+        for (let j = 0; j < (f.kind === 'claw' ? 3 : 1); j++) {
+          ctx.strokeStyle = `rgba(${c},${1 - k})`; ctx.lineWidth = (f.kind === 'claw' ? 4 : 8) * (1 - k) + 2;
+          ctx.beginPath(); ctx.arc(sx, sy, R * (0.75 + j * 0.15), Math.min(a0, a1), Math.min(a0, a1) + Math.abs(a1 - a0) * Math.min(1, k * 2.5)); ctx.stroke();
+        }
+        ctx.lineCap = 'butt';
+      } else if (f.kind === 'bite') {
+        const c = f.color || '255,255,255', o = f.R * 0.6 * (1 - Math.min(1, k * 3));
+        ctx.fillStyle = `rgba(${c},${1 - k})`;
+        for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(sx + i * 9 - 5, sy - o - 4); ctx.lineTo(sx + i * 9 + 5, sy - o - 4); ctx.lineTo(sx + i * 9, sy - o + 8); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx + i * 9 - 5, sy + o + 4); ctx.lineTo(sx + i * 9 + 5, sy + o + 4); ctx.lineTo(sx + i * 9, sy + o - 8); ctx.fill(); }
+      } else if (f.kind === 'ring') {
+        ctx.strokeStyle = `rgba(${f.color},${1 - k})`; ctx.lineWidth = 10 * (1 - k) + 2; ctx.beginPath(); ctx.arc(sx, sy, f.R * (0.5 + 0.5 * k), 0, Math.PI * 2); ctx.stroke();
+      } else if (f.kind === 'nova' || f.kind === 'pboom') {
+        const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, f.R * (0.6 + 0.5 * k));
+        g.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - k)})`); g.addColorStop(0.35, f.kind === 'nova' ? `rgba(230,90,255,${0.75 * (1 - k)})` : `rgba(190,140,255,${0.7 * (1 - k)})`); g.addColorStop(1, f.kind === 'nova' ? 'rgba(255,60,40,0)' : 'rgba(120,80,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, f.R * (0.6 + 0.5 * k), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(255,220,255,${1 - k})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(sx, sy, f.R * (0.3 + 0.8 * k), 0, Math.PI * 2); ctx.stroke();
+      } else if (f.kind === 'howl') {
+        for (let i = 0; i < 3; i++) { const kk = (k + i / 3) % 1; ctx.strokeStyle = `rgba(210,170,255,${0.6 * (1 - kk)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, f.R * kk, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    for (const s of smokes) {   // 연막 — 하얗고 두꺼운 뭉게구름
+      const sx = s.x - cam.x, sy = s.y - cam.y, a = smokeK(s);
+      if (a <= 0 || cullOut(sx, sy, s.R + 40)) continue;
+      for (let i = 0; i < 11; i++) {
+        const ang = s.seed + i * 2.4 + now * 0.12 * (i % 2 ? 1 : -1), r = s.R * (i === 0 ? 0 : 0.35 + 0.45 * ((i * 0.37) % 1));
+        ctx.fillStyle = `rgba(232,232,238,${0.42 * a})`; ctx.beginPath(); ctx.arc(sx + Math.cos(ang) * r, sy + Math.sin(ang) * r * 0.8, s.R * (0.42 + 0.08 * Math.sin(now + i)), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  // 연막 안에 들어가면 화면 전체가 뿌옇게
+  function drawSmokeVeil() {
+    if (!cave.in || !smokes.length || !inSmoke()) return;
+    const px = player.x - cam.x, py = player.y - cam.y, g = ctx.createRadialGradient(px, py, 40, px, py, Math.max(W, H) * 0.55);
+    g.addColorStop(0, 'rgba(236,236,240,0.45)'); g.addColorStop(0.35, 'rgba(236,236,240,0.8)'); g.addColorStop(1, 'rgba(236,236,240,0.92)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // 날아오는 고리 (다크 링 · 골드 링 바인드)
+  function drawRingShot(s, sx, sy) {
+    const now = performance.now() / 1000, c = s.ring === 'gold' ? '255,215,80' : '190,110,255';
+    ctx.strokeStyle = `rgba(${c},0.35)`; ctx.lineWidth = 9; ctx.beginPath(); ctx.ellipse(sx, sy, s.r * 1.1, s.r * 0.55, now * 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(sx, sy, s.r, s.r * 0.5, now * 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(sx, sy, s.r, s.r * 0.5, now * 6, 0.3, 1.4); ctx.stroke();
+  }
+  // 내 캐릭터 상태 표시 (묶임 고리 · 휘청 별 · 공격력 감소)
+  function drawPstat(sx, feet) {
+    const now = performance.now() / 1000, cy = feet - 8 * PX;
+    if (pstat.bind > 0) {
+      const c = pstat.bindKind === 'gold' ? '255,215,80' : '190,110,255';
+      for (let i = 0; i < 3; i++) { const y = cy - 12 + i * 12; ctx.strokeStyle = `rgba(${c},0.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, y, player.r + 6, 6, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - 22, feet + 8, 44, 5); ctx.fillStyle = `rgb(${c})`; ctx.fillRect(sx - 22, feet + 8, 44 * pstat.bind / pstat.bindMax, 5);
+    }
+    if (pstat.stagger > 0) {
+      ctx.fillStyle = PAL.y;
+      for (let i = 0; i < 3; i++) { const a = now * 6 + i * 2.1, x = Math.round(sx + Math.cos(a) * 16), y = Math.round(feet - 17 * PX + Math.sin(a) * 4); ctx.fillRect(x - PX, y, PX * 3, PX); ctx.fillRect(x, y - PX, PX, PX * 3); }
+    }
+    if (pstat.weak > 0) {
+      ctx.font = 'bold 11px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const t = '공격력 -80% ' + Math.ceil(pstat.weak) + '초';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(t, sx, feet + 22);
+      ctx.fillStyle = '#e0a0ff'; ctx.fillText(t, sx, feet + 22);
+    }
   }
 
   // ===== 카메라 =====
@@ -4640,6 +6214,7 @@
   // ===== 업데이트 =====
   function update(dt) {
     const inp = getInput();
+    updatePstat(dt, inp);   // 댓글: 묶임 · 휘청거림이면 움직이지 못함
     // 플레이 시간 · 최종 보스가 깨어나는 순간 알림
     play.t += dt;
     if (!play.lordWoke && lordAwake()) { play.lordWoke = true; banner.text = '⚠ 숲의 군주가 깨어났다!'; banner.t = 3.5; banner.color = '255,120,90'; }
@@ -4692,7 +6267,7 @@
     player.y = Math.max(player.r, Math.min(WORLD.h - player.r, player.y));
 
     // 공격 (무기 공격 타입에 따라 투사체 · 산탄 · 레이저 · 파동)
-    const firing = keys.fire || fireBtn.pressed;
+    const firing = (keys.fire || fireBtn.pressed) && !(pstat.stagger > 0);   // 댓글: 휘청이는 동안은 공격 못 함
     updateAim(firing);   // 댓글: 자동 타겟팅 (공격하는 동안 가장 가까운 적을 조준)
     gun.cooldown = Math.max(firing ? -1 : 0, gun.cooldown - dt);
     gun.recoil = Math.max(0, gun.recoil - dt * 6);
@@ -4744,22 +6319,22 @@
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
-        if (!dead && cave.in) { if (caveSolidAt(b.x, b.y)) dead = true; else if (b.cool) caveCoolAt(b.x, b.y, b.cool); }   // 댓글: 동굴 바위벽에 막힘 · 물총 · 얼음 활은 동굴 용암도 지움
+        if (!dead && cave.in) { if (caveSolidAt(b.x, b.y)) { dead = true; crackHitAt(b.x, b.y); } else if (b.cool) caveCoolAt(b.x, b.y, b.cool); }   // 댓글: 금 간 벽에 박히면 금이 더 감   // 댓글: 동굴 바위벽에 막힘 · 물총 · 얼음 활은 동굴 용암도 지움
         if (!dead && b.cool && coolOn) coolLavaAt(b.x, b.y, b.cool);
         if (!dead && b.cool && lavaTrail.length) coolTrailAt(b.x, b.y, b.cool);   // 댓글: 용암 골렘 장판도 지워짐
         if (!dead) {
           for (let j = monsters.length - 1; j >= 0; j--) {
             const m = monsters[j];
             if (b.hits && b.hits.includes(m)) continue;   // 관통탄: 이미 뚫은 몬스터는 건너뜀
-            if (m.hidden) continue;   // 댓글: 땅속에 숨은 화염의 문어
-            if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + 4) {
+            if (m.hidden || m.air) continue;   // 댓글: 땅속에 숨은 화염의 문어 · 공중에 높이 뜬 적
+            if (Math.hypot(b.x - m.x, b.y - m.y) < m.r + (b.hr || 4)) {   // 댓글: 성운검 참격은 넓게 맞음
               damageMonster(m, b.dmg * (b.lavaMul && m.def.id === 'lavaslime' ? b.lavaMul : 1), b.vx, b.vy);   // 댓글: 넉백 — 탄이 날아가던 방향으로 밀려남 · 물총 2배 / 얼음 활 1.5배 (용암 슬라임)
               if (b.stunShot && !m.dead) stunMonster(m, 2);   // 스턴탄
               if (b.burn && !m.dead) burnMonster(m, b.dmg);   // 댓글: 용암 활 — 2초 화상 (용암 몬스터는 면역)
               if (b.crit && !b.critFx) { b.critFx = true; floats.push({ x: m.x, y: m.y - m.r - 34, t: 0, text: '치명타!', color: '255,230,90' }); }
               if (b.wet && !m.dead) wetMonster(m);         // 댓글: 물총 젖음
               if (b.frz && !m.dead) freezeMonster(m);      // 댓글: 얼음 활 빙결
-              if (b.pierce > 0) { b.pierce--; b.hits.push(m); b.dmg *= PIERCE_KEEP; }
+              if (b.pierce > 0) { b.pierce--; b.hits.push(m); if (!b.keep) b.dmg *= PIERCE_KEEP; }   // 댓글: 성운검 참격은 뚫어도 대미지 그대로
               else dead = true;
               break;
             }
@@ -4910,6 +6485,7 @@
       else if (lavaPush(m, m.r) && m.state === 'wander') m.turn = Math.min(m.turn, 0.05);   // 댓글: 동굴 바위벽에 부딪히면 곧 방향을 바꿈
     }
     flushCaveQ();   // 댓글: 몬스터마다 돌면서 생긴 일 (화상 피해 · 지네가 친 몬스터 · 진화 · 소환)
+    updateCaveNew(dt);   // 댓글: 떨어지는 석탄 · 바위 · 운석 · 솟구치는 마그마 · 연막 · 개미굴 · 최심부
 
     // 보스 원거리 탄 이동 + 플레이어 명중
     for (let i = enemyShots.length - 1; i >= 0; i--) {
@@ -4927,9 +6503,15 @@
       if (!gone && cave.in && caveSolidAt(s.x, s.y)) gone = true;   // 댓글: 동굴 바위벽에 막힘
       if (!gone && Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
         if (dash.inv > 0) showDodge();   // 대쉬 무적: 탄이 몸을 통과함
-        else {
+        else if (s.bind) {   // 댓글: 다크 링 · 골드 링 바인드 — 고리가 몸을 묶음 (피해는 묶은 뒤 확정 공격으로)
+          bindPlayer(s.bind, s.ring);
+          if (s.by && !s.by.dead) s.by.bound = true;
+          gone = true;
+        } else {
           // 댓글: 꼬마 골렘 불덩어리는 공격 15 고정 · 댓글: 불 공격(fire)은 용암 방어구 풀세트면 면역 · 화염 곤충 독은 맞으면 중독
-          if (hurtPlayer(s.dmg, s.x - s.vx, s.y - s.vy, s.fixed, s.fire) && s.poison) poisonPlayer();
+          const landed = hurtPlayer(s.dmg, s.x - s.vx, s.y - s.vy, s.fixed, s.fire);
+          if (landed && s.poison) poisonPlayer();
+          if (landed && s.onHit) s.onHit();   // 댓글: 노바 브레스 화상 · 공격력 감소 · 헤드노바 연타
           gone = true;
         }
       }
@@ -5204,7 +6786,7 @@
     if (player.moving) return sp.move[Math.floor(player.walkTime / 1.6) % 4];
     return sp.idle[Math.floor(performance.now() / 450) % 2];
   }
-  const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2], water: [2, 4], bow: [6, 4], lsword: [1, 2], laxe: [1, 2], lbow: [6, 4] };
+  const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2], water: [2, 4], bow: [6, 4], lsword: [1, 2], laxe: [1, 2], lbow: [6, 4], nebula: [1, 2] };   // 댓글: 쌍월의 성운검
   function aimQuarter() { return ((Math.round(Math.atan2(aim.y, aim.x) / (Math.PI / 2)) % 4) + 4) % 4; }   // 0 오른쪽 1 아래 2 왼쪽 3 위 (자동 타겟팅 중이면 조준하는 쪽)
   function drawGun(q, sx, feet) {
     if (equip.weapon.def.kind === 'sweep' || equip.weapon.def.kind === 'chop') { drawMeleeWeapon(sx, feet); return; }   // 댓글: 용암 검 · 도끼
@@ -5273,6 +6855,7 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(mx - PX, my - PX, PX * 2, PX * 2);
     }
     if (bow.on && equip.weapon.def.kind === 'bow') drawBowCharge(sx, feet);   // 댓글: 용암 활 장전 막대
+    drawPstat(sx, feet);   // 댓글: 묶임 · 휘청거림 · 공격력 감소
     // 무기 업그레이드 순간 빛나는 고리
     if (weapon.fx > 0) {
       const k = 1 - weapon.fx;
@@ -5312,7 +6895,7 @@
   function drawMonsterBody(m) {
     const sx = m.x - cam.x, sy = m.y - cam.y;
     let ox = 0, oy = 0;
-    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash' || CAVE_SHAKE.has(m.state)) {
+    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash' || CAVE_SHAKE.has(m.state) || NEW_SHAKE.has(m.state)) {
       ox = (Math.random() - 0.5) * 3; oy = (Math.random() - 0.5) * 3;
       if (m.state === 'gslam') oy -= 10 * Math.min(1, m.st / GOLEM.wind);   // 댓글: 용암 골렘 — 내리찍기 전에 몸을 들어 올림
       if (m.state === 'fsmash') oy -= 12 * Math.min(1, m.st / FSMASH.wind);   // 댓글: 메가 마그마 골렘 — 파이어 스매쉬 전에 몸을 들어 올림
@@ -5321,6 +6904,7 @@
     } else if (m.state === 'attack') { ox = m.ax * 10; oy = m.ay * 10; }
     else if (m.state === 'leap') oy = -Math.sin(Math.PI * Math.min(1, m.st / SK.leap.dur)) * 44;   // 슬라임 점프
     else if (m.state === 'jAir') oy = -Math.sin(Math.PI * Math.min(1, m.st / LIZ.jAir)) * 96;   // 댓글: 괴물 도마뱀 — 높게 점프
+    if (m.cd) oy += newPose(m);   // 댓글: 신규 몬스터 점프 · 천장 낙하 · 헤드노바가 하늘로
     if (m.rage || m.buffT > 0) {
       // 분노·광폭화(빨강) / 울부짖기 강화(주황) 빛
       ctx.fillStyle = m.rage ? `rgba(255,50,40,${0.22 + 0.1 * Math.sin(m.t * 10)})` : 'rgba(255,170,80,0.22)';
@@ -5341,6 +6925,7 @@
     if (m.brn > 0) drawMonFlames(m, sx + ox, sy + oy);   // 댓글: 용암 검 · 용암 활 화상
     if (m.state === 'fsmash') drawSmashFists(m, sx + ox, sy + oy);   // 댓글: 파이어 스매쉬 — 불타는 주먹
     if (m.def.id === 'lizard') drawLizardFx(m, oy);      // 댓글: 괴물 도마뱀 혀 · 화염방사 · 기침
+    if (m.cd) drawNewMonFx(m, sx + ox, sy + oy);   // 댓글: 신규 몬스터 · 보스 몸의 효과
     if (m.wet > 0 || m.frz > 0) drawWetFrozen(m, sx, sy);   // 댓글: 물총 젖음 · 얼음 활 빙결
     if (m.stun > 0) {
       const sp = monSprite(m), top = sy + m.r * 0.75 - (sp.h - sp.top) * PX, now = performance.now() / 1000;
@@ -5406,12 +6991,12 @@
       if (sx < -cull || sy < -cull || sx > W + cull || sy > H + cull) continue;
       const sp = monSprite(m), top = sy + m.r * 0.75 - (sp.h - sp.top) * PX, gc = gradeColor(m.def.grade), k = Math.max(0, m.hp / m.maxHp);
       if (m.def.boss) {
-        const bw = m.final ? 150 : 110, bh = m.final ? 10 : 8, by0 = top - 6 - bh;
+        const big = m.final || m.def.bigBar, bw = big ? 150 : 110, bh = big ? 10 : 8, by0 = top - 6 - bh;   // 댓글: 아스트레온도 큰 체력바
         ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(sx - bw / 2, by0, bw, bh);
         ctx.fillStyle = gc; ctx.fillRect(sx - bw / 2, by0, bw * k, bh);
         ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(sx - bw / 2, by0, bw * k, bh * 0.4);
         ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(sx - bw / 2 - 1, by0 - 1, bw + 2, bh + 2);
-        const label = 'Lv.' + m.lv + ' ' + m.def.name + (m.final ? ' · 최종 보스' : m.golem ? ' · 보스' : ' · 중간 보스');
+        const label = 'Lv.' + m.lv + ' ' + m.def.name + (m.final ? ' · 최종 보스' : m.golem ? ' · 보스' : m.def.bossLabel || ' · 중간 보스');   // 댓글: 헤드노바 · 아스트레온
         ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(label, sx, by0 - 11);
         ctx.fillStyle = gc; ctx.fillText(label, sx, by0 - 11);
@@ -6054,6 +7639,7 @@
         }
       }
       if (s.rock) { drawRock(sx, sy, s.r); continue; }   // 댓글: 화염의 문어 — 불타는 바위
+      if (s.ring) { drawRingShot(s, sx, sy); continue; }   // 댓글: 다크 링 · 골드 링 바인드
       ctx.fillStyle = `rgba(${s.color},0.3)`;
       ctx.beginPath(); ctx.arc(sx, sy, s.r * 1.8, 0, Math.PI * 2); ctx.fill();
       // 빛나는 구슬 (입체 공 + 하얀 심지)
@@ -6083,6 +7669,7 @@
   function drawHitboxes() {
     for (const m of monsters) {
       if (CAVE_TELE.has(m.state)) { drawCaveTele(m); continue; }   // 댓글: 용암 동굴 몬스터 예고
+      if (NEW_TELE.has(m.state)) { drawNewTele(m); continue; }   // 댓글: 신규 몬스터 · 보스 예고
       if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'leap' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash') { drawRangedTele(m); continue; }
       if (m.state !== 'windup' && m.state !== 'attack') continue;
       const hb = hitboxOf(m);
@@ -6344,6 +7931,7 @@
         ctx.drawImage(oreCv, sx, sy, TILE, TILE);
       }
     }
+    drawCaveSpecial(now);   // 댓글: 최심부 문양 · 금 간 벽
     drawCaveExit(now);
   }
   // 출구: 위에서 바깥 빛이 비치는 구멍
@@ -6640,7 +8228,7 @@
   function lavaCheck(i) {
     const r = LAVA_RECIPES[i], lack = [];
     for (const k in r.need) if (inv.mats[k] < r.need[k]) lack.push(k);
-    const lvOk = gradeReqOk(LAVA_GRADE);
+    const lvOk = gradeReqOk(r.grade ?? LAVA_GRADE);   // 댓글: 쌍월의 성운검은 Mythic (Lv.30)
     return { r, lack, lvOk, ok: !lack.length && lvOk };
   }
   function doLavaCraft() {
@@ -6706,7 +8294,7 @@
   function itemLines(it) {
     if (it.type === 'wpn') {
       const s = wStat(it), sk = it.def.skill ? SKILLS[it.def.skill] : null, kd = it.def.kind;
-      const head = kd === 'sweep' || kd === 'chop' ? KIND_NAME[kd] + ' · 공격력 ' + s.dmg + ' · 공속 ' + s.rate + '/초'   // 댓글: 용암 검 · 도끼
+      const head = kd === 'sweep' || kd === 'chop' || kd === 'slash' ? KIND_NAME[kd] + ' · 공격력 ' + s.dmg + ' · 공속 ' + s.rate + '/초'   // 댓글: 용암 검 · 도끼
         : kd === 'bow' ? KIND_NAME[kd] + ' · 최대 장전 ' + s.dmg + ' (치명타 ' + Math.round(s.dmg * it.def.crit) + ') × ' + s.cnt + '발' + (it.lv >= 1 ? ' · 관통' : '') + ' · 공속 ' + s.rate + '/초'   // 댓글: 용암 활
         : KIND_NAME[kd] + ' · 대미지 ' + s.dmg + ' × ' + s.cnt + '발 · 공속 ' + s.rate + '/초 · 명중 ' + it.def.acc;
       const out = [head,
@@ -6907,16 +8495,16 @@
     y += 16;
     LAVA_RECIPES.forEach((r, i) => {
       const x = x0 + i * (cell + gap);
-      iconBox(lavaIcon(r), LAVA_GRADE, x, y, cell, menu.lc === i);
+      iconBox(lavaIcon(r), r.grade ?? LAVA_GRADE, x, y, cell, menu.lc === i);
       if (!lavaCheck(i).ok) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4); }
       menuHit({ x, y, w: cell, h: cell }, () => { menu.lc = i; });
     });
     y += cell + 12;
-    const c = lavaCheck(menu.lc), r = c.r, gc = gradeColor(LAVA_GRADE), keys = Object.keys(r.need);
+    const c = lavaCheck(menu.lc), r = c.r, rg = r.grade ?? LAVA_GRADE, gc = gradeColor(rg), keys = Object.keys(r.need);
     const boxH = 92 + keys.length * 34 + 6;
     ctx.fillStyle = 'rgba(30,34,44,0.95)'; ctx.fillRect(pad, y, W - pad * 2, boxH);
     ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, y + 1, W - pad * 2 - 2, boxH - 2);
-    mtext(GRADES[LAVA_GRADE].name + ' ' + lavaName(r), pad + 12, y + 20, 17, gc);
+    mtext(GRADES[rg].name + ' ' + lavaName(r), pad + 12, y + 20, 17, gc);
     let l1, l2;
     if (r.kind === 'arm') {
       const d0 = LAVA_ARMOR[r.key].def;
@@ -6924,7 +8512,7 @@
       l2 = '풀세트(4부위) 효과: 화염 완전 면역 · 지금 ' + EQUIP_ARMOR.filter(k => equip[k] && equip[k].set).length + '/4';
     } else {
       const d = WPN[r.key], s = d.table[0];
-      l1 = KIND_NAME[d.kind] + ' · ' + (d.kind === 'bow' ? '최대 장전 ' + s[0] + ' · 치명타 ' + Math.round(s[0] * d.crit) : '공격력 ' + s[0]) + ' · 공속 ' + s[2] + '/초 · Lv.' + GRADE_REQ[LAVA_GRADE] + '부터';
+      l1 = KIND_NAME[d.kind] + ' · ' + (d.kind === 'bow' ? '최대 장전 ' + s[0] + ' · 치명타 ' + Math.round(s[0] * d.crit) : '공격력 ' + s[0]) + ' · 공속 ' + s[2] + '/초 · Lv.' + GRADE_REQ[rg] + '부터';
       l2 = d.trait;
     }
     fitText(l1, W - pad * 2 - 24, 13, false); ctx.textAlign = 'left'; ctx.fillStyle = c.lvOk ? 'rgba(255,255,255,0.8)' : '#ff8a7a'; ctx.fillText(l1, pad + 12, y + 44);
@@ -6939,19 +8527,21 @@
     }
     yy = y + boxH + 14;
     const bx = W / 2 - 110 + Math.sin(menu.shake * 40) * 6 * menu.shake;
-    const why = c.ok ? '제작하기' : !c.lvOk ? 'Lv.' + GRADE_REQ[LAVA_GRADE] + ' 필요' : '재료 부족';
+    const why = c.ok ? '제작하기' : !c.lvOk ? 'Lv.' + GRADE_REQ[rg] + ' 필요' : '재료 부족';
     mbtn({ x: bx, y: yy, w: 220, h: 48 }, why, false, c.ok, doLavaCraft, 18, true);
-    mtext('용암 광물 조각은 용암 동굴 바위벽의 빛나는 광물을 캐서 얻어요', W / 2, yy + 64, 11, 'rgba(255,255,255,0.5)', 'center', false);
+    mtext(r.need.astrafang ? '아스트레온의 송곳니는 용암 동굴 최심부의 아스트레온을 처치하면 얻어요' : '용암 광물 조각은 용암 동굴 바위벽의 빛나는 광물을 캐서 얻어요', W / 2, yy + 64, 11, 'rgba(255,255,255,0.5)', 'center', false);
   }
 
   // ----- 적 도감 탭 -----
   function dexScale(d, box) { const sp = enemySprite(d); return Math.max(1, Math.floor(box / sp.w)); }
   const DEX_COLS = 8;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄 · 마그마 슬라임이 들어와 11종 = 6칸 × 두 줄 · 화산가디언이 들어와 12종 = 6칸 × 두 줄 (빈칸이 채워짐) · 댓글: 용암 슬라임이 들어와 13종 = 7칸 × 두 줄 · 댓글: 용암 꼬마 골렘 · 용암 골렘이 들어와 15종 = 8칸 × 두 줄 · 댓글: 메가 마그마 골렘이 들어와 16종 = 8칸 × 두 줄 (빈칸이 채워짐)
-  const DEX_PAGES = [ENEMY_DEFS.filter(d => d.zone !== 'cave'), ENEMY_DEFS.filter(d => d.zone === 'cave')];   // 댓글: 도감 두 쪽 — 숲 · 화산 지대 16종 / 용암 동굴 11종
+  const DEX_PAGES = [ENEMY_DEFS.filter(d => d.zone !== 'cave'), ENEMY_DEFS.filter(d => d.zone === 'cave' && !d.cave2), ENEMY_DEFS.filter(d => d.cave2)];   // 댓글: 셋째 쪽 — 용암 동굴 신규 몬스터 8종 · 불개미 · 보스 2종   // 댓글: 도감 두 쪽 — 숲 · 화산 지대 16종 / 용암 동굴 11종
   function drawDexTab(y0) {
     const pad = 12, cw = (W - pad * 2 - 6 * (DEX_COLS - 1)) / DEX_COLS, ch = H < 640 ? 84 : 96, hw = (W - pad * 2 - 8) / 2;   // 댓글: 쪽 버튼이 생겨 낮은 화면(640 미만)에서는 칸을 조금 낮춤
-    mbtn({ x: pad, y: y0, w: hw, h: 30 }, '숲 · 화산 지대 (1)', menu.dexPage === 0, true, () => { menu.dexPage = 0; menu.dexSel = 0; }, 13);
-    mbtn({ x: pad + hw + 8, y: y0, w: hw, h: 30 }, '용암 동굴 (2)', menu.dexPage === 1, true, () => { menu.dexPage = 1; menu.dexSel = 0; }, 13);
+    const hw3 = (W - pad * 2 - 16) / 3;   // 댓글: 도감 세 쪽
+    mbtn({ x: pad, y: y0, w: hw3, h: 30 }, '숲 · 화산 (1)', menu.dexPage === 0, true, () => { menu.dexPage = 0; menu.dexSel = 0; }, 12);
+    mbtn({ x: pad + hw3 + 8, y: y0, w: hw3, h: 30 }, '용암 동굴 (2)', menu.dexPage === 1, true, () => { menu.dexPage = 1; menu.dexSel = 0; }, 12);
+    mbtn({ x: pad + (hw3 + 8) * 2, y: y0, w: hw3, h: 30 }, '동굴 심층 (3)', menu.dexPage === 2, true, () => { menu.dexPage = 2; menu.dexSel = 0; }, 12);
     y0 += 38;
     const defs = DEX_PAGES[menu.dexPage];
     defs.forEach((d, i) => {
@@ -6977,7 +8567,7 @@
     drawPx(seen ? sp.idle[Math.floor(performance.now() / 450) % 2] : sp.sil, pad + 62, y + 10 + 52 + sp.h * s / 2, false, s);
     const q = '???';
     mtext(seen ? d.name : q, pad + 126, y + 22, 18, gc);
-    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : d.boss === 'final' ? ' · 최종보스' : ' · 보스') : '') + (d.zone === 'volcano' ? (d.lavaOnly ? ' · 화산 용암 안' : ' · 화산 지대') : d.zone === 'cave' ? ' · 용암 동굴' : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
+    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : d.boss === 'final' || d.boss === 'astra' ? ' · 최종보스' : d.boss === 'queen' ? ' · 숨겨진 보스' : ' · 보스') : '') + (d.zone === 'volcano' ? (d.lavaOnly ? ' · 화산 용암 안' : ' · 화산 지대') : d.zone === 'cave' ? ' · 용암 동굴' : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
     mtext('처치 수 ' + e.kills + '마리', pad + 126, y + 66, 13, 'rgba(255,255,255,0.85)', 'left', false);
     const appear = d.appear || (d.zone === 'cave' ? '용암 동굴에서 출현' : d.boss === 'final' ? 'Lv.' + lordLevel() + (stage.n === 1 ? ' + 플레이 2시간부터 출현' : '부터 출현') : d.boss === 'mid' ? 'Lv.' + LEVEL.midLv + '부터 출현' : '내 레벨 ±1로 출현');   // 댓글: 용암 동굴 몬스터
     const info = seen ? appear + ' · 스킬 ' + d.skill : q;
@@ -7001,6 +8591,7 @@
     yy += 22;
     const drops = d.drop.map(([id, p]) => [MATS[id].icon, MATS[id].grade, MATS[id].name, p]);
     if (d.id === 'mtree') drops.push([MATS.fruit.icon, MATS.fruit.grade, '과일 (열려 있던 만큼)', 1]);   // 댓글: 동굴 괴물 나무 — 과일
+    if (d.dropN) for (const [id, a, b] of d.dropN) drops.push([MATS[id].icon, MATS[id].grade, MATS[id].name + ' ' + (a === b ? a : a + '~' + b) + '개', 1]);   // 댓글: 석탄 · 아스트레온의 송곳니
     if (d.wpn) drops.push([WEAPON_DEFS.find(w => w.grade === d.grade).icon, d.grade, GRADES[d.grade].name + ' 무기 (무작위)', d.wpn]);
     if (d.acc) drops.push(['ring', 2, '악세서리 (무작위)', d.acc]);
     for (const [ic, g, name, p] of drops) {
@@ -7046,7 +8637,7 @@
         else if (go) doCraft();
       }
     } else {
-      if (n === 1 || n === 2) { menu.dexPage = n - 1; menu.dexSel = 0; return; }   // 댓글: 도감 쪽 — 숲 · 화산 지대 / 용암 동굴
+      if (n === 1 || n === 2 || n === 3) { menu.dexPage = n - 1; menu.dexSel = 0; return; }   // 댓글: 도감 쪽 — 숲 · 화산 지대 / 용암 동굴 / 동굴 심층
       const cnt = DEX_PAGES[menu.dexPage].length;
       if (k === 'left') menu.dexSel = (menu.dexSel + cnt - 1) % cnt;
       else if (k === 'right') menu.dexSel = (menu.dexSel + 1) % cnt;
@@ -7452,6 +9043,17 @@
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 2, 2);
         continue;
       }
+      if (b.look === 'slash') {
+        // 댓글: 쌍월의 성운검 참격 — 보랏빛 초승달 검기
+        const a = Math.atan2(b.vy, b.vx), R = b.hr, t = performance.now() / 1000;
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(a);
+        ctx.strokeStyle = 'rgba(150,90,255,0.35)'; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(-R * 0.7, 0, R, -1.05, 1.05); ctx.stroke();
+        ctx.strokeStyle = 'rgba(215,175,255,0.95)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(-R * 0.7, 0, R, -1.0, 1.0); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-R * 0.7, 0, R, -0.8, 0.8); ctx.stroke();
+        for (let i = 0; i < 3; i++) { const f = (t * 5 + i / 3) % 1; ctx.fillStyle = i % 2 ? PAL.y : PAL.w; ctx.fillRect(Math.round(-R * 0.4 - f * 30), Math.round(Math.sin(i * 2.1 + t * 9) * R * 0.6), PX, PX); }
+        ctx.restore();
+        continue;
+      }
       if (b.look === 'lavaarrow') {
         // 댓글: 용암 활 — 불붙은 화살 (치명타는 더 밝고 굵은 불꼬리)
         const d = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / d, uy = b.vy / d, L = 26, t = performance.now() / 1000;
@@ -7635,6 +9237,7 @@
     drawPortal();
     drawPools();
     drawSpikes();
+    drawCaveNewGround();   // 댓글: 떨어질 자리 · 솟구칠 자리 예고 · 천장의 마그마 괴수 그림자
     drawBossTelegraphs();
     drawHitboxes();
     drawShadows();
@@ -7660,9 +9263,11 @@
     drawSupplyTags();
     drawBullets();
     drawEnemyShots();
+    drawCaveNewTop();  // 댓글: 날아가는 석탄 · 바위 · 운석 · 마그마 · 브레스 · 휘두르기 · 연막 구름
     drawBolts();
     drawBlades();
     drawNukeFx();      // 댓글: 세상 파괴 — 파편 · 불덩이 · 충격파 · 탄
+    drawSmokeVeil();   // 댓글: 화산 거북 연막 안 — 화면이 뿌옇게
     drawPortalArrow();
     drawAreaArrows();  // 댓글: 화면 밖 동굴 입구 · 출구 방향
     drawSupplyArrow();
