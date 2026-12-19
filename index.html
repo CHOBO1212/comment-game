@@ -842,7 +842,7 @@
     return g;
   }
   // 동굴 괴물 나무 (24×28) — 비틀린 줄기 · 보랏빛 잎 · 빛나는 불 열매 / 깨어나면 노란 눈 · 입 · 뿌리 다리
-  function artMonTree(awake, fruit) {
+  function artMonTree(awake, fruit, bomb) {   // 댓글: fruit — 열매 종류 목록 (예전처럼 숫자면 그 개수만큼 과일) · bomb — 폭탄꽃
     const g = gblank(24, 28);
     if (awake) { gLine(g, 9, 22, 6, 25, 'B', 2); gLine(g, 14, 22, 17, 25, 'B', 2); gRect(g, 4, 26, 8, 26, 'd'); gRect(g, 16, 26, 20, 26, 'd'); }
     else { gRect(g, 8, 24, 15, 26, 'B'); gLine(g, 8, 26, 4, 26, 'd'); gLine(g, 15, 26, 19, 26, 'd'); }
@@ -852,8 +852,16 @@
     gEllipse(g, 11.5, 6.5, 9, 5.5, 'V');
     gEllipse(g, 7, 5, 3.5, 2.5, 'v'); gEllipse(g, 16, 7.5, 3.5, 2, 'v'); gEllipse(g, 12, 3, 3, 1.6, 'v');
     if (awake) { gRect(g, 10, 15, 10, 16, 'y'); gRect(g, 13, 15, 13, 16, 'y'); gRect(g, 10, 19, 13, 20, 'k'); gPix(g, 11, 20, 'w'); gPix(g, 12, 19, 'w'); }
-    const spots = [[5, 8], [17, 5]];
-    for (let i = 0; i < Math.min(fruit, 2); i++) { const [x, y] = spots[i]; gRect(g, x, y, x + 1, y + 1, 'O'); gPix(g, x, y, 'y'); gPix(g, x + 1, y - 1, 'n'); }
+    const spots = [[5, 8], [17, 5], [13, 9], [8, 3]];
+    if (typeof fruit === 'number') { for (let i = 0; i < Math.min(fruit, 2); i++) { const [x, y] = spots[i]; gRect(g, x, y, x + 1, y + 1, 'O'); gPix(g, x, y, 'y'); gPix(g, x + 1, y - 1, 'n'); } }
+    else (fruit || []).forEach((k, i) => {   // 댓글: 화염의 열매(빨강 + 불꽃) · 황금 사과(금색) · 따끈따끈한 열매(빨간 고추) · 따끈따끈한 바나나(노랑)
+      const [x, y] = spots[i];
+      if (k === 'firefruit') { gRect(g, x, y, x + 1, y + 1, 'R'); gPix(g, x, y, 'O'); gPix(g, x + 1, y - 1, 'y'); }
+      else if (k === 'gapple') { gRect(g, x, y, x + 1, y + 1, 'y'); gPix(g, x, y, 'w'); gPix(g, x + 1, y - 1, 'n'); }
+      else if (k === 'warmfruit') { gRect(g, x, y, x, y + 2, 'R'); gPix(g, x + 1, y + 1, 'R'); gPix(g, x, y - 1, 'n'); }
+      else { gRect(g, x, y, x + 2, y, 'y'); gPix(g, x + 1, y + 1, 'o'); gPix(g, x, y - 1, 'd'); }
+    });
+    if (bomb) { gPix(g, 11, 0, 'R'); gPix(g, 10, 1, 'R'); gPix(g, 12, 1, 'R'); gPix(g, 11, 2, 'R'); gPix(g, 11, 1, 'K'); }   // 댓글: 폭탄꽃
     return g;
   }
   // 화염 마법사 — 붉은 두건 로브 · 어둠 속 노란 눈 · 불꽃 지팡이
@@ -1121,7 +1129,31 @@
   const ICON_NEW = {
     coal: icon(g => { gEllipse(g, 7.5, 9, 5.5, 4.5, 'K'); gLine(g, 4, 7, 7, 5, 'G'); gLine(g, 9, 12, 12, 9, 'G'); gPix(g, 6, 10, 'R'); gPix(g, 10, 7, 'O'); gPix(g, 8, 11, 'O'); gEllipse(g, 12, 4, 2, 1.8, 'K'); gPix(g, 12, 4, 'R'); }),
     astrafang: icon(g => { gEllipse(g, 7, 4, 4.5, 2.5, 'l'); gLine(g, 5, 5, 8, 14, 'Y', 2); gLine(g, 9, 5, 9, 12, 'l'); gPix(g, 8, 14, 'w'); gPix(g, 6, 3, 'v'); gPix(g, 8, 3, 'w'); gPix(g, 12, 2, 'y'); gPix(g, 2, 9, 'p'); gPix(g, 13, 10, 'p'); }),
-    nebula: icon(g => { gLine(g, 4, 11, 13, 2, 'v', 2); gLine(g, 5, 11, 13, 3, 'p'); gPix(g, 8, 7, 'w'); gPix(g, 11, 4, 'w'); gLine(g, 2, 9, 6, 13, 'y', 2); gLine(g, 1, 14, 3, 12, 'K', 2); gPix(g, 14, 1, 'w'); gPix(g, 12, 1, 'y'); gPix(g, 14, 3, 'p'); })
+    nebula: icon(g => { gLine(g, 4, 11, 13, 2, 'v', 2); gLine(g, 5, 11, 13, 3, 'p'); gPix(g, 8, 7, 'w'); gPix(g, 11, 4, 'w'); gLine(g, 2, 9, 6, 13, 'y', 2); gLine(g, 1, 14, 3, 12, 'K', 2); gPix(g, 14, 1, 'w'); gPix(g, 12, 1, 'y'); gPix(g, 14, 3, 'p'); }),
+    // 댓글: 불타는 박쥐 날개 · 작은 불씨 가루 · 화염의 뼈다귀 · 화염 뼛가루 · 검은 검 · 지네의 껍질 · 폭탄꽃 씨앗 · 타코야키 3종 · 열매 4종 · 폭탄꽃 · 소형 화염 폭탄 · 날개 부츠
+    batwing: icon(g => { gEllipse(g, 8, 6.5, 6.5, 4, 'K'); gEllipse(g, 4.5, 11, 1.8, 1.8, '.'); gEllipse(g, 9, 11.2, 1.8, 1.8, '.'); gEllipse(g, 13.5, 9.8, 1.8, 1.8, '.');
+      gLine(g, 1, 6, 14, 3, 'G'); gLine(g, 6, 5, 6, 9, 'G'); gLine(g, 10, 4, 11, 8, 'G'); gPix(g, 3, 9, 'O'); gPix(g, 7, 9, 'O'); gPix(g, 11, 9, 'R'); gPix(g, 14, 6, 'y'); gPix(g, 2, 7, 'O'); gPix(g, 8, 2, 'R'); }),
+    ember: icon(g => { gEllipse(g, 7.5, 11.5, 5.5, 2.5, 'q'); gEllipse(g, 7.5, 10.5, 3.5, 1.8, 'O'); gPix(g, 6, 10, 'y'); gPix(g, 9, 11, 'y'); gPix(g, 5, 6, 'O'); gPix(g, 10, 4, 'y'); gPix(g, 8, 7, 'R'); gPix(g, 12, 7, 'O'); gPix(g, 3, 8, 'y'); }),
+    firebone: icon(g => { gLine(g, 4, 11, 11, 4, 'Y', 2); gEllipse(g, 3, 11, 1.7, 1.7, 'Y'); gEllipse(g, 4.6, 13, 1.7, 1.7, 'Y'); gEllipse(g, 11, 3, 1.7, 1.7, 'Y'); gEllipse(g, 13, 4.6, 1.7, 1.7, 'Y');
+      gPix(g, 8, 5, 'O'); gPix(g, 9, 4, 'y'); gPix(g, 6, 8, 'R'); gPix(g, 12, 8, 'O'); gPix(g, 13, 7, 'y'); gPix(g, 5, 6, 'O'); }),
+    bonedust: icon(g => { gEllipse(g, 7.5, 11.5, 5.5, 2.8, 'Y'); gEllipse(g, 7.5, 9.8, 3.2, 2, 'l'); gPix(g, 6, 9, 'O'); gPix(g, 9, 11, 'O'); gPix(g, 4, 12, 'q'); gPix(g, 11, 11, 'R'); gPix(g, 8, 7, 'w'); gPix(g, 12, 6, 'Y'); gPix(g, 3, 7, 'Y'); }),
+    blacksword: icon(g => { gLine(g, 4, 11, 13, 2, 'K', 2); gLine(g, 5, 11, 13, 3, 'G'); gLine(g, 2, 9, 6, 13, 'h', 2); gLine(g, 1, 14, 3, 12, 'd', 2); gPix(g, 14, 1, 'g'); gPix(g, 4, 11, 'R'); }),
+    centishell: icon(g => { gEllipse(g, 7.5, 8, 6.5, 4.5, 'q'); gLine(g, 2, 6, 13, 6, 'd'); gLine(g, 2, 9, 13, 9, 'd'); gLine(g, 4, 5, 11, 5, 'O'); gLine(g, 4, 8, 11, 8, 'O'); gPix(g, 1, 8, 'R'); gPix(g, 14, 8, 'R'); gPix(g, 7, 3, 'O'); gPix(g, 8, 12, 'B'); }),
+    bombseed: icon(g => { gEllipse(g, 7.5, 9.5, 3.5, 4.5, 'B'); gLine(g, 7, 6, 7, 13, 'R'); gPix(g, 6, 8, 'c'); gLine(g, 8, 5, 9, 2, 'n'); gEllipse(g, 11, 2.5, 1.6, 1, 'e'); }),
+    tako_spicy: icon(g => { gEllipse(g, 7.5, 9.5, 5.5, 5, 'c'); gEllipse(g, 7.5, 7.5, 4.5, 2.6, 'B'); gLine(g, 4, 7, 6, 6, 'w'); gLine(g, 6, 6, 8, 8, 'w'); gLine(g, 8, 8, 10, 6, 'w'); gPix(g, 5, 11, 'R'); gPix(g, 9, 12, 'R'); gPix(g, 11, 9, 'R'); gPix(g, 7, 10, 'R'); gLine(g, 13, 1, 11, 4, 'Y'); }),
+    tako_sweet: icon(g => { gEllipse(g, 7.5, 9.5, 5.5, 5, 'c'); gEllipse(g, 7.5, 7.5, 4.5, 2.6, 'o'); gLine(g, 4, 7, 6, 6, 'w'); gLine(g, 6, 6, 8, 8, 'w'); gLine(g, 8, 8, 10, 6, 'w'); gPix(g, 5, 11, 'i'); gPix(g, 9, 12, 'i'); gPix(g, 11, 9, 'y'); gPix(g, 7, 10, 'i'); gLine(g, 13, 1, 11, 4, 'Y'); }),
+    tako_cheese: icon(g => { gEllipse(g, 7.5, 9.5, 5.5, 5, 'c'); gEllipse(g, 7.5, 6.8, 5, 2.6, 'y'); gRect(g, 4, 7, 4, 10, 'y'); gRect(g, 10, 7, 10, 11, 'y'); gRect(g, 7, 8, 7, 9, 'y'); gPix(g, 6, 6, 'w'); gPix(g, 9, 12, 'B'); gLine(g, 13, 1, 11, 4, 'Y'); }),
+    gapple: icon(g => { gEllipse(g, 7.5, 9.5, 5.5, 5, 'y'); gEllipse(g, 5.5, 7.5, 1.4, 1.2, 'w'); gLine(g, 8, 4, 8, 2, 'd'); gEllipse(g, 10.5, 3, 2, 1.1, 'n'); gPix(g, 12, 13, 'o'); gPix(g, 2, 3, 'y'); gPix(g, 14, 6, 'y'); }),
+    firefruit: icon(g => { gEllipse(g, 7.5, 10, 5, 4.5, 'R'); gEllipse(g, 6, 8.5, 1.6, 1.3, 'r'); gLine(g, 7, 5, 7, 2, 'O'); gPix(g, 8, 3, 'y'); gPix(g, 6, 4, 'y'); gPix(g, 9, 5, 'O'); gPix(g, 10, 11, 'O'); }),
+    firefruit_c: icon(g => { gEllipse(g, 7.5, 10, 5, 4.5, 'q'); gLine(g, 4, 8, 8, 12, 'd'); gLine(g, 7, 7, 11, 11, 'd'); gPix(g, 6, 9, 'O'); gPix(g, 9, 8, 'O'); gPix(g, 5, 3, 'l'); gPix(g, 6, 2, 'l'); gPix(g, 9, 4, 'l'); gPix(g, 10, 3, 'l'); gPix(g, 7, 5, 'l'); }),
+    warmfruit: icon(g => { gLine(g, 5, 5, 10, 12, 'R', 3); gLine(g, 5, 5, 4, 2, 'n', 2); gPix(g, 6, 7, 'r'); gPix(g, 12, 4, 'O'); gPix(g, 13, 3, 'O'); gPix(g, 13, 6, 'O'); gPix(g, 2, 9, 'O'); }),
+    warmbanana: icon(g => { gLine(g, 3, 4, 5, 11, 'y', 2); gLine(g, 5, 11, 12, 12, 'y', 2); gLine(g, 4, 6, 7, 10, 'o'); gPix(g, 3, 3, 'd'); gPix(g, 13, 12, 'd'); gPix(g, 10, 5, 'O'); gPix(g, 11, 4, 'O'); gPix(g, 12, 6, 'O'); }),
+    bombflower: icon(g => { gEllipse(g, 7.5, 4.5, 2.2, 2.2, 'R'); gEllipse(g, 4, 8, 2.2, 2.2, 'R'); gEllipse(g, 11, 8, 2.2, 2.2, 'R'); gEllipse(g, 7.5, 11.5, 2.2, 2, 'R');
+      gEllipse(g, 7.5, 8, 2.6, 2.6, 'K'); gPix(g, 6, 7, 'G'); gLine(g, 9, 6, 11, 3, 'B'); gPix(g, 12, 2, 'y'); gPix(g, 11, 1, 'O'); gLine(g, 7, 13, 7, 15, 'n'); gPix(g, 5, 14, 'n'); }),
+    firebomb: icon(g => { gEllipse(g, 7, 9.5, 5, 5, 'K'); gPix(g, 5, 7, 'G'); gRect(g, 9, 3, 11, 5, 'g'); gLine(g, 11, 3, 13, 1, 'B'); gPix(g, 14, 1, 'y'); gPix(g, 14, 0, 'O');
+      gPix(g, 7, 9, 'y'); gPix(g, 7, 10, 'O'); gPix(g, 6, 11, 'R'); gPix(g, 8, 11, 'R'); gPix(g, 7, 11, 'O'); }),
+    wing_boots: icon(g => { gRect(g, 3, 4, 6, 11, 'K'); gRect(g, 3, 11, 8, 13, 'K'); gRect(g, 10, 4, 13, 11, 'K'); gRect(g, 10, 11, 15, 13, 'K'); gRect(g, 3, 13, 8, 13, 'q'); gRect(g, 10, 13, 15, 13, 'q');
+      gPix(g, 4, 7, 'O'); gPix(g, 5, 9, 'O'); gPix(g, 12, 6, 'O'); gPix(g, 11, 8, 'y'); gLine(g, 0, 2, 2, 6, 'O'); gLine(g, 1, 1, 3, 4, 'y'); gLine(g, 9, 1, 9, 5, 'O'); gPix(g, 8, 2, 'y'); })
   };
   // 손에 든 쌍월의 성운검 (손잡이 · 황금 코등이 · 보랏빛 성운 칼날)
   const ART_NEBULA_SWORD = pgrid([
@@ -1364,7 +1396,7 @@
   function armorDef0(slot, gi) { return slot === 'armor' ? ARMOR_BASE[gi] : Math.round(ARMOR_BASE[gi] * 0.6); }
   // 방어력 = 0강 × (1 + 0.2N), 반올림 — 10강은 정확히 3배
   function armorDef(slot, gi, lv) { const d0 = armorDef0(slot, gi); return lv >= ENH_MAX ? d0 * 3 : Math.round(d0 * (1 + 0.2 * lv)); }
-  function armorName(a) { return a.set ? LAVA_ARMOR[a.slot].name : ARMOR_PREFIX[a.grade] + ' ' + ARMOR_SLOTS.find(s => s.key === a.slot).name; }
+  function armorName(a) { return a.wing ? '불타는 날개 부츠' : a.set ? LAVA_ARMOR[a.slot].name : ARMOR_PREFIX[a.grade] + ' ' + ARMOR_SLOTS.find(s => s.key === a.slot).name; }   // 댓글: 날개 부츠
   // ===== 댓글: 용암 방어구 제작 (총 방어력 40 · 풀세트 효과) — 대장간 › 용암 에서 용암 광물 조각으로 =====
   //   투구 · 흉갑 · 레깅스는 원래 있던 투구 · 갑옷 · 바지 칸에 끼고, 부츠는 새로 생긴 부츠 칸에 낌
   //   풀세트: 4부위를 모두 입으면 화염 완전 면역 (화상 · 불 공격이 전부 안 들어옴) — 1부위라도 빠지면 면역 없음
@@ -1383,6 +1415,7 @@
     { key: 'armor',  kind: 'arm', need: { lavashard: 8 } },
     { key: 'pants',  kind: 'arm', need: { lavashard: 7 } },
     { key: 'boots',  kind: 'arm', need: { lavashard: 4 } },
+    { key: 'wingboots', kind: 'up', need: { batwing: 10 } },   // 댓글: 용암 부츠 + 불타는 박쥐 날개 → 날개 부츠 (방어력 · 강화 그대로 + 이동 속도 +25%)
     { key: 'lsword', kind: 'wpn', need: { lavashard: 2, hardtwig: 1 } },
     { key: 'laxe',   kind: 'wpn', need: { lavashard: 3 } },
     { key: 'lbow',   kind: 'wpn', need: { lavashard: 3 } },
@@ -1410,9 +1443,29 @@
     fruit:     { name: '과일',        grade: 1, icon: 'fruit' },
     // 댓글: 석탄 (석탄 괴수 3~5개 · 화산 거북 1~2개) · 아스트레온의 송곳니 (아스트레온 처치)
     coal:      { name: '석탄',        grade: 1, icon: 'coal' },
-    astrafang: { name: '아스트레온의 송곳니', grade: 5, icon: 'astrafang' }
+    astrafang: { name: '아스트레온의 송곳니', grade: 5, icon: 'astrafang' },
+    // 댓글: 새 드롭 · 음식 · 던지는 폭탄 (bag: 장비 탭 재료 줄이 아니라 '소지품' 탭에 보임 · cap: 한 칸에 최대 개수 · use: 먹기 · 요리 · 던지기)
+    batwing:    { name: '불타는 박쥐 날개', grade: 2, icon: 'batwing', bag: true, desc: ['신발 강화 재료 — 용암 부츠와 합치면 날개 부츠', '대장간 › 용암: 용암 부츠 + 날개 10개 → 이동 속도 +25%'] },
+    ember:      { name: '작은 불씨 가루', grade: 1, icon: 'ember', bag: true, desc: ['소모품 제작 재료', '3개로 소형 화염 폭탄 1개를 만듦'] },
+    firebone:   { name: '화염의 뼈다귀', grade: 2, icon: 'firebone', bag: true, desc: ['화염 스켈레톤의 뼈 — 가공하면 화염 뼛가루', '1개 → 화염 뼛가루 2개'] },
+    bonedust:   { name: '화염 뼛가루', grade: 1, icon: 'bonedust', bag: true, desc: ['화염의 뼈다귀를 곱게 간 가루'] },
+    blacksword: { name: '검은 검', grade: 3, icon: 'blacksword', bag: true, cap: 9999, desc: ['검은색 스켈레톤이 차고 있던 검', '가방 한 칸에 9,999개까지 겹쳐 모을 수 있음'] },
+    centishell: { name: '지네의 껍질', grade: 2, icon: 'centishell', bag: true, desc: ['거대 용암 지네의 단단한 갑각', '요리 재료로 쓸 수 있음'] },
+    bombseed:   { name: '폭탄꽃 씨앗', grade: 0, icon: 'bombseed', bag: true, desc: ['맵을 돌아다니면 가끔 얻음 (20칸마다 40%)', '나중에 심을 수 있는 씨앗'] },
+    tako_spicy:  { name: '매콤한 타코야키', grade: 2, icon: 'tako_spicy', bag: true, cap: 9999, use: 'eat', desc: ['먹으면 체력 회복 (최대 체력 25%)', '20초 동안 공격력 +20%'] },
+    tako_sweet:  { name: '달콤한 타코야키', grade: 2, icon: 'tako_sweet', bag: true, cap: 9999, use: 'eat', desc: ['먹으면 체력 회복 (최대 체력 25%)', '20초 동안 이동 속도 +20%'] },
+    tako_cheese: { name: '치즈맛 타코야키', grade: 2, icon: 'tako_cheese', bag: true, cap: 9999, use: 'eat', desc: ['먹으면 체력 대량 회복 (최대 체력 50%)', '20초 동안 방어력 +20%'] },
+    gapple:      { name: '황금 사과', grade: 4, icon: 'gapple', bag: true, use: 'eat', desc: ['최고급 버프 열매 — 20초 동안 체력 +200 (먼저 깎임)', '20초 동안 공격력 +25%'] },
+    firefruit:   { name: '화염의 열매', grade: 1, icon: 'firefruit', bag: true, use: 'cook', desc: ['터지면 뜨거운 열기가 나옴 · 그냥은 못 먹음', '요리하면 구운 화염의 열매'] },
+    firefruit_c: { name: '구운 화염의 열매', grade: 2, icon: 'firefruit_c', bag: true, use: 'eat', desc: ['먹으면 체온이 높아짐 (30초)', '20초 동안 공격력 +15%'] },
+    warmfruit:   { name: '따끈따끈한 열매', grade: 1, icon: 'warmfruit', bag: true, use: 'eat', desc: ['매운맛이 나는 열매', '먹으면 몸이 따뜻해짐 (30초)'] },
+    warmbanana:  { name: '따끈따끈한 바나나', grade: 1, icon: 'warmbanana', bag: true, use: 'eat', desc: ['따끈따끈한 열매처럼', '먹으면 몸이 따뜻해짐 (30초)'] },
+    bombflower:  { name: '폭탄꽃', grade: 2, icon: 'bombflower', bag: true, use: 'throw', desc: ['던지면 떨어진 자리 주변 일대가 폭발', '반경 3칸 · 내 전투력 × 3 대미지'] },
+    firebomb:    { name: '소형 화염 폭탄', grade: 2, icon: 'firebomb', bag: true, use: 'throw', desc: ['작은 불씨 가루 3개로 만든 폭탄', '반경 2칸 · 내 전투력 × 2 대미지'] }
   };
+  MATS.fruit.hide = true;   // 댓글: 동굴 괴물 나무 열매가 4종으로 바뀌어 예전 '과일'은 더 나오지 않음 (장비 탭 재료 줄에서 뺌)
   const MAT_ORDER = Object.keys(MATS);
+  const MAT_ROW = MAT_ORDER.filter(k => !MATS[k].bag && !MATS[k].hide);   // 장비 탭 재료 줄 (예전 그대로)
   // ===== 대장간 제작 — 골드 + 재료로 방어구 ([투구, 갑옷, 바지]) =====
   const CRAFT_GOLD = [200, 500, 1500, 5000, 15000, 50000];
   const RECIPES = [
@@ -1434,7 +1487,7 @@
   equip.weapon = addWeapon(WPN.pistol);
   const itemGrade = it => it.type === 'wpn' ? it.def.grade : it.type === 'arm' ? it.grade : it.def.grade;
   const itemName = it => it.type === 'wpn' ? it.def.name : it.type === 'arm' ? armorName(it) : it.def.name;
-  const itemIcon = it => it.type === 'wpn' ? it.def.icon : it.type === 'arm' ? (it.set ? LAVA_ARMOR[it.slot].icon : it.slot) : it.def.icon;
+  const itemIcon = it => it.type === 'wpn' ? it.def.icon : it.type === 'arm' ? (it.wing ? 'wing_boots' : it.set ? LAVA_ARMOR[it.slot].icon : it.slot) : it.def.icon;   // 댓글: 날개 부츠
   function isEquipped(it) { return equip.weapon === it || equip.helmet === it || equip.armor === it || equip.pants === it || equip.boots === it || equip.acc.includes(it); }
   function totalDefense() {
     let d = 0;
@@ -1448,7 +1501,7 @@
     player.maxHp = maxHpWith(pick.hpN, pick.heartN);
     if (player.maxHp > old) player.hp += player.maxHp - old;
     player.hp = Math.min(player.hp, player.maxHp);
-    player.speed = BASE_SPEED * (1 + PICK.speedStep * pick.speedN + accSum('spd'));
+    player.speed = BASE_SPEED * (1 + PICK.speedStep * pick.speedN + accSum('spd') + bootsSpd() + foodSpd());   // 댓글: 날개 부츠 +25% · 달콤한 타코야키 +20%
   }
   function maxHpWith(hpN, heartN) { return Math.round(levelHp(lv.n) * (1 + PICK.hpPct * hpN + JP.heartPct * heartN)) + accSum('hp'); }
   // 장착 / 해제 (무기는 늘 하나를 듦) — 착용 레벨이 안 되는 무기·방어구는 장착 안 됨 (false)
@@ -1472,6 +1525,8 @@
   //   댓글: 보통 적 체력·공격력은 내 캐릭터의 전투력·최대 체력에 비례, 중간 보스·최종 보스는 고정 값 (아래 baseCP · bossHp 쪽)
   //   hits: 몇 대 맞으면 쓰러지는지 — 보통 적은 지금 내 무기로 약 20대, 보스는 그 고정 레벨에 맞는 무기로 약 100대
   //   atk: 내 최대 체력이 100일 때(보통 적) / Lv.1일 때(보스, 레벨 비율로 오름) 공격력 · def: 방어력 · exp: 경험치 배율
+  const TAKO_IDS = ['tako_spicy', 'tako_sweet', 'tako_cheese'];   // 댓글: 화염의 문어 — 잘 익은 타코야키 3종 중 하나
+  const TREE_ART_ALL = ['firefruit', 'gapple', 'warmfruit', 'warmbanana'];
   const ENEMY_DEFS = [
     { id: 'squirrel', name: '다람쥐',     grade: 0, hits: 17,  atk: 6,  def: 0,  range: 1, speed: 2.0, gold: 10,   exp: 1,   p: 0.01,     kind: 'melee',  r: 16, foot: 2, art: () => ART_SQUIRREL, drop: [['twig', 0.3]], skill: '도토리 던지기' },
     { id: 'slime',    name: '숲 슬라임',  grade: 0, hits: 20,  atk: 7,  def: 2,  range: 1, speed: 1.2, gold: 10,   exp: 1,   p: 0.008,    kind: 'melee',  r: 18, foot: 0, art: () => ART_SLIME,    drop: [['gel', 0.3]], skill: '점프 덮치기' },
@@ -1480,7 +1535,8 @@
     // 댓글: 원거리 몬스터 — 보통 적 중 사거리가 가장 긺 (7칸). 멀리서 멈춰 서서 푸른 마력탄을 쏨 (아래 ORB)
     { id: 'mage',     name: '고블린 마법사', grade: 1, hits: 18, atk: 9, def: 2,  range: 7, speed: 1.2, gold: 25,   exp: 1.5, p: 0.0015,   kind: 'orb',    r: 18, foot: 2, art: () => ART_MAGE,     drop: [['iron', 0.25]], skill: '없음' },
     // 댓글: 근거리 몬스터 좀비 — 근접 적. 다른 근접 적처럼 1칸 안에 들어오면 빨간 원으로 예고한 뒤 팔을 휘두름 (느리지만 맷집이 좋고 아픔)
-    { id: 'zombie',   name: '좀비',       grade: 1, hits: 24,  atk: 11, def: 4,  range: 1, speed: 1.0, gold: 25,   exp: 1.5, p: 0.002,    kind: 'melee',  r: 18, foot: 3, art: () => ART_ZOMBIE,   drop: [['hide', 0.25]], skill: '없음' },
+    // 댓글: 좀비한테 감염(독)이나 단일공격으로 할퀴기 — 스킬 '할퀴기' (앞의 나 한 명만 노리는 단일 공격 · 맞으면 감염 = 독, 아래 SK.scratch)
+    { id: 'zombie',   name: '좀비',       grade: 1, hits: 24,  atk: 11, def: 4,  range: 1, speed: 1.0, gold: 25,   exp: 1.5, p: 0.002,    kind: 'melee',  r: 18, foot: 3, art: () => ART_ZOMBIE,   drop: [['hide', 0.25]], skill: '할퀴기 (감염 · 독)' },
     // 댓글: 화산 스테이지에 들어서면 마그마 슬라임이 나오게 — zone: 'volcano' = 화산 지대(스테이지 2부터)에서만 출현, 숲에서는 안 나옴
     //   다른 근접 적처럼 1칸 안에 들어오면 빨간 원으로 예고한 뒤 부딪침 · 출현확률은 숲 슬라임과 같음 (화산 지대 보통 적의 약 4마리 중 1마리)
     { id: 'magma',    name: '마그마 슬라임', grade: 1, hits: 22, atk: 9, def: 3, range: 1, speed: 1.2, gold: 25,   exp: 1.5, p: 0.008,    kind: 'melee',  r: 18, foot: 0, art: () => ART_MAGMA,    drop: [['gel', 0.3]], skill: '없음', zone: 'volcano' },
@@ -1522,17 +1578,17 @@
     //   애벌레는 못 잡으면 모두 성체가 되고 성체는 사라지지 않아서 쌓임 → 애벌레 출현확률은 거대 용암 지네와 같게 낮춤
     //   화염 박쥐 p는 '무리'가 나오는 확률 (무리가 2개보다 적으면 평균 약 20초에 한 무리)
     { id: 'firebat', name: '화염 박쥐', grade: 1, fixHp: 25, fixAtk: 15, def: 0, range: 0, speed: 4.0, gold: 5, exp: 0.4, p: 0.000002, kind: 'bat', r: 12, foot: 0,
-      art: () => artFireBat(1), anim: () => [artFireBat(0), artFireBat(1), artFireBat(2)], drop: [], skill: '20~30마리 무리 · 닿으면 화상', zone: 'cave', swarm: [20, 30], appear: '용암 동굴에서 무리로 출현' },
+      art: () => artFireBat(1), anim: () => [artFireBat(0), artFireBat(1), artFireBat(2)], drop: [['batwing', 1], ['ember', 1]], skill: '20~30마리 무리 · 닿으면 화상', zone: 'cave', swarm: [20, 30], appear: '용암 동굴에서 무리로 출현' },
     { id: 'fskel', name: '화염 스켈레톤', grade: 2, fixHp: 150, fixAtk: 45, def: 0, range: 1, speed: 1.2, gold: 40, exp: 2, p: 0.004, kind: 'melee', r: 17, foot: 2,
-      art: () => artSkeleton(false, 'sword'), drop: [], skill: '활 35 · 창 40 · 검 45 · 도끼 60', zone: 'cave', skel: { bow: 35, spear: 40, sword: 45, axe: 60 } },
+      art: () => artSkeleton(false, 'sword'), drop: [['firebone', 1]], skill: '활 35 · 창 40 · 검 45 · 도끼 60', zone: 'cave', skel: { bow: 35, spear: 40, sword: 45, axe: 60 } },
     { id: 'bskel', name: '검은색 스켈레톤', grade: 3, fixHp: 280, fixAtk: 65, def: 0, range: 1, speed: 1.3, gold: 70, exp: 3, p: 0.0015, kind: 'melee', r: 17, foot: 2,
-      art: () => artSkeleton(true, 'sword'), drop: [], skill: '활 55 · 창 60 · 검 65 · 도끼 85', zone: 'cave', skel: { bow: 55, spear: 60, sword: 65, axe: 85 } },
+      art: () => artSkeleton(true, 'sword'), drop: [['blacksword', 1]], skill: '활 55 · 창 60 · 검 65 · 도끼 85', zone: 'cave', skel: { bow: 55, spear: 60, sword: 65, axe: 85 } },
     { id: 'octo', name: '화염의 문어', grade: 2, fixHp: 140, fixAtk: 55, def: 0, range: 6, speed: 0.6, gold: 40, exp: 2, p: 0.003, kind: 'octo', r: 18, foot: 0,
-      art: artOctopus, drop: [], skill: '땅속 기습 · 불타는 바위', zone: 'cave' },
+      art: artOctopus, drop: [], dropOne: TAKO_IDS, skill: '땅속 기습 · 불타는 바위', zone: 'cave' },
     { id: 'centi', name: '거대 용암 지네', grade: 3, fixHp: 300, fixAtk: 100, def: 0, range: 5, speed: 1.0, gold: 80, exp: 3, p: 0.001, kind: 'centi', r: 30, foot: 3,
-      art: artCentipede, drop: [], skill: '굴러 돌진 (몬스터도 공격)', zone: 'cave' },
+      art: artCentipede, drop: [['centishell', 1]], skill: '굴러 돌진 (몬스터도 공격)', zone: 'cave' },
     { id: 'mtree', name: '동굴 괴물 나무', grade: 1, fixHp: 70, fixAtk: 30, def: 0, range: 1, speed: 1.6, gold: 25, exp: 1.5, p: 0.003, kind: 'melee', r: 22, foot: 3,
-      art: () => artMonTree(true, 2), drop: [['hardtwig', 1]], skill: '나무인 척 · 추격 · 과일', zone: 'cave' },
+      art: () => artMonTree(true, TREE_ART_ALL, 1), drop: [['hardtwig', 1]], skill: '나무인 척 · 추격 · 열매 4종 · 폭탄꽃 투척', zone: 'cave' },
     { id: 'fmage', name: '화염 마법사', grade: 3, fixHp: 220, fixAtk: 80, def: 0, range: 7, speed: 1.0, gold: 100, exp: 4, p: 0.0003, kind: 'fmage', r: 18, foot: 2,
       art: artFireMage, drop: [], skill: '정예 · 화염 마법 · 소환', zone: 'cave' },
     { id: 'lizard', name: '괴물 도마뱀', grade: 4, fixHp: 420, fixAtk: 50, def: 0, range: 6, speed: 1.2, gold: 150, exp: 5, p: 0.0002, kind: 'lizard', r: 28, foot: 3,
@@ -1687,7 +1743,7 @@
     if (d.boss === 'mid') Object.assign(m, { boss: true, summonT: BOSS.summonEvery, summonFx: 0, pat: null, patCd: 2, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'final') Object.assign(m, { final: true, pat: null, patCd: 1.5, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'lava') Object.assign(m, { golem: true, trailD: 0, split: false });   // 댓글: 용암 골렘 (걸은 거리 · 소환 했는지)
-    if (d.zone === 'cave') initCaveMonster(m);   // 댓글: 용암 동굴 몬스터 (스켈레톤 무기 · 땅속 문어 · 나무 · 진화 시간 …)
+    if (d.zone === 'cave') { initCaveMonster(m); caveScaleMon(m, caveK()); }   // 댓글: 용암 동굴 몬스터 (스켈레톤 무기 · 땅속 문어 · 나무 · 진화 시간 …) · 체력은 내 전투력 비례
     monsters.push(m);
     if (!m.hidden) poofs.push({ x, y, t: 0 });   // 댓글: 땅속에 숨어 나오는 화염의 문어는 연기 없이
     if (d.boss) bossWarning(m);
@@ -1759,7 +1815,7 @@
   function lootIcon(l) { return l.kind === 'mat' ? MATS[l.id].icon : l.kind === 'wpn' ? WPN[l.id].icon : ACC_DEFS.find(d => d.id === l.id).icon; }
   function collectLoot(l, x, y) {
     let name;
-    if (l.kind === 'mat') { inv.mats[l.id]++; name = MATS[l.id].name; }
+    if (l.kind === 'mat') { if (!matAdd(l.id, 1)) { floats.push({ x, y: y - 20, t: 0, text: MATS[l.id].name + ' 가득 (' + fmtN(MATS[l.id].cap) + '개)', color: '255,200,120' }); return; } name = MATS[l.id].name; }   // 댓글: 한 칸 최대 9,999개
     else if (l.kind === 'wpn') { addWeapon(WPN[l.id]); name = '무기 ' + WPN[l.id].name; }
     else { const d = ACC_DEFS.find(a => a.id === l.id); addAcc(d); name = d.name; }
     const c = hexRgb(gradeColor(l.grade)).join(',');
@@ -2072,16 +2128,19 @@
     if (dash.inv > 0 && !hurtSure) { showDodge(); return false; }   // 대쉬 무적: 공격을 피함 (댓글: 확정 공격은 못 피함)
     if (player.invuln > 0 && !hurtSure) return false;
     if (fire && fireImmune()) { showFireImmune(); return false; }
+    if (cave.in) dmg *= caveK();   // 댓글: 용암 동굴 몬스터 · 보스 공격력은 내 전투력에 비례 (동굴 안에서 나를 때리는 건 모두 동굴 몬스터)
     // 받는 피해 = 공격 × 100 ÷ (100 + 방어력) (반올림, 최소 1) — 스테이지가 오를수록 공격이 세짐
     //   fixed: 화산가디언처럼 공격이 고정된 적은 스테이지 배율을 곱하지 않음 (공격 80 그대로)
-    dmg = takenDamage(dmg * (fixed ? 1 : stageGrow(STAGE.dmgGrow)), totalDefense());
+    dmg = takenDamage(dmg * (fixed ? 1 : stageGrow(STAGE.dmgGrow)), totalDefense() * foodDefMul());   // 댓글: 치즈맛 타코야키 방어력 +20%
     if (!hurtSure && petGuard(dmg, fromX, fromY)) return false;   // 댓글: 코코가 살아 있으면 앞을 막아서서 대신 맞음 (나는 피해도 밀려남도 없음)
-    player.hp = Math.max(0, player.hp - dmg);
+    const absorb = Math.min(bonusHp.v, dmg);   // 댓글: 황금 사과로 늘어난 체력이 먼저 깎임
+    bonusHp.v -= absorb;
+    player.hp = Math.max(0, player.hp - (dmg - absorb));
     player.invuln = 0.7;
     player.hurt = 0.3;
     const dx = player.x - fromX, dy = player.y - fromY, d = Math.hypot(dx, dy) || 1;
     player.kbx = dx / d * 420; player.kby = dy / d * 420;
-    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '-' + dmg, color: '255,90,80' });
+    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '-' + dmg, color: absorb >= dmg ? '255,225,74' : '255,90,80' });
     if (player.hp <= 0) { playerDown(); return false; }
     return true;
   }
@@ -2095,9 +2154,11 @@
     burn.n = 0;   // 댓글: 화상도 꺼짐
     poison.n = 0;   // 댓글: 화염 곤충 독도
     resetPstat(true);   // 댓글: 묶임 · 휘청거림 · 공격력 감소도
+    clearBuffs();   // 댓글: 음식 버프 · 황금 사과 체력도
+    resetCaveBosses();   // 댓글: 보스(헤드노바 · 아스트레온) 체력 최대치로 초기화
     const downMsg = () => floats.push({ x: SPAWN.x, y: SPAWN.y - player.r - 30, t: 0, text: '쓰러졌다! 다시 시작', color: '255,90,80' });
     // 댓글: 용암 동굴에서 쓰러지면 바깥 세계 처음 자리에서 다시 시작 (화면이 어두워졌다 밝아지는 동안 옮김)
-    if (cave.in) { startTrans(() => { leaveCave(true); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }
+    if (cave.in) { startTrans(() => { resetCaveBosses(); leaveCave(true); resetCaveBosses(); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }   // 댓글: 옮겨지는 동안 깎인 체력도 다시
     downMsg();
     player.x = SPAWN.x; player.y = SPAWN.y;
   }
@@ -2163,7 +2224,11 @@
     volley: { every: 3, spread: 0.22 },                                                // 고블린 궁수: 3번째 화살마다 3연발
     howl:   { range: 6, wind: 0.6, cd: 14, r: 6, dur: 5, spd: 1.3, atk: 1.25 },        // 회색 늑대: 울부짖기 (6칸 안 적 5초 강화)
     heal:   { look: 8, r: 5, wind: 0.7, cd: 9, pct: 0.2, boss: 0.04 },                 // 버섯 주술사: 치유 포자 (5칸 안 적 회복)
-    erupt:  { r: 2.5, wind: 1.0, cd: 6, color: '255,120,40' }                           // 댓글: 화산가디언 광역 스킬 '용암 폭발' (둘레 2.5칸 원 · 1초 예고 · 피해 = 공격력)
+    erupt:  { r: 2.5, wind: 1.0, cd: 6, color: '255,120,40' },                          // 댓글: 화산가디언 광역 스킬 '용암 폭발' (둘레 2.5칸 원 · 1초 예고 · 피해 = 공격력)
+    // 댓글: 좀비 할퀴기 — 1칸 안에서 손톱을 치켜들고 0.5초 예고(초록 원 + 손톱 자국) → 앞을 할큄 (단일 공격 · 피해 = 공격력 그대로)
+    //   맞으면 감염(독): 1초마다 3번, 한 번에 할퀸 피해의 20% (화염 곤충 독 50 → 1초마다 10 과 같은 비율) · 방어력 · 코코 · 대쉬로 못 막음 (독 규칙 그대로)
+    //   대쉬 무적이면 할퀴기 자체를 피함 (그러면 감염도 없음) · 다시 쓰기까지 약 5초 · 다른 적 스킬처럼 적 Lv.3부터 씀
+    scratch: { wind: 0.5, cd: 5, mul: 1, inf: 0.2, color: '140,220,70' }
   };
   const ROOTS = { n: 4, spread: 2.5, r: 0.9, cast: 0.3, wind: 1.0, mul: 0.8 };          // 고대 트렌트: 뿌리 가시 (예고 1초 뒤 솟음)
   const HOMING = { n: 3, speed: 170, turn: 2.2, life: 4.5, r: 11, mul: 0.6, color: '255,90,200' };   // 숲의 군주: 유도 마력구
@@ -2403,7 +2468,7 @@
   function playerMul() { return levelAtkMul(lv.n) * dmgMul(); }
   // 탄 1발(레이저 1틱 · 파동 1회) 대미지 = 무기 강화표 대미지 × 레벨 공격력 × 능력 (집중 레이저 중에는 2배 · 피버타임 중에는 +20%)
   //   plain = true: 피버타임 보너스를 뺀 값 (적 체력 기준을 정할 때만 씀)
-  function playerDmg(plain) { return wStat(equip.weapon).dmg * playerMul() * (skill.focusT > 0 ? 2 : 1) * (plain ? 1 : feverAtkMul() * weakMul()); }   // 댓글: 노바 브레스 — 공격력 80% 감소
+  function playerDmg(plain) { return wStat(equip.weapon).dmg * playerMul() * (skill.focusT > 0 ? 2 : 1) * (plain ? 1 : feverAtkMul() * weakMul() * foodAtkMul()); }   // 댓글: 음식 공격력 버프 (잠깐의 버프라 몬스터 비례 기준에서는 뺌)   // 댓글: 노바 브레스 — 공격력 80% 감소
   // 다음 공격까지 걸리는 시간 = 1 ÷ (공속 × (1 + 공격 속도 능력)) (피버타임 중에는 공속 +25%)
   function fireRate(plain) { return Math.max(PICK.minRate, 1 / (wStat(equip.weapon).rate * (1 + PICK.rateStep * pick.rateN) * (plain ? 1 : feverRateMul()))); }
   function noExtra(k) { return k === 'wave' || k === 'sweep' || k === 'chop'; }   // 댓글: 용암 검 · 도끼도 '총알 +1발'이 없음
@@ -2944,7 +3009,10 @@
   function damageMonster(m, dmg, kx, ky, byMon) {
     if (m.dead || m.hidden || m.air) return;   // 댓글: 땅속에 숨은 화염의 문어는 맞지 않음 · 공중에 높이 뜬 루나 블레이드 · 헤드노바도
     if (m.dmgMul) dmg *= m.dmgMul;   // 댓글: 마그마 괴수 강철 방어 · 아스트레온 광폭화 (받는 피해 감소)
-    m.hp -= takenDamage(dmg, m.defense);   // 적도 같은 공식으로 방어력만큼 덜 아픔
+    let got = takenDamage(dmg, m.defense);   // 적도 같은 공식으로 방어력만큼 덜 아픔
+    const sp = spOf(m);   // 댓글: 용암 동굴 몬스터 특수 보호 — 1마다 피해 15를 막음 (최소 1)
+    if (sp > 0) { const cut = Math.min(got - 1, sp * SP_UNIT); if (cut > 0) { got -= cut; if (!byMon) spFx(m, cut); } }
+    m.hp -= got;
     m.hit = 0.12;
     knockMonster(m, kx, ky);   // 댓글: 맞았을 때 멈춤 말고 넉백
     // 멧돼지 분노 · 숲의 군주 광폭화 (체력 50% 아래)
@@ -2954,6 +3022,7 @@
       else floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '분노!', color: '255,90,70' });
     }
     if (m.hp > 0 && m.golem && !m.split && m.hp <= m.maxHp * GOLEM.splitAt) { m.split = true; golemSummon(m); }
+    if (m.hp > 0 && m.fruits && !byMon) treeShake(m);   // 댓글: 동굴 괴물 나무 수확 — 맞으면 가끔 열매 · 폭탄꽃이 떨어짐
     if (m.hp > 0 && NEW_HURT[m.def.id]) NEW_HURT[m.def.id](m);   // 댓글: 스피노 분노 · 강철 방어 · 루나 점프 · 아스트레온 광폭화   // 댓글: 용암 골렘 — 체력 50% 이하면 꼬마 골렘 5마리 소환
     if (m.hp > 0) return;
     const j = monsters.indexOf(m);
@@ -2971,9 +3040,10 @@
     items.push({ x: m.x, y: m.y, r: d.boss ? 15 : 11, t: 0, exp: Math.max(1, Math.round(expUnit(m.expLv || m.lv) * d.exp)) });   // 경험치 구슬
     // 골드는 처치 즉시 (스테이지 번호만큼 곱함 · 행운의 동전 +15%)
     giveGold(Math.round(d.gold * stage.n * (1 + goldBonus())), m.x, m.y);
-    for (const [id, p] of d.drop) if (Math.random() < p) dropLoot(m.x, m.y, 'mat', id);
+    for (const [id, p] of d.drop) if (p >= 1 || Math.random() < p) dropLoot(m.x, m.y, 'mat', id);   // 댓글: 반드시 떨어지는 드롭(100%)은 무작위를 굴리지 않음
+    if (d.dropOne) dropLoot(m.x, m.y, 'mat', d.dropOne[Math.floor(xrng() * d.dropOne.length)]);   // 댓글: 타코야키 3종 중 하나 (각 33.3%)
     if (d.dropN) for (const [id, a, b] of d.dropN) { const k = a + Math.floor(Math.random() * (b - a + 1)); for (let i = 0; i < k; i++) dropLoot(m.x, m.y, 'mat', id); }   // 댓글: 석탄 3~5개 · 1~2개 · 아스트레온의 송곳니
-    for (let i = 0; i < (m.fruit || 0); i++) dropLoot(m.x, m.y, 'mat', 'fruit');   // 댓글: 동굴 괴물 나무 — 남아 있던 과일 (도마뱀이 따 먹은 만큼 적음)
+    if (m.fruits) treeAllDrop(m);   // 댓글: 동굴 괴물 나무 — 남아 있던 열매 4종 · 폭탄꽃 (수확했거나 도마뱀이 따 먹은 만큼 적음)
     if (d.wpn && Math.random() < d.wpn) {
       const pool = WEAPON_DEFS.filter(w => w.grade === d.grade && !w.gacha && !w.craft);   // 댓글: 용암 무기는 제작으로만   // 해당 등급 무기 중 무작위, 항상 0강 (댓글: 물총 · 얼음 활은 뽑기에서만)
       dropLoot(m.x, m.y, 'wpn', pool[Math.floor(Math.random() * pool.length)].id);
@@ -3593,6 +3663,7 @@
       else if (id === 'wolf' && et < SK.howl.range) { m.state = 'howl'; m.st = 0; }
       else if (id === 'shaman' && et < SK.heal.look) { if (healNeeded(m)) { m.state = 'heal'; m.st = 0; } else m.skCd = 0.5; }
       else if (id === 'guardian' && pd < SK.erupt.r * TILE) { m.state = 'erupt'; m.st = 0; }   // 댓글: 화산가디언 — 내가 폭발 원 안에 들어오면
+      else if (id === 'zombie' && edge < rangePx) { m.state = 'scratch'; m.st = 0; m.ax = pdx / (pd || 1); m.ay = pdy / (pd || 1); }   // 댓글: 좀비 할퀴기 — 기본 공격 거리(1칸)에 들어오면
       else if (id === 'minigolem' && !m.summoned && et > 1.5 && et < FIREBALL.range) { m.state = 'fireball'; m.st = 0; }   // 댓글: 용암 꼬마 골렘 불덩어리 (소환된 꼬마 골렘은 안 쏨)
       else if (id === 'megagolem' && et < FSMASH.range) {   // 댓글: 메가 마그마 골렘 — 내가 3칸 안에 들어오면 파이어 스매쉬 (내리칠 자리는 이때 정해짐)
         const d = Math.max(m.r * 0.6, Math.min(pd, m.r + FSMASH.reach * TILE)), ux = pdx / (pd || 1), uy = pdy / (pd || 1);
@@ -3677,6 +3748,23 @@
         monRings.push({ x: m.x, y: m.y, t: 0, r: R, color: '120,230,120' });
         floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '치유 포자!', color: '120,230,120' });
         m.state = 'wander'; m.skCd = SK.heal.cd;
+      }
+      return true;
+    }
+    if (m.state === 'scratch') {
+      // 댓글: 좀비 할퀴기 — 예고 중에는 내 쪽으로 천천히 조준 (기본 공격 예고와 같음) → 끝나는 순간 앞 원 안에 있으면 맞음 (제자리 공격이라 빙결 중에도 함)
+      m.st += dt;
+      const tx = pdx / (pd || 1), ty = pdy / (pd || 1);
+      m.ax += (tx - m.ax) * Math.min(1, dt * 4); m.ay += (ty - m.ay) * Math.min(1, dt * 4);
+      const al = Math.hypot(m.ax, m.ay) || 1; m.ax /= al; m.ay /= al;
+      m.vx = m.ax; m.vy = m.ay;
+      if (m.st >= SK.scratch.wind) {
+        const hb = hitboxOf(m), dmg = atkOf(m) * SK.scratch.mul;
+        if (Math.hypot(player.x - hb.x, player.y - hb.y) < hb.r + player.r && hurtPlayer(dmg, m.x, m.y))
+          poisonPlayer(Math.max(1, Math.round(dmg * stageGrow(STAGE.dmgGrow) * SK.scratch.inf)), '감염!');   // 맞았을 때만 감염 (독 피해 = 할퀸 피해의 20%)
+        m.clawFx = CLAW_T; m.clawX = hb.x; m.clawY = hb.y; m.clawA = Math.atan2(m.ay, m.ax);
+        floats.push({ x: m.x, y: m.y - m.r - 16, t: 0, text: '할퀴기!', color: SK.scratch.color });
+        m.state = 'wander'; m.skCd = SK.scratch.cd * (0.8 + Math.random() * 0.4); m.atkCd = Math.max(m.atkCd, ATK.cooldown); m.turn = 0.5 + Math.random();
       }
       return true;
     }
@@ -3984,7 +4072,7 @@
   }
 
   // ----- 바깥 세계 ↔ 용암 동굴 (지역마다 몬스터 · 탄 · 전리품 · 구슬 목록을 따로 보관) -----
-  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
+  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
   function stashArea() { const L = areaLists(), s = { portal }; for (const k in L) s[k] = L[k].splice(0); return s; }
   function loadArea(s) { const L = areaLists(); for (const k in L) { L[k].length = 0; if (s && s[k]) for (const o of s[k]) L[k].push(o); } portal = s ? s.portal : null; }
   function areaReset() {
@@ -4108,8 +4196,8 @@
   const cspr = (key, make) => caveSpr[key] || (caveSpr[key] = make());
   function skelSprite(black, w) { return cspr('skel' + black + w, () => makeSprite(artSkeleton(black, w), 2)); }
   function treeSpriteOf(m) {
-    const awake = !!m.awake || m.state === 'wake', f = Math.max(0, m.fruit || 0);
-    return cspr('tree' + awake + f, () => awake ? makeSprite(artMonTree(true, f), 3) : makeAnimSprite([artMonTree(false, f), artMonTree(false, f)]));
+    const awake = !!m.awake || m.state === 'wake', f = m.fruits || [], b = m.bomb > 0 ? 1 : 0;   // 댓글: 열매 4종 · 폭탄꽃
+    return cspr('tree' + awake + f.join(',') + b, () => awake ? makeSprite(artMonTree(true, f, b), 3) : makeAnimSprite([artMonTree(false, f, b), artMonTree(false, f, b)]));
   }
   function centiSpriteOf(m) { return m.state === 'roll' ? cspr('ball', () => makeAnimSprite([artCentiBall(0), artCentiBall(1), artCentiBall(2)])) : enemySprite(m.def); }
   function lizardSpriteOf(m) { return m.state === 'flame' ? cspr('lizF', () => makeSprite(artLizard(true), 3)) : enemySprite(m.def); }
@@ -4123,7 +4211,7 @@
       else { m.kind = 'melee'; m.reach = S.reach * TILE; m.hbR = S.hb; m.windT = S.wind; }
       m.spr = () => skelSprite(black, w);
     } else if (id === 'octo') { m.state = 'hidden'; m.hidden = true; }
-    else if (id === 'mtree') { m.state = 'tree'; m.awake = false; m.fruit = TREE.fruit; m.spr = treeSpriteOf; }
+    else if (id === 'mtree') { m.state = 'tree'; m.awake = false; m.fruits = TREE_FRUITS.slice(); m.fruit = m.fruits.length; m.bomb = 1; m.cdB = 1.5; m.regrow = 0; m.spr = treeSpriteOf; }   // 댓글: 열매 4종 + 폭탄꽃
     else if (id === 'centi') m.spr = centiSpriteOf;
     else if (id === 'lizard') { m.tCd = 1.5; m.jCd = 4; m.fCd = 0; m.eatCd = 3; m.flameT = 0; m.spr = lizardSpriteOf; }
     else if (id === 'larva') m.evoT = INSECT.larva + Math.random() * INSECT.jitter;
@@ -4173,18 +4261,21 @@
 
   // ----- 화염 곤충 독 — 맞으면 1초마다 10씩 3번 (다시 맞으면 처음부터 3번 · 겹쳐 쌓이지 않음 · 방어력 · 코코 · 대쉬로 못 막음) -----
   const POISON = { dmg: 10, n: 3, every: 1, color: '140,220,70' };
-  const poison = { n: 0, t: 0 };
-  function poisonPlayer() {
+  const poison = { n: 0, t: 0, dmg: POISON.dmg };   // 댓글: 좀비 감염도 이 독 (dmg: 한 번 독 피해)
+  //   댓글: 좀비 할퀴기 감염 — dmg · 글자를 따로 받음 (없으면 화염 곤충 독 예전 그대로 10 · '중독!') · 이미 중독 중이면 둘 중 센 독으로 (겹쳐 쌓이지 않음)
+  function poisonPlayer(dmg, text) {
+    dmg = dmg || POISON.dmg;
+    poison.dmg = poison.n > 0 ? Math.max(poison.dmg, dmg) : dmg;
     poison.n = POISON.n; poison.t = POISON.every;
-    floats.push({ x: player.x, y: player.y - player.r - 32, t: 0, text: '중독!', color: POISON.color });
+    floats.push({ x: player.x, y: player.y - player.r - 32, t: 0, text: text || '중독!', color: POISON.color });
   }
   function updatePoison(dt) {
     if (poison.n <= 0) return;
     poison.t -= dt;
     if (poison.t > 1e-9) return;
     poison.t += POISON.every; poison.n--;
-    player.hp = Math.max(0, player.hp - POISON.dmg);
-    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '독 -' + POISON.dmg, color: POISON.color });
+    player.hp = Math.max(0, player.hp - poison.dmg);
+    floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '독 -' + poison.dmg, color: POISON.color });
     if (player.hp <= 0) playerDown();
   }
 
@@ -4349,7 +4440,7 @@
       if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r) { m.dealt = true; hurtPlayer(atkOf(m), m.x, m.y, true); }
       for (const o of monsters) {
         if (o === m || o.dead || o.hidden || m.rollHit.includes(o)) continue;
-        if (Math.abs(o.x - m.x) < m.r + o.r && Math.abs(o.y - m.y) < m.r + o.r && Math.hypot(o.x - m.x, o.y - m.y) < m.r + o.r) { m.rollHit.push(o); caveQ.hits.push([o, atkOf(m), Math.cos(m.aim), Math.sin(m.aim)]); }
+        if (Math.abs(o.x - m.x) < m.r + o.r && Math.abs(o.y - m.y) < m.r + o.r && Math.hypot(o.x - m.x, o.y - m.y) < m.r + o.r) { m.rollHit.push(o); caveQ.hits.push([o, atkOf(m) * caveScale.k, Math.cos(m.aim), Math.sin(m.aim)]); }
       }
       const wall = cave.in && caveSolidAt(m.x + Math.cos(m.aim) * (m.r + 4), m.y + Math.sin(m.aim) * (m.r + 4));
       if (m.st >= CENTI.roll || wall) {
@@ -4368,6 +4459,7 @@
   // 5. 동굴 괴물 나무 (추격형) — 평소엔 과일이 열린 나무처럼 가만히 서 있음 → 내가 4칸 안에 오면 갑자기 움직여 쫓아와 근접 공격
   //    내가 10칸 넘게 멀어지면 다시 나무인 척 멈춤 · 처치하면 단단한 나뭇가지 + 남아 있는 과일
   function updateTree(m, dt, pdx, pdy, pd, frozen) {
+    if (m.fruits) treeTick(m, dt);   // 댓글: 폭탄꽃 다시 피기 · 던지기 쿨
     if (!m.awake) {
       m.vx = m.vy = 0;
       if (m.state === 'wake') { m.st += dt; if (m.st >= TREE.wake) { m.awake = true; m.state = 'wander'; } return true; }
@@ -4375,6 +4467,7 @@
       if (pd < TREE.see * TILE + player.r) { m.state = 'wake'; m.st = 0; floats.push({ x: m.x, y: m.y - m.r - 60, t: 0, text: '!', color: '255,90,80' }); }
       return true;
     }
+    if (m.fruits && treeThrow(m, dt, pd, pd - player.r - m.r, frozen)) return true;   // 댓글: 전투 중 폭탄꽃을 집어 던짐
     if (m.state !== 'wander') return false;   // 근접 공격 중
     if (pd > TREE.lose * TILE) { m.awake = false; m.state = 'tree'; return true; }
     const edge = pd - player.r - m.r;
@@ -4457,7 +4550,7 @@
       if (!m.dealt && m.st >= LIZ.tOut) {
         m.dealt = true;
         const e = m.eat;
-        if (e) { if (!e.dead && e.fruit > 0) { e.fruit--; const mo = lizMouth(m); floats.push({ x: mo.x, y: mo.y - 20, t: 0, text: '냠!', color: '255,200,120' }); } }
+        if (e) { if (!e.dead && e.fruit > 0 && (e.fruits ? treeEaten(e) : (e.fruit--, true))) { const mo = lizMouth(m); floats.push({ x: mo.x, y: mo.y - 20, t: 0, text: '냠!', color: '255,200,120' }); } }
         else if (Math.hypot(player.x - m.tx, player.y - m.ty) < LIZ.tR + player.r) hurtPlayer(LIZ.tDmg, m.x, m.y, true);
       }
       if (m.st >= LIZ.tOut + LIZ.tBack) { if (m.eat) m.eatCd = LIZ.eatCd; else m.tCd = LIZ.tCd; m.state = 'wander'; m.eat = null; }
@@ -4747,7 +4840,7 @@
       if (!l.hit && l.t >= l.T) {
         l.hit = true;
         if (pHit(l.tx, l.ty, l.R)) hurtPlayer(l.dmg, l.tx, l.ty, true, l.fire);
-        cfx.push({ kind: l.kind === 'star' ? 'starboom' : 'boom', x: l.tx, y: l.ty, R: l.R, t: 0, T: 0.5, coal: l.kind === 'coal' });
+        cfx.push({ kind: l.kind === 'star' ? 'starboom' : 'boom', x: l.tx, y: l.ty, R: l.R, t: 0, T: 0.5, coal: l.kind === 'coal', color: l.kind === 'bomb' ? '255,90,110' : undefined });   // 댓글: 폭탄꽃
       }
       if (l.hit) lobs.splice(i, 1);
     }
@@ -5496,7 +5589,7 @@
       monsters.splice(j, 1); o.dead = true;
       if (o.sw) o.sw.n--;
       if (aim.target === o) aim.target = null;
-      const heal = Math.min(ASTRA.eat.heal, m.maxHp - m.hp);
+      const heal = Math.min(ASTRA.eat.heal * (m.hpBase ? m.maxHp / m.hpBase : 1), m.maxHp - m.hp);   // 댓글: 체력이 전투력 비례로 늘면 회복량도 같은 비율
       m.hp += heal;
       poofs.push({ x: o.x, y: o.y, t: 0 });
       cfx.push({ kind: 'bite', x: o.x, y: o.y, a: 0, R: o.r + 20, t: 0, T: 0.35, color: '255,90,90' });
@@ -5718,6 +5811,262 @@
     updateDeep();
   }
 
+  // ===== 댓글: 용암 동굴 몬스터 · 보스 '플레이어 전투력 비례' + 몬스터 전용 [특수 보호] =====
+  //   비례 배율 k = 내 전투력(baseCP — 피버 · 음식 버프 같은 잠깐의 버프는 뺌) ÷ 기준 전투력 150 (Lv.10에 용암 도끼 0강을 든 정도) · 최소 1
+  //     → 내 전투력이 150 이하면 댓글이 정한 값 그대로, 그보다 세지면 그만큼 같이 오름 (내 전투력이 바뀌면 이미 나와 있는 몬스터도 바로 따라 바뀜 · 남은 체력 비율은 그대로)
+  //   HP × k · 공격력 × k (기술 공격까지 동굴 안에서 나를 때리는 모든 공격) · 특수 보호 = 몬스터별 기본 + 비례로 추가 상승 (기준 전투력 150이 늘 때마다 +1)
+  //   특수 보호 1 = 받는 피해 15를 막음 (일반 보호 1 = 피해 1의 15배) — 한 대 맞을 때마다 (방어력 계산 뒤) 특수 보호 × 15만큼 덜 아픔 · 최소 1
+  //     (특수 보호를 비율로 같이 올리면 아무리 세져도 못 뚫는 몬스터가 생겨서, 추가분은 '기준 전투력마다 +1'로 오르게 함 — 세질수록 결국 더 아프게 때릴 수 있음)
+  const CAVE_SCALE = { ref: 150, spStep: 1 };
+  const SP_UNIT = 15;   // 특수 보호 1 = 피해 15
+  const SP_BASE = { firebat: 0, larva: 0, mtree: 2, pupa: 4, fskel: 4, octo: 6, fmage: 5, turtle: 6,
+    bskel: 8, centi: 8, imago: 8, lizard: 10, wknight: 10, cknight: 10, camel: 12, luna: 18, spino: 14, coal: 16, magbeast: 16, queen: 24, astra: 40 };   // 댓글에 없는 불개미는 0
+  const SP_EXTRA = { magGuard: 22, queenMax: 30 };   // 마그마 괴수 강철 방어 중 22 · 헤드노바 패거리 오라 — 주변 불개미 2마리마다 +1 (최대 12마리 → 30)
+  const caveScale = { k: 1 };
+  function caveK() { return Math.max(1, baseCP() / CAVE_SCALE.ref); }
+  function caveSpAdd(k) { return Math.floor((k - 1) * CAVE_SCALE.spStep + 1e-9); }
+  function spBaseOf(d, m) {
+    if (d.zone !== 'cave') return 0;
+    let s = SP_BASE[d.id] || 0;
+    if (m && d.id === 'magbeast' && m.state === 'mguard') s = SP_EXTRA.magGuard;
+    if (m && d.id === 'queen') s = Math.min(SP_EXTRA.queenMax, s + Math.floor((m.ants || 0) / 2));
+    return s;
+  }
+  function spOf(m) { return m.def.zone === 'cave' ? spBaseOf(m.def, m) + caveSpAdd(caveScale.k) : 0; }
+  // 동굴 몬스터 체력: 처음 체력(댓글 값)을 기억해 두고 × k
+  function caveScaleMon(m, k) {
+    if (m.hpBase === undefined) m.hpBase = m.maxHp;
+    const mx = m.hpBase * k;
+    if (Math.abs(mx - m.maxHp) < 1e-6) return;
+    m.hp = m.hp / m.maxHp * mx; m.maxHp = mx;
+  }
+  function syncCaveScale() {
+    if (!cave.in) return;
+    const k = caveK();
+    caveScale.k = k;
+    for (const m of monsters) if (m.def.zone === 'cave' && !m.dead) caveScaleMon(m, k);
+  }
+  // 특수 보호로 막힌 걸 알려 줌 (몬스터마다 0.6초에 한 번)
+  function spFx(m, blocked) {
+    if (m.spT > play.t) return;
+    m.spT = play.t + 0.6;
+    floats.push({ x: m.x + (xrng() - 0.5) * 16, y: m.y - m.r - 34, t: 0, text: '특수 보호 -' + Math.round(blocked), color: '190,205,230' });
+  }
+
+  // ===== 댓글: 보스전에서 쓰러지면 보스 체력 초기화 — 헤드노바 · 아스트레온 체력이 최대치로 (죽고 다시 들어가는 꼼수 차단) =====
+  //   쓰러지는 순간 + 바깥 세계로 옮겨진 뒤에 한 번 더 (동굴 안 · 바깥 세계에 따로 보관 중인 동굴 목록 모두)
+  //   체력에 따라 생기는 아스트레온 광폭화(받는 피해 절반)도 처음으로
+  function resetCaveBosses() {
+    const lists = [monsters];
+    if (cave.inside && cave.inside.monsters) lists.push(cave.inside.monsters);
+    let n = 0;
+    for (const L of lists) for (const m of L) {
+      if (m.dead || (m.def.id !== 'queen' && m.def.id !== 'astra')) continue;
+      if (m.hp < m.maxHp) n++;
+      m.hp = m.maxHp;
+      if (m.def.id === 'astra') { m.rage2 = false; m.dmgMul = 1; }
+    }
+    return n;
+  }
+
+  // ===== 댓글: 새 아이템 — 화염 박쥐 · 스켈레톤 · 문어 · 지네 · 동굴 괴물 나무 드롭 / 음식 · 던지는 폭탄 / 가공 · 요리 =====
+  const xrng = mulberry((Date.now() ^ 0x5bd1e995) >>> 0);   // 새 기능의 무작위는 따로 굴림 (바깥 세계의 무작위 순서가 예전과 똑같이 흘러가게)
+  const TREE_FRUITS = ['firefruit', 'gapple', 'warmfruit', 'warmbanana'];   // 동굴 괴물 나무에 열리는 열매 4종 (+ 폭탄꽃 1송이)
+  const BAG_ORDER = ['tako_spicy', 'tako_sweet', 'tako_cheese', 'gapple', 'firefruit_c', 'firefruit', 'warmfruit', 'warmbanana',
+    'bombflower', 'firebomb', 'batwing', 'ember', 'firebone', 'bonedust', 'blacksword', 'centishell', 'bombseed'];
+  // 음식: 배고픔 수치가 없는 게임이라 '배고픔 체력 회복'은 체력 회복 (최대 체력의 25% · 치즈맛은 대량 50%)
+  const FOOD = { buffT: 20, warmT: 30, heal: 0.25, bigHeal: 0.5, appleHp: 200, fireAtk: 0.15 };
+  const BOMB = { fly: 0.55, maxR: 7, aimR: 4,
+    bombflower: { R: 3, mul: 3, color: '255,90,110', name: '폭탄꽃' },
+    firebomb:   { R: 2, mul: 2, color: '255,140,40', name: '소형 화염 폭탄' } };   // 터지는 반경(칸) · 대미지 = 내 전투력 × mul
+  const CRAFT2 = { firebomb: { ember: 3 }, bonedust: { firebone: 1, out: 2 } };   // 작은 불씨 가루 3개 → 소형 화염 폭탄 1개 · 화염의 뼈다귀 1개 → 화염 뼛가루 2개
+  const SEED = { every: 20, p: 0.4 };   // 맵을 20칸 걸을 때마다 40% 확률로 폭탄꽃 씨앗
+  const WING = { spd: 0.25, need: 10 };   // 날개 부츠: 이동 속도 +25% · 불타는 박쥐 날개 10개
+  function matAdd(id, n) {
+    const m = MATS[id], before = inv.mats[id];
+    inv.mats[id] = m.cap ? Math.min(m.cap, before + n) : before + n;
+    return inv.mats[id] - before;
+  }
+  function fmtN(n) { return n.toLocaleString('ko-KR'); }
+
+  // ----- 음식 버프 (같은 음식 버프는 시간만 다시 · 다른 음식끼리는 더해짐) -----
+  const buffs = [];
+  const bonusHp = { v: 0, t: 0 };   // 황금 사과 — 잠깐 늘어난 체력 (먼저 깎임)
+  const BUFF_TXT = { atk: '공격력', spd: '이동 속도', def: '방어력' };
+  function addBuff(key, kind, v, t) {
+    const b = buffs.find(o => o.key === key);
+    if (b) { b.t = t; b.v = v; } else buffs.push({ key, kind, v, t });
+    if (kind === 'spd') recalcStats();
+  }
+  function buffSum(kind) { let s = 0; for (const b of buffs) if (b.kind === kind) s += b.v; return s; }
+  function foodAtkMul() { return 1 + buffSum('atk'); }
+  function foodSpd() { return buffSum('spd'); }
+  function foodDefMul() { return 1 + buffSum('def'); }
+  function isWarm() { return buffs.some(b => b.kind === 'warm'); }
+  function bootsSpd() { return equip.boots && equip.boots.wing ? WING.spd : 0; }
+  function updateBuffs(dt) {
+    let spd = false;
+    for (let i = buffs.length - 1; i >= 0; i--) {
+      buffs[i].t -= dt;
+      if (buffs[i].t <= 0) { if (buffs[i].kind === 'spd') spd = true; buffs.splice(i, 1); }
+    }
+    if (spd) recalcStats();
+    if (bonusHp.t > 0) { bonusHp.t -= dt; if (bonusHp.t <= 0) { bonusHp.t = 0; bonusHp.v = 0; } }
+  }
+  function clearBuffs() { const spd = buffs.some(b => b.kind === 'spd'); buffs.length = 0; bonusHp.v = bonusHp.t = 0; if (spd) recalcStats(); }
+  function healPlayer(pct) {
+    const a = Math.min(player.maxHp - player.hp, Math.round(player.maxHp * pct));
+    player.hp += a;
+    return a;
+  }
+  // 먹기 — 돌려주는 글은 메뉴 아래쪽 알림
+  function eatFood(id) {
+    const T = FOOD.buffT;
+    if (id === 'tako_spicy') { const a = healPlayer(FOOD.heal); addBuff('tako_atk', 'atk', 0.2, T); return '매콤! 체력 +' + a + ' · 공격력 +20% (20초)'; }
+    if (id === 'tako_sweet') { const a = healPlayer(FOOD.heal); addBuff('tako_spd', 'spd', 0.2, T); return '달콤! 체력 +' + a + ' · 이동 속도 +20% (20초)'; }
+    if (id === 'tako_cheese') { const a = healPlayer(FOOD.bigHeal); addBuff('tako_def', 'def', 0.2, T); return '치즈 듬뿍! 체력 +' + a + ' · 방어력 +20% (20초)'; }
+    if (id === 'gapple') { bonusHp.v = FOOD.appleHp; bonusHp.t = T; addBuff('apple_atk', 'atk', 0.25, T); return '황금 사과! 체력 +200 · 공격력 +25% (20초)'; }
+    if (id === 'firefruit_c') { addBuff('warm', 'warm', 1, FOOD.warmT); addBuff('fruit_atk', 'atk', FOOD.fireAtk, T); return '화끈! 체온이 높아짐 · 공격력 +15% (20초)'; }
+    if (id === 'warmfruit') { addBuff('warm', 'warm', 1, FOOD.warmT); return '매워! 몸이 따뜻해짐 (30초)'; }
+    if (id === 'warmbanana') { addBuff('warm', 'warm', 1, FOOD.warmT); return '몸이 따뜻해짐 (30초)'; }
+    return null;
+  }
+  // 소지품에서 고른 아이템의 할 일
+  function bagAction(id) {
+    const m = MATS[id];
+    if (m.use === 'eat') return { label: '먹기', ok: inv.mats[id] > 0, go: () => {
+      inv.mats[id]--;
+      const t = eatFood(id);
+      floats.push({ x: player.x, y: player.y - player.r - 40, t: 0, text: '냠!', color: '255,214,140' });
+      menu.fx = 1; menuMsg(t, '255,214,140');
+    } };
+    if (m.use === 'cook') return { label: '요리하기', ok: inv.mats[id] > 0, go: () => {
+      inv.mats[id]--; matAdd('firefruit_c', 1); menu.fx = 1;
+      menuMsg('요리 완료! 구운 화염의 열매 (먹으면 체온 · 공격력 ↑)', '255,170,90');
+    } };
+    if (m.use === 'throw') return { label: '던지기 (F)', ok: inv.mats[id] > 0, go: () => { throwSel.id = id; closeMenu(); throwBomb(id); } };
+    if (id === 'ember') return { label: '소형 화염 폭탄 만들기 (3개)', ok: inv.mats.ember >= CRAFT2.firebomb.ember, go: () => {
+      inv.mats.ember -= CRAFT2.firebomb.ember; matAdd('firebomb', 1); menu.fx = 1;
+      menuMsg('제작 완료! 소형 화염 폭탄 (던지기 F)', '120,230,140');
+    } };
+    if (id === 'firebone') return { label: '화염 뼛가루로 가공', ok: inv.mats.firebone >= 1, go: () => {
+      inv.mats.firebone--; matAdd('bonedust', CRAFT2.bonedust.out); menu.fx = 1;
+      menuMsg('가공 완료! 화염 뼛가루 +' + CRAFT2.bonedust.out, '120,230,140');
+    } };
+    if (id === 'batwing') return { label: '대장간에서 부츠 강화', ok: true, go: () => { menu.tab = 'forge'; menu.sub = 'lava'; menu.lc = LAVA_RECIPES.findIndex(r => r.kind === 'up'); } };
+    return null;
+  }
+
+  // ----- 던지기 (폭탄꽃 · 소형 화염 폭탄) — PC는 F, 폰은 화면 버튼 · 조준 중인 적(없으면 가장 가까운 적, 없으면 바라보는 쪽)에게 던짐 -----
+  const pbombs = [];
+  const throwSel = { id: 'bombflower', fx: 0 };
+  function hasThrow() { return inv.mats.bombflower > 0 || inv.mats.firebomb > 0; }
+  function curThrow() {
+    if (inv.mats[throwSel.id] > 0) return throwSel.id;
+    return inv.mats.bombflower > 0 ? 'bombflower' : inv.mats.firebomb > 0 ? 'firebomb' : throwSel.id;
+  }
+  function throwBomb(id) {
+    id = id || curThrow();
+    if (!(inv.mats[id] > 0) || trans.active) return false;
+    let tx, ty, best = aim.target && !aim.target.dead && !aim.target.hidden ? aim.target : null;
+    if (!best) {
+      let bd = BOMB.maxR * TILE;
+      for (const m of monsters) { if (m.dead || m.hidden || m.air) continue; const d = Math.hypot(m.x - player.x, m.y - player.y); if (d < bd) { bd = d; best = m; } }
+    }
+    if (best && Math.hypot(best.x - player.x, best.y - player.y) < BOMB.maxR * TILE) { tx = best.x; ty = best.y; }
+    else { tx = player.x + player.dirX * BOMB.aimR * TILE; ty = player.y + player.dirY * BOMB.aimR * TILE; }
+    if (cave.in) { const a = Math.atan2(ty - player.y, tx - player.x), d = Math.hypot(tx - player.x, ty - player.y); const r = Math.min(d, Math.max(0, caveRay(player.x, player.y, a, d) - 8)); tx = player.x + Math.cos(a) * r; ty = player.y + Math.sin(a) * r; }
+    tx = Math.max(10, Math.min(WORLD.w - 10, tx)); ty = Math.max(10, Math.min(WORLD.h - 10, ty));
+    inv.mats[id]--;
+    throwSel.id = id; throwSel.fx = 1;
+    pbombs.push({ id, x0: player.x, y0: player.y - 20, tx, ty, t: 0, T: BOMB.fly, H: 90 });
+    return true;
+  }
+  function updatePBombs(dt) {
+    throwSel.fx = Math.max(0, throwSel.fx - dt * 3);
+    for (let i = pbombs.length - 1; i >= 0; i--) {
+      const b = pbombs[i];
+      b.t += dt;
+      if (b.t < b.T) continue;
+      pbombs.splice(i, 1);
+      const B = BOMB[b.id], R = B.R * TILE, dmg = effectiveCP() * B.mul;
+      cfx.push({ kind: 'boom', x: b.tx, y: b.ty, R, t: 0, T: 0.6, color: B.color });
+      poofs.push({ x: b.tx, y: b.ty, t: 0 });
+      floats.push({ x: b.tx, y: b.ty - 30, t: 0, text: '펑!', color: B.color });
+      for (const m of monsters.slice()) {
+        if (m.dead || m.hidden || m.air) continue;
+        if (Math.hypot(m.x - b.tx, m.y - b.ty) <= R + m.r) damageMonster(m, dmg, m.x - b.tx, m.y - b.ty);
+      }
+      crackHitArea(b.tx, b.ty, R);   // 금 간 벽도 맞음
+    }
+  }
+
+  // ----- 동굴 괴물 나무: 열매 4종 + 폭탄꽃 · 때리면 가끔 떨어짐(수확) · 처치하면 남은 것 모두 · 전투 중 폭탄꽃을 집어 던짐 -----
+  const TREE2 = { shake: 0.25, throwR: 6, throwMin: 1.2, wind: 0.5, fly: 0.9, R: 1.3, mul: 1.5, cd: 5, regrow: 6 };
+  function treeSync(m) { m.fruit = m.fruits.length; }
+  function treeDrop(m, id) {
+    dropLoot(m.x, m.y - m.r * 0.5, 'mat', id);
+    if (id === 'firefruit') {   // 화염의 열매 — 떨어지며 터져서 뜨거운 열기
+      cfx.push({ kind: 'boom', x: m.x, y: m.y, R: TILE * 0.9, t: 0, T: 0.5, color: '255,120,40' });
+      floats.push({ x: m.x, y: m.y - m.r - 44, t: 0, text: '뜨거운 열기!', color: '255,140,60' });
+    }
+  }
+  function treeShake(m) {   // 수확: 맞을 때마다 25% 확률로 하나가 떨어짐
+    const pool = m.fruits.slice();
+    if (m.bomb > 0) pool.push('bombflower');
+    if (!pool.length || xrng() >= TREE2.shake) return;
+    const id = pool[Math.floor(xrng() * pool.length)];
+    if (id === 'bombflower') { m.bomb = 0; m.regrow = TREE2.regrow; }
+    else { m.fruits.splice(m.fruits.indexOf(id), 1); treeSync(m); }
+    treeDrop(m, id);
+    floats.push({ x: m.x, y: m.y - m.r - 26, t: 0, text: '수확!', color: '150,230,120' });
+  }
+  function treeAllDrop(m) {
+    for (const id of m.fruits) treeDrop(m, id);
+    if (m.bomb > 0) dropLoot(m.x, m.y, 'mat', 'bombflower');
+  }
+  function treeEaten(m) {   // 괴물 도마뱀이 따 먹음 (열매만)
+    if (!m.fruits.length) return false;
+    m.fruits.splice(Math.floor(xrng() * m.fruits.length), 1); treeSync(m);
+    return true;
+  }
+  function treeThrow(m, dt, pd, edge, frozen) {   // true = 이번 프레임은 여기서 다 함
+    if (m.state === 'tthrow') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, player.x - m.x);
+      if (m.st >= TREE2.wind) {
+        lobLaunch(m.x, m.y - m.r, player.x, player.y, TREE2.fly, TREE2.R * TILE, atkOf(m) * TREE2.mul, 'bomb', false);
+        m.bomb = 0; m.regrow = TREE2.regrow; m.cdB = TREE2.cd; m.state = 'wander';
+      }
+      return true;
+    }
+    if (m.state === 'wander' && !frozen && m.bomb > 0 && m.cdB <= 0 && edge > TREE2.throwMin * TILE && pd < TREE2.throwR * TILE) {
+      m.state = 'tthrow'; m.st = 0;
+      floats.push({ x: m.x, y: m.y - m.r - 60, t: 0, text: '폭탄꽃 투척!', color: '255,110,130' });
+      return true;
+    }
+    return false;
+  }
+  function treeTick(m, dt) {
+    m.cdB = (m.cdB || 0) - dt;
+    if (!(m.bomb > 0)) { m.regrow -= dt; if (m.regrow <= 0) m.bomb = 1; }
+  }
+
+  // ----- 맵을 걸어 다니면 폭탄꽃 씨앗 (20칸마다 40%) -----
+  const seedWalk = { d: 0 };
+  function updateSeedWalk(dist) {
+    seedWalk.d += dist;
+    while (seedWalk.d >= SEED.every * TILE) {
+      seedWalk.d -= SEED.every * TILE;
+      if (xrng() < SEED.p) { matAdd('bombseed', 1); floats.push({ x: player.x, y: player.y - player.r - 30, t: 0, text: '+폭탄꽃 씨앗', color: '200,160,110' }); }
+    }
+  }
+
+  // ----- 날개 부츠: 용암 부츠 + 불타는 박쥐 날개 (대장간 › 용암) — 방어력 · 강화 수치 그대로 + 이동 속도 +25% -----
+  function wingTarget() {
+    if (equip.boots && equip.boots.set === 'lava' && !equip.boots.wing) return equip.boots;
+    return inv.armors.find(a => a.slot === 'boots' && a.set === 'lava' && !a.wing) || null;
+  }
+
   // ===== 그리기 =====
   function cullOut(sx, sy, m) { return sx < -m || sy < -m || sx > W + m || sy > H + m; }
   // 동굴 바닥 위: 최심부 별빛 문양 · 금 간 벽
@@ -5887,6 +6236,9 @@
       } else if (l.kind === 'coal') {
         ctx.fillStyle = 'rgba(255,120,40,0.35)'; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#26202e'; ctx.fillRect(Math.round(x - 7), Math.round(y - 6), 14, 12); ctx.fillStyle = PAL.R; ctx.fillRect(Math.round(x - 2), Math.round(y - 1), 4, 3); ctx.fillStyle = PAL.y; ctx.fillRect(Math.round(x + 2), Math.round(y - 4), 2, 2);
+      } else if (l.kind === 'bomb') {   // 댓글: 동굴 괴물 나무가 던진 폭탄꽃 (빙글빙글)
+        const ic = iconCv('bombflower');
+        ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(l.t * 9); ctx.drawImage(ic, -ic.width, -ic.height, ic.width * 2, ic.height * 2); ctx.restore();
       } else drawRock(x, y, 11);
     }
     for (const e of erupts) if (e.t >= e.wind) {   // 바닥에서 솟구치는 마그마와 바위
@@ -6036,9 +6388,11 @@
     const isBagKey = e.code === 'KeyI' || e.key === 'i' || e.key === 'I' || e.key === 'ㅑ';
     const isDexKey = e.code === 'KeyB' || e.key === 'b' || e.key === 'B' || e.key === 'ㅠ';
     const isSkillKey = e.code === 'KeyQ' || e.key === 'q' || e.key === 'Q' || e.key === 'ㅂ';
+    const isItemKey = e.code === 'KeyC' || e.key === 'c' || e.key === 'C' || e.key === 'ㅊ';   // 댓글: 소지품
+    const isThrowKey = e.code === 'KeyF' || e.key === 'f' || e.key === 'F' || e.key === 'ㄹ';   // 댓글: 던지기
     if (menu.open) {
       // 메뉴: E·I·B로 탭 바로 가기(같은 탭이면 닫기), Tab으로 다음 탭, Esc로 닫기
-      const tabKey = isShopKey ? 'forge' : isBagKey ? 'equip' : isDexKey ? 'dex' : null;
+      const tabKey = isShopKey ? 'forge' : isBagKey ? 'equip' : isDexKey ? 'dex' : isItemKey ? 'bag' : null;
       if (!e.repeat && e.key === 'Escape') closeMenu();
       else if (!e.repeat && tabKey) { if (menu.tab === tabKey) closeMenu(); else menu.tab = tabKey; }
       else if (!e.repeat && e.key === 'Tab') { const i = MENU_TABS.findIndex(t => t.key === menu.tab); menu.tab = MENU_TABS[(i + 1) % MENU_TABS.length].key; }
@@ -6057,6 +6411,8 @@
     if (isShopKey && !e.repeat) { openMenu('forge'); e.preventDefault(); return; }
     if (isBagKey && !e.repeat) { openMenu('equip'); e.preventDefault(); return; }
     if (isDexKey && !e.repeat) { openMenu('dex'); e.preventDefault(); return; }
+    if (isItemKey && !e.repeat) { openMenu('bag'); e.preventDefault(); return; }   // 댓글: 소지품
+    if (isThrowKey) { if (!e.repeat) throwBomb(); e.preventDefault(); return; }   // 댓글: 던지기
     if (isSkillKey) { if (!e.repeat) useSkill(); e.preventDefault(); return; }
     const isNukeKey = e.code === 'KeyX' || e.key === 'x' || e.key === 'X' || e.key === 'ㅌ';   // 댓글: 세상 파괴탄
     if (isNukeKey) { if (!e.repeat) fireNuke(); e.preventDefault(); return; }
@@ -6153,6 +6509,11 @@
       e.preventDefault();
       return;
     }
+    if (onThrowBtn(e.clientX, e.clientY)) {   // 댓글: 던지기 버튼
+      throwBomb();
+      e.preventDefault();
+      return;
+    }
     if (onSkillBtn(e.clientX, e.clientY)) {
       useSkill();
       e.preventDefault();
@@ -6240,6 +6601,7 @@
     } else if (player.moving) {
       player.x += inp.x * player.speed * dt;
       player.y += inp.y * player.speed * dt;
+      updateSeedWalk(mag * player.speed * dt);   // 댓글: 맵을 돌아다니면 폭탄꽃 씨앗
       player.dirX = inp.x / mag;
       player.dirY = inp.y / mag;
       player.walkTime += dt * (6 + 6 * mag);
@@ -6281,6 +6643,8 @@
     skill.cd = Math.max(0, skill.cd - dt);
     skill.focusT = Math.max(0, skill.focusT - dt);
     updateFever(dt);   // 댓글: 피버타임 남은 시간
+    updateBuffs(dt);   // 댓글: 음식 버프 · 황금 사과 체력
+    updatePBombs(dt);   // 댓글: 던진 폭탄꽃 · 소형 화염 폭탄
     skill.fx = Math.max(0, skill.fx - dt * 3);
     weapon.fx = Math.max(0, weapon.fx - dt * 1.2);
 
@@ -6292,6 +6656,7 @@
     if (cave.in || !nukeCalm()) spawner.t += dt;   // 댓글: 세상 파괴 — 터지고 3초 동안은 새 적이 나오지 않음
     while (spawner.t >= 1) { spawner.t -= 1; if (cave.in) caveSpawnRoll(); else spawnRoll(); }   // 댓글: 용암 동굴에서는 동굴 몬스터만
     syncMonsterScale();   // 내 전투력·최대 체력이 바뀌면 보통 적도 따라 바뀜
+    syncCaveScale();   // 댓글: 용암 동굴 몬스터 · 보스도 내 전투력에 비례
     warn.t = Math.max(0, warn.t - dt);
     banner.t = Math.max(0, banner.t - dt);
 
@@ -6435,6 +6800,7 @@
       m.skCd = Math.max(0, m.skCd - dt);
       if (m.buffT > 0) m.buffT -= dt;
       if (m.slamFx) m.slamFx = Math.max(0, m.slamFx - dt * 2.5);
+      if (m.clawFx > 0) m.clawFx = Math.max(0, m.clawFx - dt);   // 댓글: 좀비 할퀸 자국
       if (m.wet > 0) m.wet = Math.max(0, m.wet - dt);   // 댓글: 물총 젖음 남은 시간
       if (m.brn > 0) monsterBurnTick(m, dt);              // 댓글: 용암 검 · 용암 활 화상
       const frozen = m.frz > 0;                          // 댓글: 얼음 활 빙결 — 이번 프레임은 움직이지 않음
@@ -6831,7 +7197,8 @@
     if (q === 3) drawGun(q, sx, feet);   // 위를 보면 총이 몸 뒤
     drawPx(playerFrame(), sx, feet, flip);
     if (q !== 3) drawGun(q, sx, feet);
-    // 댓글: 화염 곤충 독 중: 몸 주위 초록 빛
+    drawWarmGlow(sx, sy);   // 댓글: 몸이 따뜻함 (따끈따끈한 열매 · 바나나 · 구운 화염의 열매)
+    // 댓글: 화염 곤충 독 · 좀비 감염 중: 몸 주위 초록 빛
     if (poison.n > 0) {
       ctx.fillStyle = `rgba(140,220,70,${0.2 + 0.1 * Math.sin(performance.now() / 70)})`;
       ctx.beginPath(); ctx.arc(sx, sy - 6, player.r + 6, 0, Math.PI * 2); ctx.fill();
@@ -6856,6 +7223,7 @@
     }
     if (bow.on && equip.weapon.def.kind === 'bow') drawBowCharge(sx, feet);   // 댓글: 용암 활 장전 막대
     drawPstat(sx, feet);   // 댓글: 묶임 · 휘청거림 · 공격력 감소
+    drawFoodBuffs(sx, feet);   // 댓글: 음식 버프
     // 무기 업그레이드 순간 빛나는 고리
     if (weapon.fx > 0) {
       const k = 1 - weapon.fx;
@@ -6895,11 +7263,12 @@
   function drawMonsterBody(m) {
     const sx = m.x - cam.x, sy = m.y - cam.y;
     let ox = 0, oy = 0;
-    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash' || CAVE_SHAKE.has(m.state) || NEW_SHAKE.has(m.state)) {
+    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash' || m.state === 'scratch' || CAVE_SHAKE.has(m.state) || NEW_SHAKE.has(m.state)) {
       ox = (Math.random() - 0.5) * 3; oy = (Math.random() - 0.5) * 3;
       if (m.state === 'gslam') oy -= 10 * Math.min(1, m.st / GOLEM.wind);   // 댓글: 용암 골렘 — 내리찍기 전에 몸을 들어 올림
       if (m.state === 'fsmash') oy -= 12 * Math.min(1, m.st / FSMASH.wind);   // 댓글: 메가 마그마 골렘 — 파이어 스매쉬 전에 몸을 들어 올림
       if (m.state === 'windup') { const wt = m.windT || ATK.windup; ox -= m.ax * 4 * (m.st / wt); oy -= m.ay * 4 * (m.st / wt); }
+      if (m.state === 'scratch') { const k = Math.min(1, m.st / SK.scratch.wind); ox -= m.ax * 6 * k; oy -= m.ay * 6 * k + 3 * k; }   // 댓글: 좀비 할퀴기 — 손톱을 치켜들며 몸을 젖힘
       if (m.state === 'jWind') oy += 6 * Math.min(1, m.st / LIZ.jWind);   // 댓글: 괴물 도마뱀 — 뛰기 전에 웅크림
     } else if (m.state === 'attack') { ox = m.ax * 10; oy = m.ay * 10; }
     else if (m.state === 'leap') oy = -Math.sin(Math.PI * Math.min(1, m.st / SK.leap.dur)) * 44;   // 슬라임 점프
@@ -7671,6 +8040,7 @@
       if (CAVE_TELE.has(m.state)) { drawCaveTele(m); continue; }   // 댓글: 용암 동굴 몬스터 예고
       if (NEW_TELE.has(m.state)) { drawNewTele(m); continue; }   // 댓글: 신규 몬스터 · 보스 예고
       if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'leap' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash') { drawRangedTele(m); continue; }
+      if (m.state === 'scratch') { drawScratchTele(m); continue; }   // 댓글: 좀비 할퀴기 예고
       if (m.state !== 'windup' && m.state !== 'attack') continue;
       const hb = hitboxOf(m);
       const sx = hb.x - cam.x, sy = hb.y - cam.y;
@@ -7694,6 +8064,52 @@
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(sx, sy, hb.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
+      ctx.restore();
+    }
+  }
+
+  // ===== 댓글: 좀비 할퀴기 — 예고(초록 원이 차오르고 손톱 자국 3줄이 길어짐) · 할퀸 순간 손톱 자국 =====
+  const CLAW_T = 0.35;   // 할퀸 자국이 남는 시간(초)
+  function clawLines(sx, sy, r, a, k, color, w) {
+    const d = a + Math.PI / 2 + 0.6, ux = Math.cos(d), uy = Math.sin(d), nx = -uy, ny = ux, L = r * 0.85 * k;
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+    for (let i = -1; i <= 1; i++) {
+      const cx = sx + nx * i * r * 0.42, cy = sy + ny * i * r * 0.42;
+      ctx.beginPath(); ctx.moveTo(cx - ux * L, cy - uy * L); ctx.lineTo(cx + ux * L, cy + uy * L); ctx.stroke();
+    }
+  }
+  function drawScratchTele(m) {
+    const hb = hitboxOf(m), sx = hb.x - cam.x, sy = hb.y - cam.y;
+    if (sx < -80 || sy < -80 || sx > W + 80 || sy > H + 80) return;
+    const k = Math.min(1, m.st / SK.scratch.wind), c = SK.scratch.color;
+    ctx.save();
+    ctx.fillStyle = `rgba(${c},0.2)`;
+    ctx.beginPath(); ctx.arc(sx, sy, hb.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(${c},0.5)`;
+    ctx.beginPath(); ctx.arc(sx, sy, hb.r * k, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,80,70,0.9)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(sx, sy, hb.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  function drawClawFx() {
+    for (const m of monsters) {
+      if (m.state === 'scratch') {
+        // 예고 중: 할퀼 자리에 손톱 자국 3줄이 점점 길어짐 (캐릭터 위에 그려서 겹쳐도 보이게)
+        const hb = hitboxOf(m), sx = hb.x - cam.x, sy = hb.y - cam.y, k = Math.min(1, m.st / SK.scratch.wind);
+        if (sx < -80 || sy < -80 || sx > W + 80 || sy > H + 80) continue;
+        ctx.save();
+        clawLines(sx, sy, hb.r, Math.atan2(m.ay, m.ax), k, `rgba(90,0,0,${0.35 + 0.4 * k})`, 4);
+        clawLines(sx, sy, hb.r, Math.atan2(m.ay, m.ax), k, `rgba(255,80,70,${0.45 + 0.5 * k})`, 2);
+        ctx.restore();
+        continue;
+      }
+      if (!(m.clawFx > 0)) continue;
+      const sx = m.clawX - cam.x, sy = m.clawY - cam.y;
+      if (sx < -80 || sy < -80 || sx > W + 80 || sy > H + 80) continue;
+      const a = m.clawFx / CLAW_T, r = (m.hbR || ATK.hbR) * 1.15;
+      ctx.save();
+      clawLines(sx, sy, r, m.clawA, 1, `rgba(255,255,255,${0.9 * a})`, 6);
+      clawLines(sx, sy, r, m.clawA, 1, `rgba(${SK.scratch.color},${a})`, 3);
       ctx.restore();
     }
   }
@@ -8153,9 +8569,9 @@
   }
 
   // ===== 메뉴: 장비 · 대장간(강화/제작) · 적 도감 — 열려 있는 동안 게임은 멈춤 =====
-  const MENU_TABS = [{ key: 'equip', name: '장비', hot: 'I' }, { key: 'forge', name: '대장간', hot: 'E' }, { key: 'dex', name: '도감', hot: 'B' }];
+  const MENU_TABS = [{ key: 'equip', name: '장비', hot: 'I' }, { key: 'bag', name: '소지품', hot: 'C' }, { key: 'forge', name: '대장간', hot: 'E' }, { key: 'dex', name: '도감', hot: 'B' }];   // 댓글: 소지품 탭
   const ENH_SLOTS = [{ key: 'weapon', name: '무기' }, { key: 'helmet', name: '투구' }, { key: 'armor', name: '갑옷' }, { key: 'pants', name: '바지' }, { key: 'boots', name: '부츠' }];   // 댓글: 부츠 칸
-  const menu = { open: false, tab: 'equip', sub: 'enh', openT: 0, sel: 0, page: 0, perPage: 18, cols: 6, enh: 0, cs: 0, cg: 0, dexSel: 0, lc: 0, dexPage: 0,
+  const menu = { open: false, tab: 'equip', sub: 'enh', openT: 0, sel: 0, page: 0, perPage: 18, cols: 6, enh: 0, cs: 0, cg: 0, dexSel: 0, lc: 0, dexPage: 0, bs: 0, bcols: 5,
     msg: '', msgColor: '255,255,255', msgT: 0, fx: 0, shake: 0 };
   let menuHits = [];
   function menuHit(r, fn) { menuHits.push({ r, fn }); }
@@ -8223,19 +8639,21 @@
     return false;
   }
   // ----- 댓글: 용암 제작 (용암 광물 조각 · 단단한 나뭇가지 — 골드는 들지 않음 · Lv.10부터) -----
-  function lavaName(r) { return r.kind === 'arm' ? LAVA_ARMOR[r.key].name : WPN[r.key].name; }
-  function lavaIcon(r) { return r.kind === 'arm' ? LAVA_ARMOR[r.key].icon : WPN[r.key].icon; }
+  function lavaName(r) { return r.kind === 'up' ? '불타는 날개 부츠' : r.kind === 'arm' ? LAVA_ARMOR[r.key].name : WPN[r.key].name; }
+  function lavaIcon(r) { return r.kind === 'up' ? 'wing_boots' : r.kind === 'arm' ? LAVA_ARMOR[r.key].icon : WPN[r.key].icon; }
   function lavaCheck(i) {
     const r = LAVA_RECIPES[i], lack = [];
     for (const k in r.need) if (inv.mats[k] < r.need[k]) lack.push(k);
     const lvOk = gradeReqOk(r.grade ?? LAVA_GRADE);   // 댓글: 쌍월의 성운검은 Mythic (Lv.30)
-    return { r, lack, lvOk, ok: !lack.length && lvOk };
+    const tgt = r.kind === 'up' ? wingTarget() : null;   // 댓글: 날개 부츠 — 강화할 용암 부츠가 있어야 함
+    return { r, lack, lvOk, tgt, ok: !lack.length && lvOk && (r.kind !== 'up' || !!tgt) };
   }
   function doLavaCraft() {
     const c = lavaCheck(menu.lc), r = c.r;
     if (!c.ok) { menu.shake = 1; return; }
     for (const k in r.need) inv.mats[k] -= r.need[k];
     menu.fx = 1;
+    if (r.kind === 'up') { c.tgt.wing = true; recalcStats(); menuMsg('강화 완료! 불타는 날개 부츠 +' + c.tgt.lv + ' (이동 속도 +25%)', '120,230,140'); return; }   // 댓글: 날개 부츠
     if (r.kind === 'wpn') { addWeapon(WPN[r.key]); menuMsg('제작 완료! ' + WPN[r.key].name + ' (가방에 넣음 · 장비에서 장착)', '120,230,140'); return; }
     const was = fireImmune(), it = addArmor(r.key, LAVA_GRADE, 'lava'), auto = !equip[it.slot];
     if (auto) { equip[it.slot] = it; recalcStats(); }   // 그 칸이 비어 있으면 바로 장착 (예전 제작과 같음)
@@ -8266,7 +8684,7 @@
     menuHits = [];
     ctx.fillStyle = '#0d0f15';
     ctx.fillRect(0, 0, W, H);
-    const pad = 12, top = safeTop + 10, tw = (W - pad * 2 - 12) / 3;
+    const pad = 12, top = safeTop + 10, tw = (W - pad * 2 - 6 * (MENU_TABS.length - 1)) / MENU_TABS.length;   // 댓글: 소지품 탭이 생겨 네 칸
     MENU_TABS.forEach((t, i) => {
       mbtn({ x: pad + i * (tw + 6), y: top, w: tw, h: 38 }, t.name + ' (' + t.hot + ')', menu.tab === t.key, true, () => { menu.tab = t.key; });
     });
@@ -8277,6 +8695,7 @@
     const y0 = gy + 26;
     if (menu.tab === 'equip') drawEquipTab(y0);
     else if (menu.tab === 'forge') drawForgeTab(y0);
+    else if (menu.tab === 'bag') drawBagTab(y0);   // 댓글: 소지품
     else drawDexTab(y0);
     if (menu.msgT > 0) {
       ctx.globalAlpha = Math.min(1, menu.msgT / 0.3);
@@ -8304,7 +8723,7 @@
     }
     if (it.type === 'arm') {
       const out = [reqText(it) + ' · 방어력 ' + armorDefIt(it) + '  (0강 ' + armorDef0It(it) + ', 10강 ' + armorDef0It(it) * 3 + ')'];
-      if (it.set) out.push('', '풀세트(투구·흉갑·레깅스·부츠): 화염 완전 면역 — 지금 ' + EQUIP_ARMOR.filter(k => equip[k] && equip[k].set).length + '/4');   // 댓글: 용암 방어구
+      if (it.set) out.push(it.wing ? '날개: 이동 속도 +25%' : '', '풀세트(투구·흉갑·레깅스·부츠): 화염 완전 면역 — 지금 ' + EQUIP_ARMOR.filter(k => equip[k] && equip[k].set).length + '/4');   // 댓글: 용암 방어구 · 날개 부츠
       return out;
     }
     return [it.def.desc + '  ·  강화할 수 없음'];
@@ -8332,7 +8751,7 @@
     // 능력치
     let y = y0 + Math.max(112, 2 * (cell + 18)) + 14;
     const st = 'Lv.' + lv.n + ' · HP ' + player.hp + '/' + player.maxHp + ' · 방어 ' + totalDefense() + ' · 전투력 ' + fmtCP(weaponCP(equip.weapon.def, equip.weapon.lv)) +
-      ' · 이동 +' + Math.round(accSum('spd') * 100) + '% · 골드 +' + Math.round(goldBonus() * 100) + '%';
+      ' · 이동 +' + Math.round((accSum('spd') + bootsSpd()) * 100) + '% · 골드 +' + Math.round(goldBonus() * 100) + '%';   // 댓글: 날개 부츠
     fitText(st, W - pad * 2, 13, true);
     ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(st, pad, y);
     // 가방
@@ -8368,8 +8787,8 @@
     y += rows * (size + 6) + 4;
     // 재료
     mtext('재료', pad, y + 8, 13, 'rgba(255,255,255,0.8)');
-    const mw = Math.floor((W - pad * 2 - 34) / MAT_ORDER.length);
-    MAT_ORDER.forEach((k, i) => {
+    const mw = Math.floor((W - pad * 2 - 34) / MAT_ROW.length);   // 댓글: 새 아이템은 소지품 탭에
+    MAT_ROW.forEach((k, i) => {
       const x = pad + 34 + i * mw, m = MATS[k];
       iconBox(m.icon, m.grade, x, y - 6, Math.min(30, mw - 4));
       mtext(String(inv.mats[k]), x + Math.min(30, mw - 4) / 2, y + 34, 11, inv.mats[k] ? '#fff' : 'rgba(255,255,255,0.4)', 'center');
@@ -8491,7 +8910,7 @@
     const pad = 12, n = LAVA_RECIPES.length, gap = 5, cell = Math.min(52, Math.floor((W - pad * 2 - gap * (n - 1)) / n));
     const x0 = Math.round((W - (cell * n + gap * (n - 1))) / 2);
     mtext('방어구', x0, y + 6, 11, 'rgba(255,255,255,0.55)', 'left', false);
-    mtext('무기', x0 + 4 * (cell + gap), y + 6, 11, 'rgba(255,255,255,0.55)', 'left', false);
+    mtext('무기', x0 + LAVA_RECIPES.findIndex(r => r.kind === 'wpn') * (cell + gap), y + 6, 11, 'rgba(255,255,255,0.55)', 'left', false);   // 댓글: 부츠 강화 칸이 생겨 한 칸 뒤로
     y += 16;
     LAVA_RECIPES.forEach((r, i) => {
       const x = x0 + i * (cell + gap);
@@ -8506,7 +8925,10 @@
     ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, y + 1, W - pad * 2 - 2, boxH - 2);
     mtext(GRADES[rg].name + ' ' + lavaName(r), pad + 12, y + 20, 17, gc);
     let l1, l2;
-    if (r.kind === 'arm') {
+    if (r.kind === 'up') {   // 댓글: 날개 부츠
+      l1 = (c.tgt ? itemName(c.tgt) + ' +' + c.tgt.lv + ' (방어력 ' + armorDefIt(c.tgt) + ')' : '용암 부츠가 없어요 (먼저 제작)') + ' + 불타는 박쥐 날개';
+      l2 = '방어력 · 강화 수치 그대로 + 이동 속도 +25% · 풀세트 효과도 그대로';
+    } else if (r.kind === 'arm') {
       const d0 = LAVA_ARMOR[r.key].def;
       l1 = '방어력 ' + d0 + ' (10강 ' + d0 * 3 + ') · Lv.' + GRADE_REQ[LAVA_GRADE] + '부터 · ' + (r.key === 'boots' ? '부츠 칸' : ENH_SLOTS.find(s => s.key === r.key).name + ' 칸');
       l2 = '풀세트(4부위) 효과: 화염 완전 면역 · 지금 ' + EQUIP_ARMOR.filter(k => equip[k] && equip[k].set).length + '/4';
@@ -8515,7 +8937,7 @@
       l1 = KIND_NAME[d.kind] + ' · ' + (d.kind === 'bow' ? '최대 장전 ' + s[0] + ' · 치명타 ' + Math.round(s[0] * d.crit) : '공격력 ' + s[0]) + ' · 공속 ' + s[2] + '/초 · Lv.' + GRADE_REQ[rg] + '부터';
       l2 = d.trait;
     }
-    fitText(l1, W - pad * 2 - 24, 13, false); ctx.textAlign = 'left'; ctx.fillStyle = c.lvOk ? 'rgba(255,255,255,0.8)' : '#ff8a7a'; ctx.fillText(l1, pad + 12, y + 44);
+    fitText(l1, W - pad * 2 - 24, 13, false); ctx.textAlign = 'left'; ctx.fillStyle = c.lvOk && (r.kind !== 'up' || c.tgt) ? 'rgba(255,255,255,0.8)' : '#ff8a7a'; ctx.fillText(l1, pad + 12, y + 44);
     fitText(l2, W - pad * 2 - 24, 12, false); ctx.fillStyle = 'rgba(255,190,120,0.95)'; ctx.fillText(l2, pad + 12, y + 66);
     let yy = y + 88;
     for (const k of keys) {
@@ -8527,9 +8949,9 @@
     }
     yy = y + boxH + 14;
     const bx = W / 2 - 110 + Math.sin(menu.shake * 40) * 6 * menu.shake;
-    const why = c.ok ? '제작하기' : !c.lvOk ? 'Lv.' + GRADE_REQ[rg] + ' 필요' : '재료 부족';
+    const why = c.ok ? (r.kind === 'up' ? '부츠 강화' : '제작하기') : !c.lvOk ? 'Lv.' + GRADE_REQ[rg] + ' 필요' : r.kind === 'up' && !c.tgt ? '용암 부츠 필요' : '재료 부족';
     mbtn({ x: bx, y: yy, w: 220, h: 48 }, why, false, c.ok, doLavaCraft, 18, true);
-    mtext(r.need.astrafang ? '아스트레온의 송곳니는 용암 동굴 최심부의 아스트레온을 처치하면 얻어요' : '용암 광물 조각은 용암 동굴 바위벽의 빛나는 광물을 캐서 얻어요', W / 2, yy + 64, 11, 'rgba(255,255,255,0.5)', 'center', false);
+    mtext(r.kind === 'up' ? '불타는 박쥐 날개는 용암 동굴의 화염 박쥐를 처치하면 얻어요' : r.need.astrafang ? '아스트레온의 송곳니는 용암 동굴 최심부의 아스트레온을 처치하면 얻어요' : '용암 광물 조각은 용암 동굴 바위벽의 빛나는 광물을 캐서 얻어요', W / 2, yy + 64, 11, 'rgba(255,255,255,0.5)', 'center', false);
   }
 
   // ----- 적 도감 탭 -----
@@ -8574,23 +8996,26 @@
     fitText(info, W - pad * 2 - 136, 12, false); ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText(info, pad + 126, y + 86);
     // 보통 적: 지금 내 전투력·최대 체력 기준 값 / 보스: 고정 값
     //   댓글: 화산가디언은 체력 230 · 공격 80 고정 · 용암 슬라임은 체력 100 · 공격 15 고정 (스테이지 배율도 없음) · 댓글: 용암 꼬마 골렘 70 · 15 / 용암 골렘(보스) 600 · 120 고정
-    const fx = !!d.fixHp;
+    const fx = !!d.fixHp, cv = d.zone === 'cave', ck = cv ? caveK() : 1;   // 댓글: 용암 동굴 몬스터 · 보스 — 댓글 값 × 내 전투력 비례 · 특수 보호
     const L = d.boss && !fx ? enemyLevel(d) : lv.n;
-    const dHp = fx ? d.fixHp : d.boss ? bossHp(d) : monHpK(d) * baseCP(), dAtk = fx ? d.fixAtk : (d.boss ? bossAtk(d) : monAtkK(d, L) * player.maxHp) * stageGrow(STAGE.dmgGrow);
-    const stats = [[fx ? 'HP (고정)' : d.boss ? 'HP (Lv.' + L + ' 고정)' : 'HP (내 전투력 비례)', Math.round(dHp)], [d.boss || fx ? '공격력 (고정)' : '공격력 (내 체력 비례)', Math.round(dAtk)], ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
+    const dHp = fx ? d.fixHp * ck : d.boss ? bossHp(d) : monHpK(d) * baseCP(), dAtk = fx ? d.fixAtk * ck : (d.boss ? bossAtk(d) : monAtkK(d, L) * player.maxHp) * stageGrow(STAGE.dmgGrow);
+    const spA = caveSpAdd(ck), spT = cv ? (d.id === 'queen' ? (SP_BASE.queen + spA) + '~' + (SP_EXTRA.queenMax + spA) : d.id === 'magbeast' ? (SP_BASE.magbeast + spA) + ' (강철 ' + (SP_EXTRA.magGuard + spA) + ')' : String(spBaseOf(d) + spA)) : '';
+    const stats = [[cv ? 'HP (전투력 비례)' : fx ? 'HP (고정)' : d.boss ? 'HP (Lv.' + L + ' 고정)' : 'HP (내 전투력 비례)', Math.round(dHp)], [cv ? '공격력 (전투력 비례)' : d.boss || fx ? '공격력 (고정)' : '공격력 (내 체력 비례)', Math.round(dAtk)], cv ? ['특수 보호', spT] : ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
     let yy = y + 128;
     const colW = (W - pad * 2 - 20) / 3;
     stats.forEach(([k, v], i) => {
       const x = pad + 10 + (i % 3) * colW, ry = yy + Math.floor(i / 3) * 40;
-      mtext(k, x, ry, 11, 'rgba(255,255,255,0.55)', 'left', false);
-      mtext(seen ? String(v) : q, x, ry + 17, 16, '#fff');
+      if (cv) { fitText(k, colW - 6, 11, false); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText(k, x, ry); }   // 댓글: 동굴 몬스터 이름표는 칸 너비에 맞게
+      else mtext(k, x, ry, 11, 'rgba(255,255,255,0.55)', 'left', false);
+      fitText(seen ? String(v) : q, colW - 6, 16, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(seen ? String(v) : q, x, ry + 17);   // 댓글: '24~30' · '16 (강철 22)'처럼 긴 값도 칸 안에
     });
     yy += 86;
     if (yy > y + boxH - 12) return;   // 댓글: 낮은 화면에서 상자 밖으로 나가지 않게
     mtext('드랍 아이템 · 확률' + (seen && !known ? '  (1번 처치하면 확률 공개)' : ''), pad + 10, yy, 12, 'rgba(255,255,255,0.55)', 'left', false);
     yy += 22;
     const drops = d.drop.map(([id, p]) => [MATS[id].icon, MATS[id].grade, MATS[id].name, p]);
-    if (d.id === 'mtree') drops.push([MATS.fruit.icon, MATS.fruit.grade, '과일 (열려 있던 만큼)', 1]);   // 댓글: 동굴 괴물 나무 — 과일
+    if (d.id === 'mtree') for (const id of TREE_ART_ALL.concat('bombflower')) drops.push([MATS[id].icon, MATS[id].grade, MATS[id].name + ' (열려 있던 만큼)', 1]);   // 댓글: 동굴 괴물 나무 — 열매 4종 · 폭탄꽃
+    if (d.dropOne) for (const id of d.dropOne) drops.push([MATS[id].icon, MATS[id].grade, MATS[id].name + ' (셋 중 하나)', 1 / d.dropOne.length]);   // 댓글: 화염의 문어 — 타코야키
     if (d.dropN) for (const [id, a, b] of d.dropN) drops.push([MATS[id].icon, MATS[id].grade, MATS[id].name + ' ' + (a === b ? a : a + '~' + b) + '개', 1]);   // 댓글: 석탄 · 아스트레온의 송곳니
     if (d.wpn) drops.push([WEAPON_DEFS.find(w => w.grade === d.grade).icon, d.grade, GRADES[d.grade].name + ' 무기 (무작위)', d.wpn]);
     if (d.acc) drops.push(['ring', 2, '악세서리 (무작위)', d.acc]);
@@ -8636,7 +9061,8 @@
         else if (k === 'down') menu.cs = (menu.cs + 1) % 3;
         else if (go) doCraft();
       }
-    } else {
+    } else if (menu.tab === 'bag') bagKey(k, go);   // 댓글: 소지품
+    else {
       if (n === 1 || n === 2 || n === 3) { menu.dexPage = n - 1; menu.dexSel = 0; return; }   // 댓글: 도감 쪽 — 숲 · 화산 지대 / 용암 동굴 / 동굴 심층
       const cnt = DEX_PAGES[menu.dexPage].length;
       if (k === 'left') menu.dexSel = (menu.dexSel + cnt - 1) % cnt;
@@ -8916,6 +9342,111 @@
     }
   }
 
+  // ===== 댓글: 던진 폭탄 · 던지기 버튼 · 음식 버프 표시 =====
+  function drawPBombs() {
+    for (const b of pbombs) {
+      const k = Math.min(1, b.t / b.T), x = b.x0 + (b.tx - b.x0) * k - cam.x, y = b.y0 + (b.ty - b.y0) * k - Math.sin(Math.PI * k) * b.H - cam.y;
+      const gx = b.tx - cam.x, gy = b.ty - cam.y;
+      teleCircle(gx, gy, BOMB[b.id].R * TILE, k, BOMB[b.id].color);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(b.x0 + (b.tx - b.x0) * k - cam.x, b.y0 + (b.ty - b.y0) * k - cam.y + 16, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      const ic = iconCv(MATS[b.id].icon);
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(b.t * 10);
+      ctx.drawImage(ic, -ic.width, -ic.height, ic.width * 2, ic.height * 2);
+      ctx.restore();
+    }
+  }
+  const THROW_BTN = { r: 26 };
+  function throwBtnPos() { const p = nukeBtnPos(); return { x: p.x, y: p.y - 84 }; }   // 세상 파괴 버튼 위 (오른쪽 줄 · 캐릭터 · 조이스틱 자리를 피함)
+  function onThrowBtn(x, y) { if (!hasThrow()) return false; const p = throwBtnPos(); return Math.hypot(x - p.x, y - p.y) <= THROW_BTN.r + 8; }
+  function drawThrowBtn() {
+    if (!hasThrow() || pick.open || menu.open || gacha.open) return;
+    const id = curThrow(), p = throwBtnPos(), r = THROW_BTN.r, down = throwSel.fx > 0.6 ? BTN_DEPTH - 1 : 0, cy = p.y + down;
+    roundBtnBase(p.x, p.y, r, down, 'rgba(110,30,40,0.65)');
+    ctx.save(); ctx.translate(p.x, cy);
+    ctx.fillStyle = btnGrad('throw', r, 'rgba(255,140,120,0.6)', 'rgba(170,50,60,0.5)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    btnShine(r);
+    ctx.restore();
+    const ic = iconCv(MATS[id].icon);
+    ctx.drawImage(ic, Math.round(p.x - ic.width), Math.round(cy - ic.height - 5), ic.width * 2, ic.height * 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.strokeText('던지기 F', p.x, cy + 15); ctx.fillStyle = '#ffffff'; ctx.fillText('던지기 F', p.x, cy + 15);
+    const label = MATS[id].name + ' ' + fmtN(inv.mats[id]);   // 버튼 왼쪽에 이름 · 개수
+    fitText(label, 110, 11, true);
+    ctx.textAlign = 'right';
+    ctx.strokeText(label, p.x - r - 8, p.y);
+    ctx.fillStyle = '#ffc0b0'; ctx.fillText(label, p.x - r - 8, p.y);
+  }
+  // 몸이 따뜻함: 주황빛이 은은하게 · 버프 글자 (캐릭터 아래)
+  function drawWarmGlow(sx, sy) {
+    if (!isWarm()) return;
+    const a = 0.16 + 0.08 * Math.sin(performance.now() / 160);
+    ctx.fillStyle = `rgba(255,150,60,${a})`;
+    ctx.beginPath(); ctx.arc(sx, sy - 6, player.r + 10, 0, Math.PI * 2); ctx.fill();
+  }
+  function drawFoodBuffs(sx, feet) {
+    const lines = [];
+    if (bonusHp.v > 0) lines.push(['추가 체력 ' + Math.ceil(bonusHp.v) + ' ' + Math.ceil(bonusHp.t) + '초', '#ffe14a']);
+    for (const k of ['atk', 'spd', 'def']) {
+      const s = buffSum(k);
+      if (s > 0) lines.push([BUFF_TXT[k] + ' +' + Math.round(s * 100) + '% ' + Math.ceil(Math.max(...buffs.filter(b => b.kind === k).map(b => b.t))) + '초', k === 'atk' ? '#ff9a7a' : k === 'spd' ? '#9ee0ff' : '#c8e6a0']);
+    }
+    const w = buffs.find(b => b.kind === 'warm');
+    if (w) lines.push(['몸이 따뜻함 ' + Math.ceil(w.t) + '초', '#ffb070']);
+    if (!lines.length) return;
+    ctx.font = 'bold 11px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let y = feet + 22 + (pstat.weak > 0 ? 14 : 0) + (pet.dead ? 26 : 0);   // 공격력 감소 · 코코 부활 글자 아래
+    for (const [t, c] of lines) {
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(t, sx, y);
+      ctx.fillStyle = c; ctx.fillText(t, sx, y);
+      y += 13;
+    }
+  }
+
+  // ----- 댓글: 소지품 탭 (음식 먹기 · 열매 요리 · 뼈다귀 가공 · 폭탄 만들기 · 던지기 고르기) — 한 종류는 한 칸 (검은 검 · 타코야키는 9,999개까지) -----
+  function drawBagTab(y0) {
+    const pad = 12, cols = Math.max(4, Math.floor((W - pad * 2 + 6) / 58)), size = Math.floor((W - pad * 2 - (cols - 1) * 6) / cols);
+    menu.bcols = cols;
+    mtext('소지품 · 먹기 · 던지기 · 요리 · 가공', pad, y0 + 4, 13, 'rgba(255,255,255,0.8)');
+    let y = y0 + 18;
+    menu.bs = Math.min(menu.bs, BAG_ORDER.length - 1);
+    BAG_ORDER.forEach((id, i) => {
+      const x = pad + (i % cols) * (size + 6), yy = y + Math.floor(i / cols) * (size + 6), m = MATS[id], n = inv.mats[id];
+      iconBox(m.icon, m.grade, x, yy, size, menu.bs === i);
+      if (!n) { ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(x + 2, yy + 2, size - 4, size - 4); }
+      const nt = n > 999 ? Math.floor(n / 100) / 10 + 'k' : String(n);
+      ctx.font = 'bold 11px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(nt, x + size - 4, yy + size - 9);
+      ctx.fillStyle = n ? '#fff' : 'rgba(255,255,255,0.45)'; ctx.fillText(nt, x + size - 4, yy + size - 9);
+      if (m.use === 'throw' && curThrow() === id && n) { ctx.fillStyle = '#ff8a8a'; ctx.fillRect(x + 3, yy + 3, 14, 14); mtext('F', x + 10, yy + 10, 11, '#3a0000', 'center'); }
+      menuHit({ x, y: yy, w: size, h: size }, () => { menu.bs = i; });
+    });
+    y += Math.ceil(BAG_ORDER.length / cols) * (size + 6) + 4;
+    const id = BAG_ORDER[menu.bs], m = MATS[id], gc = gradeColor(m.grade), boxH = Math.min(150, Math.max(124, H - y - 56));
+    ctx.fillStyle = 'rgba(30,34,44,0.95)'; ctx.fillRect(pad, y, W - pad * 2, boxH);
+    ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, y + 1, W - pad * 2 - 2, boxH - 2);
+    iconBox(m.icon, m.grade, pad + 10, y + 10, 44);
+    fitText(m.name, W - pad * 2 - 76, 17, true); ctx.textAlign = 'left'; ctx.fillStyle = gc; ctx.fillText(m.name, pad + 64, y + 22);
+    mtext(GRADES[m.grade].name + ' · 보유 ' + fmtN(inv.mats[id]) + '개' + (m.cap ? ' (한 칸에 최대 ' + fmtN(m.cap) + '개)' : ''), pad + 64, y + 42, 12, 'rgba(255,255,255,0.75)', 'left', false);
+    (m.desc || []).forEach((ln, i) => { fitText(ln, W - pad * 2 - 20, 12, false); ctx.textAlign = 'left'; ctx.fillStyle = i ? 'rgba(255,200,140,0.95)' : 'rgba(255,255,255,0.85)'; ctx.fillText(ln, pad + 10, y + 68 + i * 17); });
+    const act = bagAction(id);
+    if (act) {
+      const bw = Math.min(W - pad * 2 - 20, 240), bx = W / 2 - bw / 2 + Math.sin(menu.shake * 40) * 6 * menu.shake;
+      mbtn({ x: bx, y: y + boxH - 44, w: bw, h: 36 }, act.label, false, act.ok, () => { if (act.ok) act.go(); else { menu.shake = 1; menuMsg('개수가 모자라요', '255,200,120'); } }, 15, true);
+    }
+  }
+  function bagKey(k, go) {
+    const n = BAG_ORDER.length, c = menu.bcols || 5;
+    if (k === 'left') menu.bs = Math.max(0, menu.bs - 1);
+    else if (k === 'right') menu.bs = Math.min(n - 1, menu.bs + 1);
+    else if (k === 'up') menu.bs = Math.max(0, menu.bs - c);
+    else if (k === 'down') menu.bs = Math.min(n - 1, menu.bs + c);
+    else if (go) { const a = bagAction(BAG_ORDER[menu.bs]); if (a && a.ok) a.go(); else if (a) { menu.shake = 1; menuMsg('개수가 모자라요', '255,200,120'); } }
+  }
+
   function drawHud() {
     const text = 'Lv.' + lv.n + '  전투력 ' + fmtPower(effectiveCP());
     const size = 17 + power.flash * 6;
@@ -8942,7 +9473,8 @@
     ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('체력 ' + player.hp + ' / ' + player.maxHp + '  ·  방어 ' + totalDefense(), x + 12 + bw / 2, hy + 5 + bh / 2 + 1);
+    if (bonusHp.v > 0) { ctx.fillStyle = 'rgba(255,225,74,0.85)'; ctx.fillRect(x + 12, hy + 5, bw * Math.min(1, bonusHp.v / player.maxHp), bh * 0.45); ctx.fillStyle = '#ffffff'; }   // 댓글: 황금 사과 추가 체력
+    ctx.fillText('체력 ' + player.hp + (bonusHp.v > 0 ? '+' + Math.ceil(bonusHp.v) : '') + ' / ' + player.maxHp + '  ·  방어 ' + Math.round(totalDefense() * foodDefMul()), x + 12 + bw / 2, hy + 5 + bh / 2 + 1);
 
     // 경험치 (다음 레벨까지)
     const ey = hy + bh + 10 + 4, eh = 12, ek = lv.n >= LEVEL.max ? 1 : Math.min(1, lv.exp / expNeed(lv.n));
@@ -9000,6 +9532,13 @@
     ctx.fillRect(x, sty, sw, 22);
     ctx.fillStyle = 'rgb(' + th.color + ')';
     ctx.fillText(stx, x + 12, sty + 12);
+    if (cave.in && caveScale.k > 1.005) {   // 댓글: 동굴 몬스터 · 보스가 내 전투력에 비례해 몇 배인지
+      const kt = '몬스터 전투력 비례 ×' + r1(caveScale.k) + ' · 특수 보호 +' + caveSpAdd(caveScale.k);
+      ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+      const kw = ctx.measureText(kt).width + 24;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, sty + 26, kw, 20);
+      ctx.fillStyle = '#ffb070'; ctx.fillText(kt, x + 12, sty + 37);
+    }
   }
 
   // 피버 게이지 (화면 아래 가운데, 발사 버튼 왼쪽) — 평소: 처치 수 n / 30 · 피버타임 중: 남은 시간이 줄어듦
@@ -9256,6 +9795,7 @@
     drawRings(monRings, 0.5);
     drawGolemWaves();  // 댓글: 용암 골렘 충격파
     drawSmashFx();     // 댓글: 메가 마그마 골렘 파이어 스매쉬 불기둥
+    drawClawFx();      // 댓글: 좀비 할퀸 자국
     drawSlashes();     // 댓글: 용암 검 · 도끼 휘두르기
     drawMonsterBars();
     drawAimMark();     // 댓글: 자동 타겟팅 — 조준 중인 적 표시
@@ -9264,6 +9804,7 @@
     drawBullets();
     drawEnemyShots();
     drawCaveNewTop();  // 댓글: 날아가는 석탄 · 바위 · 운석 · 마그마 · 브레스 · 휘두르기 · 연막 구름
+    drawPBombs();      // 댓글: 내가 던진 폭탄꽃 · 소형 화염 폭탄
     drawBolts();
     drawBlades();
     drawNukeFx();      // 댓글: 세상 파괴 — 파편 · 불덩이 · 충격파 · 탄
@@ -9280,6 +9821,7 @@
     drawDashBtn();
     drawSkillBtn();
     drawNukeBtn();     // 댓글: 세상 파괴 버튼
+    drawThrowBtn();    // 댓글: 던지기 버튼 (폭탄꽃 · 소형 화염 폭탄이 있을 때)
     drawHud();
     drawFeverBar();    // 댓글: 피버 게이지
     drawSupplyGot();
