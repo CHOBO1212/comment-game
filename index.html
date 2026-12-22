@@ -1125,6 +1125,71 @@
     }
     return g;
   }
+  // 보스 용왕 (48×48) — 푸른 비늘의 용 머리 · 금빛 사슴뿔 · 금관 · 흰 턱수염과 긴 수염 · 청록 갈기
+  //   붉은 곤룡포에 금빛 용무늬 흉배 · 옥대 · 앞발에 빛나는 여의주 · 곤룡포 뒤로 푸른 꼬리 (cast: 여의주를 높이 치켜들고 입을 벌림)
+  function artDragonKing(cast) {
+    const g = gblank(48, 48);
+    // 꼬리 (곤룡포 뒤 · 왼쪽 아래에서 말려 올라감)
+    const tail = [[15, 41, 3.2], [11, 41, 3], [7, 39, 2.6], [4, 35, 2.2], [3, 31, 1.8], [4, 27, 1.4], [6, 25, 1]];
+    for (let i = 0; i < tail.length - 1; i++) {
+      const [x0, y0, r0] = tail[i], [x1, y1] = tail[i + 1];
+      for (let k = 0; k <= 6; k++) gEllipse(g, x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6, r0, r0, 'u');
+    }
+    for (const [x, y] of [[12, 43], [8, 41], [5, 37], [4, 33]]) gPix(g, x, y, 'Y');                                    // 꼬리 배 비늘
+    gPix(g, 6, 23, 't'); gPix(g, 7, 24, 't'); gPix(g, 5, 24, 't'); gPix(g, 3, 29, 't'); gPix(g, 2, 33, 't');          // 꼬리 지느러미
+    gEllipse(g, 14.5, 30, 3.5, 6, 'D');                                                                                 // 뒤쪽 소매
+    // 곤룡포 (붉은 옷 · 아래로 넓어짐)
+    for (let y = 22; y <= 43; y++) {
+      const hw = 7 + (y - 22) * 0.33;
+      gRect(g, Math.round(23 - hw), y, Math.round(23 + hw), y, 'R');
+    }
+    for (let x = 13; x <= 33; x += 3) gLine(g, x, 37, x + (x < 23 ? -1 : 1), 42, 'D');                                   // 아래 주름
+    gRect(g, 12, 43, 34, 43, 'y');                                                                                       // 금빛 단
+    gRect(g, 16, 44, 20, 45, 'K'); gRect(g, 25, 44, 30, 45, 'K');                                                        // 신발
+    gRect(g, 15, 34, 31, 35, 'K'); for (const x of [17, 21, 25, 29]) gPix(g, x, 34, 't');                                // 옥대
+    gEllipse(g, 23, 28.5, 3.6, 3.6, 'y'); gEllipse(g, 23, 28.5, 2.2, 2.2, 'o');                                         // 흉배 (금빛 용무늬)
+    gPix(g, 22, 28, 'u'); gPix(g, 23, 27, 'u'); gPix(g, 24, 28, 'u'); gPix(g, 23, 29, 'b');
+    // 목 · 갈기
+    gRect(g, 18, 14, 25, 23, 'u');
+    for (const [x, y] of [[14, 8], [13, 11], [13, 14], [14, 17], [15, 20]]) { gRect(g, x, y, x + 2, y + 1, 't'); gPix(g, x - 1, y + 1, 't'); }   // 청록 갈기
+    gLine(g, 18, 22, 21, 24, 'D'); gLine(g, 21, 24, 27, 21, 'D');                                                       // 둥근 깃 (단령)
+    // 금빛 사슴뿔 (뒤로 뻗음)
+    gLine(g, 18, 7, 12, 1, 'c', 2); gLine(g, 14, 4, 14, 0, 'c'); gLine(g, 12, 2, 9, 2, 'c');
+    gLine(g, 21, 6, 18, 0, 'c'); gPix(g, 19, 2, 'c'); gPix(g, 20, 1, 'c');
+    // 머리 (넓은 이마 · 길쭉한 주둥이 · 툭 솟은 코)
+    gEllipse(g, 21.5, 11, 6, 5, 'u');
+    for (const [y, x0, x1] of [[9, 26, 33], [10, 26, 37], [11, 26, 39], [12, 26, 39], [13, 26, 39]]) gRect(g, x0, y, x1, y, 'u');
+    gRect(g, 36, 8, 38, 9, 'u'); gPix(g, 38, 10, 'U'); gPix(g, 39, 10, 'b');                                            // 콧등 혹 · 콧구멍
+    gRect(g, 23, 7, 28, 7, 'U'); gPix(g, 29, 8, 'U');                                                                   // 굵은 눈썹뼈
+    gRect(g, 25, 8, 28, 9, 'y'); gPix(g, 27, 8, 'k'); gPix(g, 27, 9, 'k'); gPix(g, 25, 9, 'o');                         // 큰 눈 (세로 동공)
+    if (!cast) {
+      gRect(g, 28, 14, 39, 14, 'D');                                                                                     // 다문 입
+      gRect(g, 27, 15, 37, 15, 'u'); gRect(g, 27, 16, 35, 16, 'Y'); gPix(g, 32, 15, 'w'); gPix(g, 36, 15, 'w');        // 아래턱 · 송곳니
+    } else {
+      gRect(g, 28, 14, 39, 16, 'D'); gPix(g, 30, 14, 'w'); gPix(g, 34, 14, 'w'); gPix(g, 38, 14, 'w'); gPix(g, 32, 16, 'w');   // 벌린 입
+      gRect(g, 27, 17, 37, 17, 'u'); gRect(g, 27, 18, 35, 18, 'Y');
+    }
+    // 흰 턱수염 · 긴 수염
+    const by = cast ? 19 : 17;
+    gRect(g, 27, by, 30, by + 2, 'w'); gRect(g, 28, by + 3, 30, by + 4, 'w'); gPix(g, 29, by + 5, 'w'); gPix(g, 29, by + 6, 'l');
+    gLine(g, 40, 12, 42, 13, 'l'); gLine(g, 42, 13, 44, 16, 'l'); gLine(g, 44, 16, 45, 20, 'l'); gPix(g, 46, 21, 'l');
+    gLine(g, 38, 15, 40, 18, 'w'); gLine(g, 40, 18, 41, 22, 'w'); gPix(g, 42, 23, 'w');
+    // 금관 (세 갈래 금빛 장식 · 붉은 보석 · 비취 드림)
+    gRect(g, 17, 5, 24, 6, 'y');
+    for (const x of [17, 20, 24]) { gRect(g, x, 2, x, 4, 'y'); gPix(g, x - 1, 3, 'y'); gPix(g, x + 1, 3, 'y'); }
+    gPix(g, 20, 5, 'R'); gPix(g, 18, 7, 't'); gPix(g, 23, 7, 't');
+    // 앞발 · 소매 · 여의주
+    if (!cast) {
+      gRect(g, 29, 24, 36, 30, 'R'); gRect(g, 37, 24, 37, 30, 'y');                                                      // 넓은 소매 · 금빛 소맷부리
+      gEllipse(g, 39.5, 27.5, 2, 2, 'u'); gPix(g, 41, 26, 'w'); gPix(g, 41, 29, 'w');                                  // 앞발 (발톱)
+      gEllipse(g, 42.5, 27.5, 3.2, 3.2, 'b'); gPix(g, 41, 26, 'w'); gPix(g, 42, 26, 'w'); gPix(g, 41, 27, 'w');        // 여의주
+    } else {
+      gLine(g, 28, 25, 35, 21, 'R', 3); gLine(g, 28, 26, 35, 22, 'R', 3); gRect(g, 36, 19, 37, 24, 'y');                 // 내민 소매
+      gEllipse(g, 39, 21.5, 1.8, 2, 'u'); gPix(g, 40, 19, 'w'); gPix(g, 40, 24, 'w');
+      gEllipse(g, 42.5, 18.5, 4, 4, 'b'); gEllipse(g, 42, 18, 2, 2, 'w'); gPix(g, 44, 21, 'u');                         // 빛나는 여의주
+    }
+    return g;
+  }
   // 아이콘: 석탄 · 아스트레온의 송곳니 · 쌍월의 성운검
   const ICON_NEW = {
     coal: icon(g => { gEllipse(g, 7.5, 9, 5.5, 4.5, 'K'); gLine(g, 4, 7, 7, 5, 'G'); gLine(g, 9, 12, 12, 9, 'G'); gPix(g, 6, 10, 'R'); gPix(g, 10, 7, 'O'); gPix(g, 8, 11, 'O'); gEllipse(g, 12, 4, 2, 1.8, 'K'); gPix(g, 12, 4, 'R'); }),
@@ -1215,6 +1280,187 @@
     fruit: icon(g => { gEllipse(g, 7.5, 9, 5, 4.8, 'O'); gEllipse(g, 6, 7.5, 1.8, 1.5, 'y'); gPix(g, 5, 7, 'w'); gLine(g, 8, 4, 9, 2, 'd'); gEllipse(g, 11, 3, 2, 1.2, 'n'); gPix(g, 10, 12, 'R'); gPix(g, 6, 12, 'R'); })
   };
   Object.assign(ICON_ART, ICON_NEW);   // 댓글: 석탄 · 아스트레온의 송곳니 · 쌍월의 성운검
+  // ===== 댓글: 낫 같은 무기 — [큰 낫] 그림 =====
+  //   손에 든 낫: 긴 나무 자루 끝에 초승달 모양 날 (오른쪽을 향한 그림 · 날은 휘두르는 쪽으로 굽음 · X = 등급 색 이음쇠)
+  ART_GUNS.scythe = pgrid([
+    '................XX..',
+    'dBBBBBBBBBBBBBBBXXl.',
+    '................lllg',
+    '.................llg',
+    '.................llg',
+    '................lllg',
+    '...............lllg.',
+    '.............llllg..',
+    '..........lllllgg...',
+    '.......llllllgg.....',
+    '.....lllgggg........',
+    '....................'
+  ]);
+  //   아이콘: 비스듬한 자루 + 위쪽으로 크게 굽은 날
+  ICON_ART.scythe = pgrid([
+    '................',
+    '.....llllll.....',
+    '...lllllllllX...',
+    '..lllgg...glXX..',
+    '.llg.......BX...',
+    '.lg.......BB....',
+    '.l.......BB.....',
+    '........BB......',
+    '.......BB.......',
+    '......BB........',
+    '.....BB.........',
+    '....BB..........',
+    '...BB...........',
+    '..BB............',
+    '..d.............',
+    '................'
+  ]);
+  // ===== 댓글: 크리스마스 설원 그림 — 루돌프 16×16 · 눈사람 몬스터 16×16 · 바깥 세계 눈사람 16×16 · 보스 타락한 산타 48×48 · 산타의 총 =====
+  // 루돌프 (옆모습 · 오른쪽을 봄) — 갈색 순록 · 크림색 뿔 · 빨간 코 · 빨간 목줄에 금방울
+  const ART_RUDOLPH = pgrid([
+    '.........Y..Y.Y.',
+    '.........YY.YY..',
+    '..........YYY...',
+    '.........BBBB...',
+    '.........BBBBBB.',
+    '.........BBkBccR',
+    '..........BBccc.',
+    '..Y......RyR....',
+    '..BBBBBBBBBB....',
+    '..BBBBBBBBBBB...',
+    '..BBYYYYYYBBB...',
+    '...BYYYYYYBB....',
+    '...B.B...B.B....',
+    '...B.B...B.B....',
+    '...d.d...d.d....',
+    '................'
+  ]);
+  // 눈사람 몬스터 — 찢어진 검은 모자 · 빨갛게 빛나는 눈 · 당근 코 · 톱니 입 · 빨간 목도리 · 나뭇가지 팔
+  const ART_SNOWMON = pgrid([
+    '.....kkkkk......',
+    '.....kRRRk......',
+    '....kkkkkkk.....',
+    '.....wwwww......',
+    '....kwwwwwk.....',
+    '....wRkwkRw.....',
+    '....wwwwOOOO....',
+    '....wkwkwkw.....',
+    '...RRRRRRRRR....',
+    'B..wwwwwwwRRw..B',
+    '.BwwwwwwwwwRww.B',
+    '..wwwwwkwwwwwl..',
+    '..wwwwwwwwwwwl..',
+    '..lwwwwkwwwwll..',
+    '...llwwwwwwll...',
+    '................'
+  ]);
+  // 바깥 세계에 흩어진 눈사람 (주우면 모임) — 웃는 얼굴 · 초록 목도리 · 나뭇가지 팔을 번쩍
+  const ART_SNOWMAN = pgrid([
+    '......kkkk......',
+    '......kkkk......',
+    '.....kkkkkk.....',
+    '......wwww......',
+    '.....wkwwkw.....',
+    '.....wwOOOO.....',
+    '.....wkwwkw.....',
+    '......wkkw......',
+    'B...nnnnnnnn...B',
+    '.B.wwwwwnnwww.B.',
+    '..BwwwwkwnwwwB..',
+    '...wwwwwwwwww...',
+    '...wwwwkwwwwl...',
+    '...lwwwwwwwll...',
+    '....llwwwwll....',
+    '................'
+  ]);
+  // 보스 타락한 산타 (48×48 · 오른쪽을 봄) — 검붉은 산타 옷 · 때 묻은 회색 털 장식 · 붉게 빛나는 눈 · 헝클어진 회색 수염
+  //   등에 보랏빛이 새어 나오는 검은 선물 자루 · 오른손에 부러진 지팡이 사탕 (cast: 선물 자루를 번쩍 치켜듦)
+  function artSanta(cast) {
+    const g = gblank(48, 48);
+    // 등의 선물 자루 (검은 갈색 · 보랏빛 금 · 삐져나온 선물 상자)
+    if (!cast) {
+      gEllipse(g, 11.5, 27, 8.5, 10.5, 'd');
+      gEllipse(g, 10.5, 25, 6, 7.5, 'B');
+      gRect(g, 9, 14, 14, 17, 'd'); gRect(g, 8, 16, 15, 17, 'k');                       // 묶은 주둥이
+      gRect(g, 8, 11, 12, 14, 'R'); gRect(g, 10, 11, 10, 14, 'y'); gRect(g, 8, 12, 12, 12, 'y');   // 삐져나온 선물
+      gLine(g, 6, 22, 9, 30, 'v'); gLine(g, 14, 20, 12, 28, 'v'); gPix(g, 7, 25, 'p'); gPix(g, 13, 23, 'p');   // 보랏빛 금
+      gLine(g, 14, 17, 22, 22, 'k', 2);                                                   // 어깨끈
+    } else {
+      gEllipse(g, 33, 8.5, 7.5, 6.5, 'd');                                                // 치켜든 자루
+      gEllipse(g, 32, 7.5, 5, 4, 'B');
+      gLine(g, 29, 4, 36, 12, 'v'); gPix(g, 32, 6, 'p'); gPix(g, 35, 9, 'p');
+      gRect(g, 30, 14, 34, 16, 'k');
+    }
+    // 장화 · 다리
+    gRect(g, 18, 37, 22, 42, 'D'); gRect(g, 27, 37, 31, 42, 'D');
+    gRect(g, 16, 42, 23, 45, 'k'); gRect(g, 26, 42, 34, 45, 'k'); gRect(g, 16, 42, 23, 42, 'l'); gRect(g, 26, 42, 34, 42, 'l');
+    // 몸통 (둥근 배)
+    gEllipse(g, 24.5, 30, 11.5, 10, 'D');
+    gEllipse(g, 22.5, 26.5, 5, 4, 'R');                                                    // 빛 받는 쪽만 조금 밝게
+    gLine(g, 17, 27, 21, 35, 'V'); gLine(g, 31, 24, 34, 30, 'V'); gPix(g, 20, 30, 'v'); gPix(g, 33, 27, 'v');   // 옷에 번진 보랏빛 얼룩 (타락)
+    gRect(g, 13, 37, 36, 39, 'l');                                                        // 아랫단 털
+    gRect(g, 26, 21, 28, 37, 'l');                                                        // 앞섶 털
+    gRect(g, 13, 31, 36, 33, 'k');                                                        // 허리띠
+    gRect(g, 24, 30, 30, 34, 'y'); gRect(g, 26, 31, 28, 33, 'k');                         // 금 버클
+    for (const x of [15, 20, 33]) gPix(g, x, 35, 'K');                                    // 해진 자국
+    // 팔 (뒤쪽 팔은 자루 끈을 잡음)
+    gEllipse(g, 15.5, 25, 3, 4.5, 'D'); gRect(g, 13, 28, 17, 29, 'l'); gEllipse(g, 15, 31, 2, 1.5, 'k');
+    if (!cast) {
+      gEllipse(g, 35, 26, 3.5, 5, 'D'); gRect(g, 33, 30, 38, 31, 'l');                    // 앞팔
+      gEllipse(g, 36.5, 33, 2.4, 2, 'k');                                                 // 검은 장갑
+      // 부러진 지팡이 사탕 (빨강 · 하양 줄무늬)
+      for (let i = 0; i <= 12; i++) gPix(g, 39, 22 + i, i % 3 === 0 ? 'w' : 'R');
+      for (let i = 0; i <= 12; i++) gPix(g, 40, 22 + i, i % 3 === 1 ? 'w' : 'D');
+      gPix(g, 40, 21, 'R'); gPix(g, 41, 20, 'w'); gPix(g, 42, 20, 'R'); gPix(g, 43, 21, 'R'); gPix(g, 43, 22, 'w'); gPix(g, 44, 23, 'R');
+      gPix(g, 38, 35, 'K'); gPix(g, 41, 35, 'K');
+    } else {
+      gLine(g, 32, 24, 34, 15, 'D', 3); gRect(g, 31, 16, 36, 17, 'l');                    // 치켜든 앞팔
+      gEllipse(g, 33.5, 14.5, 2.2, 1.6, 'k');
+      gLine(g, 17, 23, 26, 15, 'D', 3); gEllipse(g, 27, 15, 2, 1.6, 'k');                  // 뒤쪽 팔도 같이
+    }
+    // 머리 · 얼굴
+    gEllipse(g, 27, 15, 6, 5.5, 's');
+    gEllipse(g, 31.5, 15.5, 1.6, 1.4, 'r');                                               // 코
+    // 헝클어진 수염 · 콧수염 (회색)
+    gEllipse(g, 27.5, 20.5, 7.5, 5.5, 'l');
+    gLine(g, 22, 22, 24, 26, 'l', 2); gLine(g, 33, 22, 31, 26, 'l', 2); gPix(g, 27, 26, 'l'); gPix(g, 29, 26, 'l');
+    gRect(g, 26, 17, 33, 18, 'l'); gPix(g, 25, 18, 'g'); gPix(g, 34, 17, 'l');
+    for (const [x, y] of [[24, 21], [28, 23], [31, 20], [26, 24]]) gPix(g, x, y, 'g');
+    gRect(g, 28, 19, 31, 19, 'k'); gPix(g, 29, 20, 'R'); gPix(g, 30, 20, 'w');            // 이를 드러낸 입
+    // 붉게 빛나는 눈 · 찌푸린 눈썹
+    gRect(g, 28, 13, 29, 14, 'R'); gPix(g, 28, 13, 'r'); gRect(g, 32, 13, 32, 14, 'R');
+    gLine(g, 27, 11, 30, 12, 'l'); gLine(g, 31, 12, 33, 11, 'l');
+    // 모자 (검붉은 · 구부러져 축 늘어짐 · 해진 털 방울)
+    gRect(g, 20, 9, 34, 11, 'l');                                                         // 모자 털 테두리
+    gPix(g, 22, 11, 'g'); gPix(g, 30, 9, 'g');
+    gEllipse(g, 26, 6.5, 6.5, 3.5, 'D');
+    gLine(g, 21, 6, 17, 9, 'D', 2); gLine(g, 18, 8, 15, 13, 'D', 2);
+    gEllipse(g, 14.5, 14.5, 2, 2, 'l'); gPix(g, 15, 15, 'g');
+    gPix(g, 24, 4, 'R'); gPix(g, 27, 5, 'R');
+    if (cast) { gPix(g, 33, 12, 'R'); gPix(g, 27, 12, 'R'); }                              // 화가 난 눈빛
+    return g;
+  }
+  ART_GUNS.santagun = pgrid([
+    '..........y..',
+    '.XXRwRwRwRyyy',
+    '.XXwRwRwRwRy.',
+    '.XXX.........',
+    '..nn.........',
+    '..nn.........',
+    '.............'
+  ]);
+  // 아이콘: 산타의 총 (지팡이 사탕 줄무늬 총신 · 금빛 별) · 선물 상자 (타락한 산타가 던지는 선물 폭탄)
+  ICON_ART.santagun = icon(g => {
+    gRect(g, 1, 5, 4, 9, 'X'); gRect(g, 2, 10, 4, 13, 'n');
+    for (let x = 5; x <= 12; x++) { gPix(g, x, 6, x % 2 ? 'R' : 'w'); gPix(g, x, 7, x % 2 ? 'w' : 'R'); }
+    gRect(g, 13, 5, 13, 8, 'y'); gPix(g, 14, 6, 'y'); gPix(g, 14, 7, 'y'); gPix(g, 15, 6, 'w');
+    gPix(g, 12, 3, 'y'); gPix(g, 11, 2, 'w'); gPix(g, 13, 2, 'y');
+  });
+  ICON_ART.giftbox = icon(g => {
+    gRect(g, 2, 6, 13, 14, 'R'); gRect(g, 1, 5, 14, 7, 'R');
+    gRect(g, 7, 5, 8, 14, 'y'); gRect(g, 1, 6, 14, 6, 'y');
+    gEllipse(g, 5.5, 3.5, 2.2, 1.6, 'y'); gEllipse(g, 10, 3.5, 2.2, 1.6, 'y'); gPix(g, 7, 4, 'o'); gPix(g, 8, 4, 'o');
+  });
   const iconCache = {};
   function iconCv(name, gi) {
     const key = name + '|' + (gi === undefined ? -1 : gi);
@@ -1378,7 +1624,21 @@
     //   일반 공격: 강력한 참격 발사 (적을 모두 뚫고 날아감) · 특수 능력(스킬): 바닥에 내리찍어 대폭발 → 주변 몬스터를 쓰러뜨림 · 공속은 댓글에 없어서 1/초
     { id: 'nebula',   name: '쌍월의 성운검',   grade: 5, kind: 'slash',  acc: 1,   icon: 'nebula',   color: '200,150,255', gun: 'nebula', craft: true, skill: 'nebula',
       trait: '일반 공격: 강력한 참격 발사 (관통) · 스킬: 내리찍어 대폭발 (주변 몬스터 쓰러뜨림)',
-      table: [[320,1,1],[384,1,1],[448,1,1],[512,1,1],[576,1,1],[640,1,1],[704,1,1],[768,1,1],[832,1,1],[896,1,1],[960,1,1]] }
+      table: [[320,1,1],[384,1,1],[448,1,1],[512,1,1],[576,1,1],[640,1,1],[704,1,1],[768,1,1],[832,1,1],[896,1,1],[960,1,1]] },
+    // ===== 댓글: 산타의 총 — 설원 보스 타락한 산타를 이기면 떨어짐 (reward: 적이 떨어뜨리는 무작위 무기 · 뽑기 · 제작에는 안 나옴) =====
+    //   공격력 · 공속 · 등급은 댓글에 없어서 정한 값 — Legendary (Lv.22부터 장착) · 투사체 3발 · 탄 1발 25 · 공속 4/초 (전투력 300 · 10강 900)
+    //   탄은 작은 선물 상자 모양 (보이는 모양만 다름 — 맞히는 규칙은 다른 투사체 무기와 같음)
+    { id: 'santagun', name: '산타의 총',       grade: 4, kind: 'shot',   acc: 1,   icon: 'santagun', color: '255,110,100', gun: 'santagun', reward: true, look: 'gift',
+      trait: '타락한 산타를 이기면 얻는 총 · 선물 상자 탄 3발',
+      table: [[25,3,4],[30,3,4],[35,3,4],[40,3,4],[45,3,4],[50,3,4],[55,3,4],[60,3,4],[65,3,4],[70,3,4],[75,3,4]] },
+    // ===== 댓글: 뭔가 낫 같은 무기 — [큰 낫] (대장간 › 무기 에서 제작 · craft: 적이 떨어뜨리거나 뽑기에서는 안 나옴) =====
+    //   긴 낫을 크게 휘둘러 앞쪽 반원(180°) 2.5칸 안의 적을 한꺼번에 벰 (용암 검 휩쓸기와 같은 규칙 — 범위만 넓음 · swing)
+    //   등급 · 공격력 · 공속 · 범위는 댓글에 없어서 정한 값 — Uncommon (Lv.5부터) · 공격력 60 · 공속 1/초 (전투력 60 · 10강 180)
+    //   강화표는 다른 무기처럼 N강 공격력 = 0강 × (1 + 0.2N) (10강은 3배) · trail: 휘두른 자국 색 (은빛)
+    { id: 'scythe',   name: '큰 낫',           grade: 1, kind: 'sweep',  acc: 1,   icon: 'scythe',   color: '200,225,255', gun: 'scythe', craft: true,
+      swing: { r: 2.5, arc: Math.PI }, trail: ['150,190,255', '235,245,255'],
+      trait: '특수: 크게 휩쓸기 (앞쪽 반원 · 2.5칸 안의 적 모두)',
+      table: [[60,1,1],[72,1,1],[84,1,1],[96,1,1],[108,1,1],[120,1,1],[132,1,1],[144,1,1],[156,1,1],[168,1,1],[180,1,1]] }
   ];
   const WPN = {};
   for (const d of WEAPON_DEFS) WPN[d.id] = d;
@@ -1420,6 +1680,11 @@
     { key: 'laxe',   kind: 'wpn', need: { lavashard: 3 } },
     { key: 'lbow',   kind: 'wpn', need: { lavashard: 3 } },
     { key: 'nebula', kind: 'wpn', need: { astrafang: 1, lavashard: 10 }, grade: 5 }   // 댓글: 쌍월의 성운검 (Mythic — Lv.30부터)
+  ];
+  // ===== 댓글: 낫 같은 무기 — 큰 낫은 대장간 › 무기 에서 제작 =====
+  //   재료는 댓글에 없어서 정한 값 — 녹슨 철편 3 (날) + 나뭇가지 5 (자루) · 골드는 방어구 제작과 같은 등급별 값 (Uncommon 500G)
+  const WPN_RECIPES = [
+    { key: 'scythe', need: { iron: 3, twig: 5 } }
   ];
   function armorDef0It(it) { return it.set ? LAVA_ARMOR[it.slot].def : armorDef0(it.slot, it.grade); }
   function armorDefIt(it, lv) { const d0 = armorDef0It(it); lv = lv === undefined ? it.lv : lv; return lv >= ENH_MAX ? d0 * 3 : Math.round(d0 * (1 + 0.2 * lv)); }
@@ -1625,7 +1890,25 @@
       boss: 'queen', bossLabel: ' · 숨겨진 보스', appear: '금 간 벽 너머 숨겨진 개미굴의 여왕' },
     { id: 'astra', name: '아스트레온', grade: 5, fixHp: 10000, fixAtk: 900, def: 0, range: 9, speed: 3.6, gold: 3000, exp: 60, p: 0, kind: 'astra', r: 52, foot: 3,
       art: () => artAstreon(false), drop: [], dropN: [['astrafang', 1, 1]], skill: '광폭화 · 포식 회복 · 쌍월의 송곳니 · 파괴 브레스 · 골드 링 바인드 · 스타폴 심판', zone: 'cave', cave2: true,
-      boss: 'astra', bossLabel: ' · 최종 보스', bigBar: true, appear: '용암 동굴 최심부 (동굴 최강의 최종 보스)' }
+      boss: 'astra', bossLabel: ' · 최종 보스', bigBar: true, appear: '용암 동굴 최심부 (동굴 최강의 최종 보스)' },
+    // ===== 댓글: 신규 지역 용궁 · 보스 용왕 (zone: 'palace' — 용궁 왕좌의 방에서만 · 바깥 세계 · 용암 동굴에서는 안 나옴) =====
+    //   체력 · 공격력은 댓글에 없어서 정한 값 — 체력은 내 전투력 × 60 · 기술 공격력은 내 최대 체력의 12~35% (아래 DRAGON 표 · fixHp · fixAtk 1은 자리만 채움)
+    { id: 'dragon', name: '용왕', grade: 5, fixHp: 1, fixAtk: 1, def: 0, range: 10, speed: 1.4, gold: 3000, exp: 60, p: 0, kind: 'dragon', r: 50, foot: 2,
+      art: () => artDragonKing(false), drop: [], skill: '여의주 탄막 · 물대포 · 해일 · 소용돌이 · 용의 발톱 · 분노', zone: 'palace',
+      boss: 'dragon', bossLabel: ' · 용궁 보스', bigBar: true, appear: '용궁 왕좌의 방' },
+    // ===== 댓글: 크리스마스 설원 지역 — 루돌프 · 눈사람 몬스터 · 보스 타락한 산타 (zone: 'snow' — 설원에서만 · 바깥 세계 · 동굴 · 용궁에서는 안 나옴) =====
+    //   체력 · 공격력은 댓글에 없어서 정한 값 — 루돌프 · 눈사람 몬스터는 바깥 세계 보통 적처럼 내 전투력 · 최대 체력에 비례 (hits · atk · 멧돼지 · 고블린 마법사 정도)
+    //   루돌프: 돌진 (멧돼지와 같은 돌진 규칙 · 4칸 안에 들어오면 빨간 길 예고 뒤 뿔로 들이받음) · 빠르게 돌아다님
+    //   눈사람 몬스터: 눈덩이 던지기 (고블린 마법사와 같은 원거리 규칙 · 6칸 안에 들어오면 모았다가 한 발) · 느림
+    //   p: 설원 바닥 칸 하나의 출현확률 (스폰 5배 곱하기 전) — 설원에 동시에 최대 60마리가 금방 차는 정도
+    { id: 'rudolph', name: '루돌프', grade: 2, hits: 22, atk: 12, def: 5, range: 1, speed: 2.2, gold: 30, exp: 2, p: 0.0004, kind: 'charge', r: 20, foot: 3,
+      art: () => ART_RUDOLPH, drop: [], skill: '없음 (뿔 돌진)', zone: 'snow', appear: '설원에서 출현' },
+    { id: 'snowmon', name: '눈사람 몬스터', grade: 2, hits: 26, atk: 10, def: 8, range: 6, speed: 0.9, gold: 30, exp: 2, p: 0.0004, kind: 'orb', r: 20, foot: 0,
+      art: () => ART_SNOWMON, drop: [], skill: '없음 (눈덩이)', zone: 'snow', snowball: true, appear: '설원에서 출현' },
+    //   타락한 산타: 체력 = 내 전투력 × 60 · 기술 공격력 = 내 최대 체력의 10~30% (아래 SANTA 표 · fixHp · fixAtk 1은 자리만 채움)
+    { id: 'santa', name: '타락한 산타', grade: 5, fixHp: 1, fixAtk: 1, def: 0, range: 12, speed: 1.5, gold: 3000, exp: 60, p: 0, kind: 'santa', r: 50, foot: 2,
+      art: () => artSanta(false), drop: [], skill: '자루 휘두르기 · 선물 폭탄 · 눈보라 · 썰매 돌진 · 루돌프 소환 · 분노', zone: 'snow',
+      boss: 'santa', bossLabel: ' · 설원 보스', bigBar: true, appear: '설원 광장 (루돌프 · 눈사람 몬스터를 10마리씩 잡으면)' }
   ];
   // 댓글(11/28): 몬스터 스폰률 5배 — 위 표의 출현확률에 곱함 (스탯 3배는 이번 댓글의 레벨 밸런스 '약 20대 · 약 100대'로 대신함)
   const MON_BOOST = { spawn: 5 };
@@ -1743,7 +2026,9 @@
     if (d.boss === 'mid') Object.assign(m, { boss: true, summonT: BOSS.summonEvery, summonFx: 0, pat: null, patCd: 2, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'final') Object.assign(m, { final: true, pat: null, patCd: 1.5, pt: 0, fired: 0, aim: 0, slamFx: 0 });
     if (d.boss === 'lava') Object.assign(m, { golem: true, trailD: 0, split: false });   // 댓글: 용암 골렘 (걸은 거리 · 소환 했는지)
-    if (d.zone === 'cave') { initCaveMonster(m); caveScaleMon(m, caveK()); }   // 댓글: 용암 동굴 몬스터 (스켈레톤 무기 · 땅속 문어 · 나무 · 진화 시간 …) · 체력은 내 전투력 비례
+    if (d.zone === 'cave') { initCaveMonster(m); caveScaleMon(m, caveK()); }
+    else if (d.zone === 'palace') initPalaceMonster(m);
+    else if (d.zone === 'snow') initSnowMonster(m);   // 댓글: 설원 보스 타락한 산타 (체력은 내 전투력 비례)   // 댓글: 용궁 보스 용왕 (체력은 내 전투력 비례)   // 댓글: 용암 동굴 몬스터 (스켈레톤 무기 · 땅속 문어 · 나무 · 진화 시간 …) · 체력은 내 전투력 비례
     monsters.push(m);
     if (!m.hidden) poofs.push({ x, y, t: 0 });   // 댓글: 땅속에 숨어 나오는 화염의 문어는 연기 없이
     if (d.boss) bossWarning(m);
@@ -1924,7 +2209,7 @@
   // 지금 무기가 닿는 거리 (캐릭터 중심에서, 픽셀)
   function weaponReach() {
     const k = equip.weapon.def.kind;
-    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : k === 'sweep' ? SWEEP.r * TILE : k === 'chop' ? CHOP.r * TILE : k === 'slash' ? NEBULA.speed * NEBULA.life : gun.bulletSpeed * gun.bulletLife;
+    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : k === 'sweep' ? (equip.weapon.def.swing || SWEEP).r * TILE : k === 'chop' ? CHOP.r * TILE : k === 'slash' ? NEBULA.speed * NEBULA.life : gun.bulletSpeed * gun.bulletLife;
   }
   // 화면에 보이고 reach 안에 있는 적 중 가장 가까운 적 (cur: 지금 조준 중인 적 — 조건에 맞으면 웬만하면 그대로 둠)
   function findTarget(reach, cur) {
@@ -2047,7 +2332,7 @@
   }
   // 막힌 용암에 몸이 겹치면 밖으로 밀어냄 (벽처럼 미끄러지며 막힘)
   function lavaPush(o, r) {
-    if (cave.in) return cavePush(o, r);   // 댓글: 용암 동굴 — 바위벽에 막힘 (밀렸으면 true)
+    if (walled()) return cavePush(o, r);   // 댓글: 용암 동굴 — 바위벽에 막힘 (밀렸으면 true) · 댓글: 용궁 담 · 기둥 · 산호도
     if (!lavaBlock.size) return;
     if (lavaBlock.has(tileIdx(o.x, o.y))) { const p = lavaFreeSpot(o.x, o.y, r); o.x = p.x; o.y = p.y; }
     for (let pass = 0; pass < 2; pass++) {
@@ -2158,7 +2443,9 @@
     resetCaveBosses();   // 댓글: 보스(헤드노바 · 아스트레온) 체력 최대치로 초기화
     const downMsg = () => floats.push({ x: SPAWN.x, y: SPAWN.y - player.r - 30, t: 0, text: '쓰러졌다! 다시 시작', color: '255,90,80' });
     // 댓글: 용암 동굴에서 쓰러지면 바깥 세계 처음 자리에서 다시 시작 (화면이 어두워졌다 밝아지는 동안 옮김)
-    if (cave.in) { startTrans(() => { resetCaveBosses(); leaveCave(true); resetCaveBosses(); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }   // 댓글: 옮겨지는 동안 깎인 체력도 다시
+    if (cave.in) { startTrans(() => { resetCaveBosses(); leaveCave(true); resetCaveBosses(); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }
+    if (palace.in) { startTrans(() => { resetCaveBosses(); leavePalace(true); resetCaveBosses(); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }   // 댓글: 용궁에서 쓰러져도 같음   // 댓글: 옮겨지는 동안 깎인 체력도 다시
+    if (snow.in) { startTrans(() => { resetCaveBosses(); leaveSnow(true); resetCaveBosses(); downMsg(); }, '쓰러졌다!', '바깥 세계 처음 자리에서 다시 시작', '255,90,80'); return; }   // 댓글: 설원에서 쓰러져도 같음
     downMsg();
     player.x = SPAWN.x; player.y = SPAWN.y;
   }
@@ -2902,7 +3189,7 @@
     const ok = floorTiles.filter(idx => { const tx = idx % TILES, ty = Math.floor(idx / TILES); return tx >= 2 && ty >= 2 && tx < TILES - 2 && ty < TILES - 2; });
     const idx = ok[Math.floor(Math.random() * ok.length)];
     const s = { supply: true, x: (idx % TILES + 0.5) * TILE, y: (Math.floor(idx / TILES) + 0.5) * TILE, r: 14, t: 0, hold: 0, landed: false };
-    (cave.in ? cave.over.supplies : supplies).push(s);   // 댓글: 용암 동굴에 있는 동안 떨어진 보급품은 바깥 세계에 떨어져 있음
+    (cave.in ? cave.over.supplies : palace.in ? palace.over.supplies : snow.in ? snow.over.supplies : supplies).push(s);   // 댓글: 설원에 있는 동안에도   // 댓글: 용궁에 있는 동안에도   // 댓글: 용암 동굴에 있는 동안 떨어진 보급품은 바깥 세계에 떨어져 있음
     banner.text = '보급품이 떨어진다!'; banner.t = 3; banner.color = '255,214,90';
     return s;
   }
@@ -3036,6 +3323,7 @@
     if (m.sw) m.sw.n--;   // 댓글: 화염 박쥐 무리에서 빠짐
     if (byMon) { if (warn.boss === m) warn.boss = null; return; }
     dex[d.id].seen = true; dex[d.id].kills++;
+    if (d.zone === 'snow') snowKill(m);   // 댓글: 설원 — 루돌프 · 눈사람 몬스터 처치 수 (10마리씩 → 타락한 산타)
     feverKill();   // 댓글: 30마리 처치마다 피버타임 (피버 중에 죽인 몹은 세지 않음)
     items.push({ x: m.x, y: m.y, r: d.boss ? 15 : 11, t: 0, exp: Math.max(1, Math.round(expUnit(m.expLv || m.lv) * d.exp)) });   // 경험치 구슬
     // 골드는 처치 즉시 (스테이지 번호만큼 곱함 · 행운의 동전 +15%)
@@ -3045,7 +3333,7 @@
     if (d.dropN) for (const [id, a, b] of d.dropN) { const k = a + Math.floor(Math.random() * (b - a + 1)); for (let i = 0; i < k; i++) dropLoot(m.x, m.y, 'mat', id); }   // 댓글: 석탄 3~5개 · 1~2개 · 아스트레온의 송곳니
     if (m.fruits) treeAllDrop(m);   // 댓글: 동굴 괴물 나무 — 남아 있던 열매 4종 · 폭탄꽃 (수확했거나 도마뱀이 따 먹은 만큼 적음)
     if (d.wpn && Math.random() < d.wpn) {
-      const pool = WEAPON_DEFS.filter(w => w.grade === d.grade && !w.gacha && !w.craft);   // 댓글: 용암 무기는 제작으로만   // 해당 등급 무기 중 무작위, 항상 0강 (댓글: 물총 · 얼음 활은 뽑기에서만)
+      const pool = WEAPON_DEFS.filter(w => w.grade === d.grade && !w.gacha && !w.craft && !w.reward);   // 댓글: 산타의 총은 타락한 산타 보상으로만   // 댓글: 용암 무기는 제작으로만   // 해당 등급 무기 중 무작위, 항상 0강 (댓글: 물총 · 얼음 활은 뽑기에서만)
       dropLoot(m.x, m.y, 'wpn', pool[Math.floor(Math.random() * pool.length)].id);
     }
     if (d.acc && Math.random() < d.acc) dropLoot(m.x, m.y, 'acc', ACC_DEFS[Math.floor(Math.random() * ACC_DEFS.length)].id);
@@ -3058,6 +3346,8 @@
     } else if (m.golem) {
       floats.push({ x: m.x, y: m.y - m.r - 20, t: 0, text: d.name + ' 처치!', color: '255,140,60' });
     } else if (d.boss === 'queen' || d.boss === 'astra') caveBossDown(m);   // 댓글: 헤드노바 · 아스트레온
+    else if (d.boss === 'dragon') palaceBossDown(m);   // 댓글: 용왕
+    else if (d.boss === 'santa') snowBossDown(m);   // 댓글: 타락한 산타 → 산타의 총
   }
 
   function eatItem(it) {
@@ -3110,6 +3400,8 @@
   function nukeWaveOn() { return !!nuke.blast && !nuke.blast.done; }
   function nukeCalm() { const b = nuke.blast; return !!b && (!b.done || b.t < NUKE.calm); }
   function fireNuke() {
+    if (palace.in) { if (nuke.ammo > 0) floats.push({ x: player.x, y: player.y - player.r - 40, t: 0, text: '세상 파괴탄은 용궁 밖에서만!', color: '255,170,120' }); return; }   // 댓글: 용궁 안에서도 안 나감
+    if (snow.in) { if (nuke.ammo > 0) floats.push({ x: player.x, y: player.y - player.r - 40, t: 0, text: '세상 파괴탄은 설원 밖에서만!', color: '255,170,120' }); return; }   // 댓글: 설원 안에서도 안 나감
     if (cave.in) { if (nuke.ammo > 0) floats.push({ x: player.x, y: player.y - player.r - 40, t: 0, text: '세상 파괴탄은 동굴 밖에서만!', color: '255,170,120' }); return; }   // 댓글: 바깥 세계를 부수는 탄이라 용암 동굴 안에서는 안 나감
     if (nuke.ammo <= 0 || trans.active || pick.open || menu.open || gacha.open) return;
     nuke.ammo--; nuke.btnFx = 1;
@@ -3371,7 +3663,7 @@
     g.fillStyle = gr; g.fillRect(0, 0, 400, 400);
   }
   function drawNukeGround() {
-    if (cave.in) return;   // 댓글: 용암 동굴 안에서는 바깥 세계 폐허를 그리지 않음
+    if (walled()) return;   // 댓글: 용암 동굴 · 용궁 안에서는 바깥 세계 폐허를 그리지 않음
     const b = nuke.blast;
     if (!b) return;
     const sx = b.x - cam.x, sy = b.y - cam.y, now = performance.now() / 1000;
@@ -3402,7 +3694,7 @@
   }
   // 캐릭터·적 위: 파편 · 불꽃 · 연기 · 불덩이 · 충격파 고리 · 날아가는 탄
   function drawNukeFx() {
-    if (cave.in) return;   // 댓글: 용암 동굴 안에서는 바깥 세계 폐허를 그리지 않음
+    if (walled()) return;   // 댓글: 용암 동굴 · 용궁 안에서는 바깥 세계 폐허를 그리지 않음
     const b = nuke.blast;
     for (const p of nuke.fx) {
       const sx = p.x - cam.x, sy = p.y - cam.y;
@@ -3471,7 +3763,7 @@
   }
   // 맨 위 (버튼·상태창 아래): 터지는 순간 하얀 번쩍임 + '한 발로 세상 파괴!'
   function drawNukeFlash() {
-    if (cave.in) return;   // 댓글: 용암 동굴 안에서는 바깥 세계 폐허를 그리지 않음
+    if (walled()) return;   // 댓글: 용암 동굴 · 용궁 안에서는 바깥 세계 폐허를 그리지 않음
     const b = nuke.blast;
     if (!b) return;
     if (b.t < 0.6) {
@@ -3593,7 +3885,7 @@
     const n = totalShots(), base = Math.atan2(aim.y, aim.x), out = [];
     const sx = player.x + aim.x * (player.r + 10), sy = player.y + aim.y * (player.r + 10), L = LASER.range * TILE - (player.r + 10);   // 캐릭터에서 8칸까지
     for (let s = 0; s < n; s++) {
-      const a = base + (s - (n - 1) / 2) * 0.12, La = cave.in ? caveRay(sx, sy, a, L) : L;   // 댓글: 동굴 바위벽에서 빔이 멈춤
+      const a = base + (s - (n - 1) / 2) * 0.12, La = walled() ? caveRay(sx, sy, a, L) : L;   // 댓글: 동굴 바위벽에서 빔이 멈춤
       out.push({ x0: sx, y0: sy, x1: sx + Math.cos(a) * La, y1: sy + Math.sin(a) * La });
     }
     return out;
@@ -3644,7 +3936,7 @@
     const a = Math.atan2(player.y - m.y, player.x - m.x);
     enemyShots.push({
       x: m.x + Math.cos(a) * m.r, y: m.y + Math.sin(a) * m.r, vx: Math.cos(a) * ORB.speed, vy: Math.sin(a) * ORB.speed,
-      r: ORB.r, life: (m.def.range + 2) * TILE / ORB.speed, dmg: atkOf(m), color: ORB.color
+      r: ORB.r, life: (m.def.range + 2) * TILE / ORB.speed, dmg: atkOf(m), color: m.def.snowball ? '225,240,255' : ORB.color, snow: !!m.def.snowball   // 댓글: 눈사람 몬스터는 눈덩이
     });
   }
   // 주술사: 5칸 안에 다친 적이 있는지
@@ -3888,7 +4180,7 @@
   const CC_FREE = new Set(['curl', 'roll', 'idash', 'jAir', 'tspin', 'kdash', 'ldash', 'ljump', 'cdrop', 'mguard', 'qrush', 'qblade', 'qflank', 'qback', 'qbind', 'qnovaW', 'qnovaUp', 'qnovaMark', 'adash', 'ajump', 'aeat', 'abind', 'astarW']);   // 댓글: 신규 몬스터 돌진 · 점프 · 낙하 · 보스 필살기 중     // 이 동작 중에는 스턴 · 넉백 · 빙결 면역 (돌진처럼)
 
   // ----- 동굴 칸 · 바위벽 -----
-  function caveWallT(tx, ty) { return tx < 0 || ty < 0 || tx >= CAVE.N || ty >= CAVE.N || cave.wall[ty * CAVE.N + tx] === 1; }
+  function caveWallT(tx, ty) { if (palace.in) return palWallT(tx, ty); if (snow.in) return snowWallT(tx, ty); return tx < 0 || ty < 0 || tx >= CAVE.N || ty >= CAVE.N || cave.wall[ty * CAVE.N + tx] === 1; }
   function caveSolidAt(x, y) { return caveWallT(Math.floor(x / TILE), Math.floor(y / TILE)); }
   function caveFreeSpot(x, y, r) {
     const tx0 = Math.floor(x / TILE), ty0 = Math.floor(y / TILE);
@@ -4072,7 +4364,7 @@
   }
 
   // ----- 바깥 세계 ↔ 용암 동굴 (지역마다 몬스터 · 탄 · 전리품 · 구슬 목록을 따로 보관) -----
-  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
+  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs, palWaves, vortexes }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
   function stashArea() { const L = areaLists(), s = { portal }; for (const k in L) s[k] = L[k].splice(0); return s; }
   function loadArea(s) { const L = areaLists(); for (const k in L) { L[k].length = 0; if (s && s[k]) for (const o of s[k]) L[k].push(o); } portal = s ? s.portal : null; }
   function areaReset() {
@@ -4284,7 +4576,7 @@
   //   댓글: 화염 박쥐를 근접 무기로 치면 내 몸에 화상 (풀세트 화염 면역이면 괜찮음)
   const SWEEP = { r: 2.0, arc: 2.6 }, CHOP = { r: 1.6, arc: 1.6 };
   function meleeSwing(dmg, kind) {
-    const C = kind === 'sweep' ? SWEEP : CHOP, R = C.r * TILE, a0 = Math.atan2(aim.y, aim.x);
+    const C = equip.weapon.def.swing || (kind === 'sweep' ? SWEEP : CHOP), R = C.r * TILE, a0 = Math.atan2(aim.y, aim.x);   // 댓글: 큰 낫은 범위가 따로 (swing)
     let hits = [];
     for (const m of monsters) {
       if (m.hidden || m.dead || m.air) continue;
@@ -4302,7 +4594,7 @@
       if (m.def.id === 'firebat') batBurn = true;
     }
     if (batBurn) ignitePlayer();
-    slashes.push({ a: a0, t: 0, kind, r: R, arc: C.arc });
+    slashes.push({ a: a0, t: 0, kind, r: R, arc: C.arc, col: equip.weapon.def.trail });   // 댓글: 큰 낫 — 은빛 자국 (col)
     crackHitArea(player.x + Math.cos(a0) * R * 0.5, player.y + Math.sin(a0) * R * 0.5, R * 0.5);   // 댓글: 금 간 벽
   }
 
@@ -4751,6 +5043,7 @@
     fireFx.t = Math.max(0, fireFx.t - dt);
     for (let i = slashes.length - 1; i >= 0; i--) { slashes[i].t += dt; if (slashes[i].t > SLASH_T) slashes.splice(i, 1); }
     if (!cave.in) {
+      if (palace.in || snow.in) return;   // 댓글: 용궁 · 설원 안에서는 동굴 입구가 뚫리지 않음
       cave.gateT += dt;
       while (cave.gateT >= 1) { cave.gateT -= 1; gateRoll(); }
       const g = cave.gate;
@@ -4804,9 +5097,9 @@
     const v = tilesPerSec * TILE * wetMul(m) * dt;
     m.x += Math.cos(a) * v; m.y += Math.sin(a) * v; m.vx = Math.cos(a); m.vy = Math.sin(a); m.face = m.vx < 0 ? -1 : 1;
   }
-  function solidAhead(m, a) { return cave.in && caveSolidAt(m.x + Math.cos(a) * (m.r + 4), m.y + Math.sin(a) * (m.r + 4)); }
+  function solidAhead(m, a) { return walled() && caveSolidAt(m.x + Math.cos(a) * (m.r + 4), m.y + Math.sin(a) * (m.r + 4)); }
   function touching(m) { return Math.hypot(player.x - m.x, player.y - m.y) < m.r + player.r; }
-  function freeAt(x, y, r) { return cave.in && caveSolidAt(x, y) ? caveFreeSpot(x, y, r || 8) : { x, y }; }
+  function freeAt(x, y, r) { return walled() && caveSolidAt(x, y) ? caveFreeSpot(x, y, r || 8) : { x, y }; }
   function sayMon(m, text, color) { floats.push({ x: m.x, y: m.y - m.r * 1.6 - 10, t: 0, text, color: color || '255,170,110' }); }
 
   // ----- 내 캐릭터 상태 (묶임 · 휘청거림 · 공격력 감소) -----
@@ -4840,7 +5133,7 @@
       if (!l.hit && l.t >= l.T) {
         l.hit = true;
         if (pHit(l.tx, l.ty, l.R)) hurtPlayer(l.dmg, l.tx, l.ty, true, l.fire);
-        cfx.push({ kind: l.kind === 'star' ? 'starboom' : 'boom', x: l.tx, y: l.ty, R: l.R, t: 0, T: 0.5, coal: l.kind === 'coal', color: l.kind === 'bomb' ? '255,90,110' : undefined });   // 댓글: 폭탄꽃
+        cfx.push({ kind: l.kind === 'star' ? 'starboom' : 'boom', x: l.tx, y: l.ty, R: l.R, t: 0, T: 0.5, coal: l.kind === 'coal', color: l.kind === 'bomb' ? '255,90,110' : l.kind === 'gift' ? '255,120,120' : undefined });   // 댓글: 폭탄꽃
       }
       if (l.hit) lobs.splice(i, 1);
     }
@@ -5859,12 +6152,16 @@
   function resetCaveBosses() {
     const lists = [monsters];
     if (cave.inside && cave.inside.monsters) lists.push(cave.inside.monsters);
+    if (palace.inside && palace.inside.monsters) lists.push(palace.inside.monsters);   // 댓글: 용궁에 남겨 둔 용왕도
+    if (snow.inside && snow.inside.monsters) lists.push(snow.inside.monsters);   // 댓글: 설원에 남겨 둔 타락한 산타도
     let n = 0;
     for (const L of lists) for (const m of L) {
-      if (m.dead || (m.def.id !== 'queen' && m.def.id !== 'astra')) continue;
+      if (m.dead || (m.def.id !== 'queen' && m.def.id !== 'astra' && m.def.id !== 'dragon' && m.def.id !== 'santa')) continue;
       if (m.hp < m.maxHp) n++;
       m.hp = m.maxHp;
       if (m.def.id === 'astra') { m.rage2 = false; m.dmgMul = 1; }
+      if (m.def.id === 'dragon') m.rage2 = false;   // 댓글: 용왕 분노도 처음으로
+      if (m.def.id === 'santa') m.rage2 = false;   // 댓글: 타락한 산타 분노도
     }
     return n;
   }
@@ -5975,7 +6272,7 @@
     }
     if (best && Math.hypot(best.x - player.x, best.y - player.y) < BOMB.maxR * TILE) { tx = best.x; ty = best.y; }
     else { tx = player.x + player.dirX * BOMB.aimR * TILE; ty = player.y + player.dirY * BOMB.aimR * TILE; }
-    if (cave.in) { const a = Math.atan2(ty - player.y, tx - player.x), d = Math.hypot(tx - player.x, ty - player.y); const r = Math.min(d, Math.max(0, caveRay(player.x, player.y, a, d) - 8)); tx = player.x + Math.cos(a) * r; ty = player.y + Math.sin(a) * r; }
+    if (walled()) { const a = Math.atan2(ty - player.y, tx - player.x), d = Math.hypot(tx - player.x, ty - player.y); const r = Math.min(d, Math.max(0, caveRay(player.x, player.y, a, d) - 8)); tx = player.x + Math.cos(a) * r; ty = player.y + Math.sin(a) * r; }
     tx = Math.max(10, Math.min(WORLD.w - 10, tx)); ty = Math.max(10, Math.min(WORLD.h - 10, ty));
     inv.mats[id]--;
     throwSel.id = id; throwSel.fx = 1;
@@ -6065,6 +6362,1398 @@
   function wingTarget() {
     if (equip.boots && equip.boots.set === 'lava' && !equip.boots.wing) return equip.boots;
     return inv.armors.find(a => a.slot === 'boots' && a.set === 'lava' && !a.wing) || null;
+  }
+
+  // ===== 댓글: 신규 지역 용궁 · 보스 용왕 =====
+  //   입장: 바깥 세계 처음 자리 바로 위(4.5칸)의 바다 소용돌이(용궁 입구)에 들어서면 용궁으로 들어감 (어느 스테이지에서나 같은 자리)
+  //   용궁: 31 × 52칸 · 위에서 내려다본 바닷속 궁궐 — 산호 정원(모래 바닥) → 궁궐 대문 → 앞마당(박석 · 석등) → 왕좌의 방(붉은 기둥 · 용상 · 일월오봉도 병풍)
+  //         들어온 자리의 소용돌이가 출구 (나가면 바깥 세계 입구 앞) · 용궁에서 쓰러지면 바깥 세계 처음 자리에서 다시 시작
+  //         용궁과 바깥 세계는 따로 (용암 동굴처럼 — 몬스터 · 전리품 · 구슬은 나갔다 와도 그대로)
+  //         댓글에 다른 몬스터가 없어서 용궁에는 보스 용왕만 나옴
+  //   보스 용왕: 왕좌의 방에 들어서면 용상 앞에 나타남 · 처치하면 5분 뒤 다시 (헤드노바 · 아스트레온과 같은 규칙)
+  //   지도 글자: # 바위 · C 산호 · W 궁궐 담 · S 병풍 · G 문기둥 · P 붉은 기둥 · L 석등 (여기까지 막힘)
+  //              . 모래 · , 박석 · - 어도(가운데 돌길) · : 왕좌의 방 바닥 · = 붉은 융단 · T 용상 단
+  const PALACE_MAP = [
+    '###############################',
+    '###WWWWWWWWWSSSSSSSWWWWWWWWW###',
+    '###W::::::::SSSSSSS::::::::W###',
+    '###W:::::::::TTTTT:::::::::W###',
+    '###W:::::::::TTTTT:::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W:::P::::::===::::::P:::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W:::P::::::===::::::P:::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W:::P::::::===::::::P:::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '###W::::::::::===::::::::::W###',
+    '#WWWWWWWWWWWG:===:GWWWWWWWWWWW#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,L,,,,,,-----,,,,,,L,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,L,,,,,,-----,,,,,,L,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#W,,,,,,,,,,,-----,,,,,,,,,,,W#',
+    '#WWWWWWWWWWWG-----GWWWWWWWWWWW#',
+    '#CC.........................CC#',
+    '#C...........................C#',
+    '#C...C...................C...C#',
+    '##..CCC.................CCC..##',
+    '##...C....CC.......CC....C...##',
+    '###......CCC.......CCC......###',
+    '####.....CC.........CC.....####',
+    '#####.....................#####',
+    '#####.......C.....C.......#####',
+    '####.......CCC...CCC.......####',
+    '###.........C.....C.........###',
+    '##C.........................C##',
+    '#CC....C.................C..CC#',
+    '#C....CCC...............CCC..C#',
+    '#C.....C.................C...C#',
+    '#C...........................C#',
+    '#CC..........................C#',
+    '##C.........................CC#',
+    '###C.......................C###',
+    '#####CCC.................CC####',
+    '###############################'
+  ];
+  const PALACE = { Wt: 31, Ht: 52, start: [15.5, 45.4], exit: [15.5, 47.2], exitR: 26, gateR: 34, gateUp: 4.5, hallY: 19, throne: [15.5, 6.4] };
+  const PALACE_THEME = { name: '용궁', color: '120,210,255', outside: '#06121f' };
+  const PAL_SOLID = new Set(['#', 'C', 'W', 'S', 'G', 'P', 'L']);
+  const palace = {
+    in: false, made: false, wall: null, cv: null, over: null, inside: null, back: null, start: null, exit: null, throne: null,
+    exitArmed: false, gateArmed: true, gate: { x: SPAWN.x, y: SPAWN.y - PALACE.gateUp * TILE }, bossNext: 0, lamps: []
+  };
+  const palWaves = [];   // 해일 (퍼지는 큰 물결)
+  const vortexes = [];   // 소용돌이
+  // 바위벽이 있는 지역 (용암 동굴 · 용궁) — 벽에 막힘 · 레이저가 멈춤 · 세상 파괴탄은 안 나감
+  function walled() { return cave.in || palace.in || snow.in; }   // 댓글: 설원 언덕 · 나무 · 얼음 바위도
+  function palWallT(tx, ty) { return tx < 0 || ty < 0 || tx >= PALACE.Wt || ty >= PALACE.Ht || palace.wall[ty * PALACE.Wt + tx] === 1; }
+  function palCh(tx, ty) { return tx < 0 || ty < 0 || tx >= PALACE.Wt || ty >= PALACE.Ht ? '#' : PALACE_MAP[ty][tx]; }
+  function makePalace() {
+    const Wt = PALACE.Wt, Ht = PALACE.Ht, w = new Uint8Array(Wt * Ht);
+    palace.lamps = [];
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++) {
+      const ch = PALACE_MAP[y][x];
+      w[y * Wt + x] = PAL_SOLID.has(ch) ? 1 : 0;
+      if (ch === 'L') palace.lamps.push({ x: (x + 0.5) * TILE, y: (y + 0.4) * TILE });
+    }
+    palace.wall = w;
+    palace.start = { x: PALACE.start[0] * TILE, y: PALACE.start[1] * TILE };
+    palace.exit = { x: PALACE.exit[0] * TILE, y: PALACE.exit[1] * TILE };
+    palace.throne = { x: PALACE.throne[0] * TILE, y: PALACE.throne[1] * TILE };
+    palace.cv = bakePalace();
+    palace.made = true;
+  }
+  // 용궁 바닥 · 벽을 한 장으로 구움 (1칸 16px → 그릴 때 ×3)
+  function bakePalace() {
+    const Wt = PALACE.Wt, Ht = PALACE.Ht, cv = document.createElement('canvas');
+    cv.width = Wt * 16; cv.height = Ht * 16;
+    const g = cv.getContext('2d'), hs = (x, y, s) => tileHash(x + s * 13.1, y + s * 7.7);
+    const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const dot = (x, y, c) => rect(x, y, 1, 1, c);
+    const solid = (tx, ty) => palWallT(tx, ty);
+    const CORAL = ['#ff6f91', '#ff9f43', '#b483ff', '#ffd166', '#ff5e7a', '#5ad0b4'];
+    function floor(ch, tx, ty, X, Y) {
+      if (ch === '.') {   // 모래 (모래 결 · 조개 · 불가사리 · 해초)
+        rect(X, Y, 16, 16, '#c4b48b');
+        for (let k = 0; k < 6; k++) dot(X + Math.floor(hs(tx, ty, k) * 16), Y + Math.floor(hs(ty, tx, k + 3) * 16), k % 2 ? '#ab9a72' : '#d9cca4');
+        if (hs(tx, ty, 8) < 0.55) { const yy = Y + 3 + Math.floor(hs(tx, ty, 9) * 10); for (let i = 0; i < 6; i++) dot(X + 2 + i * 2, yy + (i % 2), '#b3a37a'); }
+        const r = hs(tx, ty, 12);
+        if (r < 0.05) { const x = X + 4 + Math.floor(hs(tx, ty, 13) * 7), y = Y + 5 + Math.floor(hs(tx, ty, 14) * 7); rect(x, y, 4, 2, '#f0a3b5'); rect(x + 1, y - 1, 2, 1, '#f0a3b5'); dot(x + 1, y, '#fff0f4'); dot(x + 2, y + 1, '#c97a8c'); }   // 조개
+        else if (r < 0.08) { const x = X + 5 + Math.floor(hs(tx, ty, 15) * 6), y = Y + 5 + Math.floor(hs(tx, ty, 16) * 6); rect(x, y - 2, 1, 5, '#ff8c42'); rect(x - 2, y, 5, 1, '#ff8c42'); dot(x - 1, y + 2, '#ff8c42'); dot(x + 1, y + 2, '#ff8c42'); dot(x, y, '#ffd08a'); }   // 불가사리
+        else if (r < 0.22) {   // 해초
+          for (let s = 0; s < 3; s++) {
+            const bx = X + 3 + s * 4 + Math.floor(hs(tx + s, ty, 17) * 2), hgt = 5 + Math.floor(hs(tx, ty + s, 18) * 6);
+            for (let i = 0; i < hgt; i++) dot(bx + ((i >> 1) % 2), Y + 14 - i, i > hgt - 3 ? '#6fd07a' : '#2f8f4e');
+          }
+        }
+      } else if (ch === ',') {   // 박석 (울퉁불퉁한 돌판)
+        rect(X, Y, 16, 16, '#8a94a2');
+        const hy = Y + 5 + Math.floor(hs(tx, ty, 2) * 6), vx = X + 4 + Math.floor(hs(tx, ty, 3) * 8), vx2 = X + 3 + Math.floor(hs(tx, ty, 4) * 10);
+        rect(X, hy, 16, 1, '#6d7685'); rect(vx, Y, 1, hy - Y, '#6d7685'); rect(vx2, hy + 1, 1, Y + 16 - hy - 1, '#6d7685');
+        rect(X, hy + 1, 16, 1, '#a2abb8'); rect(vx + 1, Y, 1, hy - Y, '#a2abb8');
+        rect(X, Y + 15, 16, 1, '#6d7685'); rect(X + 15, Y, 1, 16, '#6d7685');
+        if (hs(tx, ty, 5) < 0.12) { dot(X + 2 + Math.floor(hs(tx, ty, 6) * 10), hy - 1, '#5d8a6a'); dot(X + 3 + Math.floor(hs(tx, ty, 6) * 10), hy - 1, '#6fa57a'); }   // 이끼
+      } else if (ch === '-') {   // 어도 (가운데 밝은 돌길)
+        rect(X, Y, 16, 16, '#a7b0bc');
+        rect(X, Y, 16, 1, '#8a94a2'); rect(X + (ty % 2 ? 4 : 11), Y, 1, 16, '#8a94a2');
+        rect(X, Y + 1, 16, 1, '#c3cad3');
+        if (palCh(tx - 1, ty) !== '-') { rect(X, Y, 2, 16, '#717b8a'); }
+        if (palCh(tx + 1, ty) !== '-') { rect(X + 14, Y, 2, 16, '#717b8a'); }
+      } else if (ch === ':' || ch === 'P') {   // 왕좌의 방 바닥 (비취색 돌판 · 금빛 무늬)
+        rect(X, Y, 16, 16, '#2d5c60');
+        rect(X, Y, 16, 1, '#3b7076'); rect(X, Y, 1, 16, '#3b7076'); rect(X, Y + 15, 16, 1, '#22474b'); rect(X + 15, Y, 1, 16, '#22474b');
+        if ((tx + ty) % 2 === 0) { rect(X + 7, Y + 6, 2, 4, '#c8a24a'); rect(X + 6, Y + 7, 4, 2, '#c8a24a'); dot(X + 7, Y + 7, '#f0d27a'); }
+        else dot(X + 8, Y + 8, '#4c8a88');
+      } else if (ch === '=') {   // 붉은 융단 (금빛 테두리 · 구름 무늬)
+        rect(X, Y, 16, 16, '#a3282a');
+        if ((ty % 2) === 0) { rect(X + 6, Y + 6, 4, 2, '#d4a73c'); dot(X + 5, Y + 7, '#d4a73c'); dot(X + 10, Y + 7, '#d4a73c'); }
+        if (palCh(tx - 1, ty) !== '=') { rect(X, Y, 1, 16, '#5a1214'); rect(X + 1, Y, 2, 16, '#d8ad48'); }
+        if (palCh(tx + 1, ty) !== '=') { rect(X + 15, Y, 1, 16, '#5a1214'); rect(X + 13, Y, 2, 16, '#d8ad48'); }
+      } else if (ch === 'T') {   // 용상 단 (아래에서 따로 그림)
+        rect(X, Y, 16, 16, '#6e1f1b');
+      } else rect(X, Y, 16, 16, '#c4b48b');
+      // 위 · 왼쪽 벽이 드리운 그림자
+      if (solid(tx, ty - 1)) rect(X, Y, 16, 4, 'rgba(0,10,30,0.38)');
+      if (solid(tx - 1, ty)) rect(X, Y, 3, 16, 'rgba(0,10,30,0.26)');
+    }
+    function wall(ch, tx, ty, X, Y) {
+      const below = !solid(tx, ty + 1), above = !solid(tx, ty - 1), left = !solid(tx - 1, ty), right = !solid(tx + 1, ty);
+      const open = below || above || left || right;
+      if (ch === 'C') {   // 산호 덩어리 (보랏빛 바위에 가지 산호 · 뇌 산호 · 부채 산호 · 말미잘)
+        rect(X, Y, 16, 16, '#2e2a4a');
+        for (let k = 0; k < 6; k++) dot(X + Math.floor(hs(tx, ty, k) * 15), Y + Math.floor(hs(ty, tx, k + 7) * 15), k % 2 ? '#3d3862' : '#231f3b');
+        if (above) { rect(X, Y, 16, 2, '#4a4672'); rect(X + 3, Y, 5, 1, '#625d92'); }
+        if (left) rect(X, Y, 2, 16, '#4a4672');
+        if (right) rect(X + 14, Y, 2, 16, '#1c1830');
+        const bot = Y + (below ? 10 : 15);
+        for (let s = 0; s < 2; s++) {
+          const c = CORAL[Math.floor(hs(tx + s * 3, ty, 20) * CORAL.length)], cx = X + 4 + s * 8 + Math.floor(hs(tx, ty + s, 21) * 2) - 1, kind = Math.floor(hs(tx + s, ty + s, 23) * 3);
+          if (kind === 0) {   // 가지 산호
+            const top = Y + 1 + Math.floor(hs(tx, ty, 22 + s) * 3);
+            rect(cx, top + 2, 2, bot - top - 2, c);
+            for (let i = top + 3; i < bot - 1; i += 3) { const d = ((i + s) % 2 ? 2 : -2); rect(cx + (d > 0 ? 2 : -1), i, 1, 2, c); dot(cx + (d > 0 ? 3 : -2), i - 1, c); }
+            dot(cx, top + 1, c); dot(cx + 1, top + 1, c); dot(cx, top, '#ffffff');
+          } else if (kind === 1) {   // 뇌 산호 (둥근 덩어리 · 주름)
+            const cy = bot - 4;
+            for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (x * x + y * y * 1.4 <= 11) dot(cx + x, cy + y, c);
+            rect(cx - 2, cy - 1, 4, 1, 'rgba(0,0,0,0.28)'); rect(cx - 1, cy + 1, 3, 1, 'rgba(0,0,0,0.28)'); dot(cx - 1, cy - 2, 'rgba(255,255,255,0.55)');
+          } else {   // 부채 산호
+            const by = bot - 1;
+            for (let i = 0; i < 6; i++) for (let j = -i; j <= i; j += 2) dot(cx + j, by - i, c);
+            rect(cx, by - 1, 1, 2, c);
+          }
+        }
+        if (hs(tx, ty, 24) < 0.35) { const ax = X + 5 + Math.floor(hs(tx, ty, 25) * 6), ay = Y + 3 + Math.floor(hs(tx, ty, 26) * 3); rect(ax - 1, ay, 3, 2, '#ff9ec8'); dot(ax - 2, ay - 1, '#ffc6e0'); dot(ax, ay - 1, '#ffc6e0'); dot(ax + 2, ay - 1, '#ffc6e0'); }   // 말미잘
+        if (below) { rect(X, Y + 11, 16, 5, '#241d36'); rect(X, Y + 15, 16, 1, '#120e1e'); for (let k = 0; k < 3; k++) dot(X + 2 + Math.floor(hs(tx, ty, k + 30) * 12), Y + 11 + k, CORAL[k % CORAL.length]); }
+        return;
+      }
+      if (ch === '#') {
+        if (!open) { rect(X, Y, 16, 16, '#0b1626'); for (let k = 0; k < 3; k++) dot(X + Math.floor(hs(tx, ty, k) * 15), Y + Math.floor(hs(ty, tx, k + 5) * 15), '#13233a'); return; }
+        rect(X, Y, 16, 16, '#26344b');   // 바닷속 바위 윗면
+        for (let k = 0; k < 7; k++) dot(X + Math.floor(hs(tx, ty, k) * 15), Y + Math.floor(hs(ty, tx, k + 7) * 15), k % 2 ? '#3a4d6a' : '#1c273b');
+        if (above) { rect(X, Y, 16, 2, '#3e5272'); rect(X + 3, Y, 5, 1, '#56709a'); }
+        if (left) rect(X, Y, 2, 16, '#3e5272');
+        if (right) rect(X + 14, Y, 2, 16, '#141d2d');
+        if (below) {   // 아래가 바닥이면 바위의 앞면 (어둡게)
+          rect(X, Y + 10, 16, 6, '#18233a'); rect(X, Y + 15, 16, 1, '#0c1322');
+          for (let k = 0; k < 2; k++) dot(X + 2 + Math.floor(hs(tx, ty, k + 30) * 12), Y + 11 + k * 2, '#2b3b56');
+        }
+        return;
+      }
+      // 궁궐 담 · 문기둥 · 병풍 바탕: 짙은 기와지붕
+      rect(X, Y, 16, 16, '#3a465f');
+      for (let row = 0; row < 4; row++) {
+        const y = Y + row * 4;
+        rect(X, y + 3, 16, 1, '#283149');
+        for (let i = 0; i < 4; i++) rect(X + i * 4 + (row % 2) * 2, y, 2, 1, '#56627f');
+      }
+      if (above) rect(X, Y, 16, 1, '#6b7898');
+      if (left) rect(X, Y, 1, 16, '#56627f');
+      if (right) rect(X + 15, Y, 1, 16, '#1f2638');
+      if (ch === 'G') {   // 문기둥 (붉은 기둥 · 금빛 머리)
+        rect(X + 3, Y, 10, 16, '#b0302a'); rect(X + 3, Y, 2, 16, '#d24a3c'); rect(X + 11, Y, 2, 16, '#7a1d18');
+        rect(X + 3, Y + 1, 10, 2, '#e0b040'); rect(X + 3, Y + 4, 10, 1, '#2f8f83'); rect(X + 2, Y + 13, 12, 3, '#9aa3ad');
+        return;
+      }
+      if (below && ch === 'W') {   // 아래가 바닥이면 담의 앞면 (처마 그늘 · 단청 띠 · 흰 회벽 · 붉은 띠)
+        rect(X, Y + 8, 16, 1, '#1f2638'); rect(X, Y + 9, 16, 1, '#2f8f83'); rect(X, Y + 10, 16, 4, '#e7e0cf');
+        if ((tx % 3) === 1) { rect(X + 6, Y + 10, 4, 4, '#a8322b'); rect(X + 7, Y + 11, 2, 2, '#e7e0cf'); }   // 붉은 창살 무늬
+        rect(X, Y + 14, 16, 1, '#a8322b'); rect(X, Y + 15, 16, 1, '#5a2420');
+      }
+    }
+    for (let ty = 0; ty < Ht; ty++) for (let tx = 0; tx < Wt; tx++) {
+      const ch = PALACE_MAP[ty][tx], X = tx * 16, Y = ty * 16;
+      if (ch === 'P') {   // 붉은 기둥 (바닥 위에 서 있음)
+        floor(':', tx, ty, X, Y);
+        rect(X + 4, Y + 14, 11, 2, 'rgba(0,10,30,0.35)');
+        rect(X + 3, Y + 3, 10, 11, '#b0302a'); rect(X + 4, Y + 3, 2, 11, '#d24a3c'); rect(X + 11, Y + 3, 2, 11, '#7a1d18');
+        rect(X + 2, Y + 1, 12, 3, '#c9a043'); rect(X + 2, Y + 1, 12, 1, '#f0d27a'); rect(X + 3, Y + 5, 10, 1, '#2f8f83');
+        rect(X + 2, Y + 13, 12, 3, '#8d96a3'); rect(X + 2, Y + 13, 12, 1, '#b7bec8');
+      } else if (ch === 'L') {   // 석등 (박석 위)
+        floor(',', tx, ty, X, Y);
+        rect(X + 5, Y + 14, 9, 2, 'rgba(0,10,30,0.35)');
+        rect(X + 4, Y + 12, 8, 3, '#7f8896'); rect(X + 7, Y + 8, 2, 4, '#8d96a3');
+        rect(X + 4, Y + 4, 8, 5, '#9aa3ad'); rect(X + 6, Y + 5, 4, 3, '#ffd166'); rect(X + 7, Y + 6, 2, 1, '#fff2b3');
+        rect(X + 3, Y + 2, 10, 2, '#6f7886'); rect(X + 7, Y + 1, 2, 1, '#6f7886');
+      } else if (PAL_SOLID.has(ch)) wall(ch, tx, ty, X, Y);
+      else floor(ch, tx, ty, X, Y);
+    }
+    // 일월오봉도 병풍 (해 · 달 · 다섯 봉우리 · 폭포 · 물결 · 소나무) — 지도의 S 자리 (7칸 × 2칸)
+    {
+      const X0 = 12 * 16, Y0 = 16, Wd = 7 * 16, Hd = 32;
+      rect(X0, Y0, Wd, Hd, '#5a3218');
+      rect(X0 + 2, Y0 + 2, Wd - 4, Hd - 4, '#3d7cc4'); rect(X0 + 2, Y0 + 2, Wd - 4, 7, '#2f62a8');
+      const disc = (cx, cy, r, c) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) dot(cx + x, cy + y, c); };
+      disc(X0 + 18, Y0 + 9, 4, '#e0302a'); dot(X0 + 17, Y0 + 7, '#ff7a6e');
+      disc(X0 + Wd - 18, Y0 + 9, 4, '#f6f2ea'); dot(X0 + Wd - 17, Y0 + 7, '#ffffff');
+      const peak = (cx, top, hw) => { const base = Y0 + 25; for (let y = top; y <= base; y++) { const w = Math.round((y - top) / (base - top) * hw); rect(cx - w, y, w, 1, '#3aa36a'); rect(cx, y, w + 1, 1, '#1f6b45'); } dot(cx, top, '#7fd8a4'); };
+      peak(X0 + 14, Y0 + 15, 10); peak(X0 + Wd - 14, Y0 + 15, 10); peak(X0 + 34, Y0 + 12, 13); peak(X0 + Wd - 34, Y0 + 12, 13); peak(X0 + Wd / 2, Y0 + 8, 16);
+      for (const x of [X0 + 45, X0 + Wd - 46]) { rect(x, Y0 + 15, 1, 10, '#e8f4ff'); rect(x + 1, Y0 + 17, 1, 8, '#bfe2ff'); }   // 폭포
+      rect(X0 + 2, Y0 + 24, Wd - 4, 6, '#2a6fc9');                                                                            // 물결
+      for (let x = X0 + 3; x < X0 + Wd - 4; x += 6) { dot(x, Y0 + 25, '#cfe8ff'); dot(x + 1, Y0 + 24, '#cfe8ff'); dot(x + 2, Y0 + 25, '#cfe8ff'); dot(x + 3, Y0 + 27, '#9fd0ff'); }
+      for (const x of [X0 + 6, X0 + Wd - 8]) { rect(x, Y0 + 14, 2, 10, '#8a3a24'); rect(x - 3, Y0 + 12, 8, 3, '#2f7a4a'); rect(x - 2, Y0 + 16, 6, 2, '#2f7a4a'); }   // 소나무
+      for (let i = 1; i < 7; i++) rect(X0 + i * 16, Y0 + 2, 1, Hd - 4, 'rgba(40,20,10,0.55)');                               // 병풍 접힌 줄 (7폭)
+      rect(X0, Y0, Wd, 1, '#e0b040'); rect(X0, Y0 + Hd - 1, Wd, 1, '#e0b040'); rect(X0, Y0, 1, Hd, '#e0b040'); rect(X0 + Wd - 1, Y0, 1, Hd, '#e0b040');
+    }
+    // 용상 (붉은 의자 · 금빛 테두리 · 계단 단) — 지도의 T 자리 (5칸 × 2칸)
+    {
+      const X0 = 13 * 16, Y0 = 3 * 16;
+      rect(X0, Y0 + 26, 80, 6, '#8a2b24'); rect(X0, Y0 + 26, 80, 1, '#e0b040');
+      rect(X0 + 4, Y0 + 21, 72, 5, '#9a3229'); rect(X0 + 4, Y0 + 21, 72, 1, '#e0b040');
+      rect(X0 + 22, Y0 + 1, 36, 16, '#b0302a'); rect(X0 + 22, Y0 + 1, 36, 2, '#e0b040'); rect(X0 + 22, Y0 + 1, 2, 16, '#e0b040'); rect(X0 + 56, Y0 + 1, 2, 16, '#e0b040');
+      rect(X0 + 28, Y0 - 2, 24, 3, '#e0b040'); rect(X0 + 36, Y0 - 4, 8, 2, '#e0b040');
+      for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (x * x + y * y <= 10) dot(X0 + 40 + x, Y0 + 9 + y, x * x + y * y <= 3 ? '#f3d36b' : '#e0b040');   // 용 문양
+      rect(X0 + 16, Y0 + 10, 6, 11, '#b0302a'); rect(X0 + 58, Y0 + 10, 6, 11, '#b0302a'); rect(X0 + 16, Y0 + 10, 6, 2, '#e0b040'); rect(X0 + 58, Y0 + 10, 6, 2, '#e0b040');   // 팔걸이
+      rect(X0 + 22, Y0 + 16, 36, 5, '#c23b30'); rect(X0 + 22, Y0 + 16, 36, 1, '#e86a58');
+    }
+    return cv;
+  }
+
+  // ----- 바깥 세계 ↔ 용궁 -----
+  function enterPalace() {
+    if (!palace.made) makePalace();
+    palace.back = { x: palace.gate.x, y: palace.gate.y + 1.4 * TILE };
+    palace.over = stashArea();
+    WORLD.w = PALACE.Wt * TILE; WORLD.h = PALACE.Ht * TILE;
+    palace.in = true;
+    loadArea(palace.inside); palace.inside = null;
+    areaReset();
+    player.x = palace.start.x; player.y = palace.start.y; player.dirX = 0; player.dirY = -1;
+    player.invuln = Math.max(player.invuln, 1);
+    placePet();
+    palace.exitArmed = false;
+    banner.text = '용궁'; banner.t = 3; banner.color = PALACE_THEME.color;
+    camOnPlayer();
+  }
+  function leavePalace(dead) {
+    palace.inside = stashArea();
+    if (dead) { palace.inside.palWaves.length = 0; palace.inside.vortexes.length = 0; }   // 쓰러지면 남아 있던 해일 · 소용돌이는 사라짐
+    WORLD.w = WORLD.h = TILE * TILES;
+    palace.in = false;
+    loadArea(palace.over); palace.over = null;
+    areaReset();
+    const p = dead || !palace.back ? SPAWN : palace.back;
+    player.x = p.x; player.y = p.y;
+    player.invuln = Math.max(player.invuln, 1);
+    placePet();
+    palace.gateArmed = false;
+    if (!dead) { const th = stageTheme(); banner.text = '바깥 세계 · ' + th.name; banner.t = 2.5; banner.color = th.color; }
+    camOnPlayer();
+  }
+  // 1프레임마다: 바깥 세계 — 소용돌이에 들어서면 용궁으로 / 용궁 — 출구 · 왕좌의 방에 들어서면 용왕 출현 · 용왕 체력 맞추기
+  function updatePalaceStuff(dt) {
+    if (!palace.in) {
+      if (cave.in || snow.in) return;   // 댓글: 설원 안에서는 용궁 소용돌이가 없음
+      const g = palace.gate, d = Math.hypot(player.x - g.x, player.y - g.y);
+      if (!palace.gateArmed && d > PALACE.gateR + 40) palace.gateArmed = true;
+      if (palace.gateArmed && d < PALACE.gateR * 0.7 + player.r * 0.3) startTrans(enterPalace, '용궁', '바닷속 용왕의 궁전 · 출구는 들어온 자리', PALACE_THEME.color);
+      return;
+    }
+    const e = palace.exit, d = Math.hypot(player.x - e.x, player.y - e.y);
+    if (!palace.exitArmed && d > PALACE.exitR + 40) palace.exitArmed = true;
+    if (palace.exitArmed && d < PALACE.exitR + player.r * 0.3) { startTrans(() => leavePalace(false), '바깥 세계', '스테이지 ' + stage.n + ' · ' + stageTheme().name, stageTheme().color); return; }
+    if (player.y < PALACE.hallY * TILE && play.t >= palace.bossNext && !monsters.some(m => m.def.id === 'dragon')) {
+      const t = palace.throne;
+      spawnEnemy(EN.dragon, t.x, t.y);
+      banner.text = '⚠ 왕좌의 방 — 용왕이 나타났다!'; banner.t = 3.2; banner.color = PALACE_THEME.color;
+    }
+    syncDragonHp();
+  }
+
+  // ----- 보스 용왕 -----
+  //   댓글에 체력 · 공격력 · 기술이 없어서 정한 값 (용궁 입구가 처음 자리 바로 위라 언제 들어가도 싸울 수 있게 '내 캐릭터 비례'로)
+  //   체력 = 내 전투력(baseCP — 피버 · 음식 버프 같은 잠깐의 버프는 뺌) × 60 · 내 전투력이 바뀌면 남은 체력 비율은 그대로 따라 바뀜
+  //   기술 공격력 = 내 최대 체력 × 비율 (방어력 · 코코가 막아 주기 · 대쉬 무적은 예전 규칙 그대로)
+  //   걷기: 나를 향해 천천히 다가오다가 기술을 고름 · 가까이 붙으면 '용의 발톱'
+  //   여의주 탄막 12%: 여의주를 내밀고 사방으로 물방울 구슬을 3번 (벽 · 기둥에 막힘)
+  //   물대포 35%: 나를 겨눈 뒤 입에서 굵은 물줄기 (10칸 · 기둥 뒤에 숨으면 막힘)
+  //   해일 25%: 몸을 일으켰다가 둘레로 퍼지는 큰 물결 (7칸 · 대쉬로 뚫거나 밖으로 피함)
+  //   소용돌이 6%: 내 발밑과 둘레에 소용돌이 3개 — 안에 있으면 가운데로 빨려 들어가며 피해 (대쉬 중에는 안 빨림)
+  //   용의 발톱 22%: 앞쪽 부채꼴 할퀴기 · 분노: 체력 50% 이하 — 걸음 1.3배 · 기술을 더 자주 · 여의주 구슬이 더 많아짐
+  const DRAGON = {
+    hpK: 60, lvAdd: 3, aggro: 14, lose: 22, home: 2, walk: [0.8, 1.5], near: 2.5, rest: 0.45,
+    rageAt: 0.5, rageSpd: 1.3, rageCd: 0.7,
+    claw: { range: 1.4, wind: 0.55, R: 2.5, arc: 2.6, dmg: 0.22, cd: 2.5 },
+    pearl: { wind: 0.8, waves: 3, n: 10, rageN: 14, gap: 0.45, speed: 290, r: 13, range: 12, dmg: 0.12, cd: 7 },
+    beam: { range: 10, wind: 1.0, dur: 0.7, len: 10, w: 1.1, dmg: 0.35, cd: 9 },
+    wave: { range: 6.5, wind: 1.1, R: 7, T: 1.3, band: 36, dmg: 0.25, cd: 12 },
+    vortex: { n: 3, cast: 0.6, wind: 1.0, life: 4, R: 1.6, pull: 150, every: 0.5, dmg: 0.06, near: 4, cd: 14, first: 6 }
+  };
+  STUN_MUL.dragon = 0.25;   // 스턴은 최종 보스처럼 짧게
+  for (const s of ['pbeam', 'pwaveW']) CC_FREE.add(s);   // 물대포 · 해일을 쓰는 동안은 스턴 · 넉백 · 빙결 면역
+  const PAL_TELE = new Set(['pclawW', 'pbeamW', 'pwaveW']);
+  const PAL_SHAKE = new Set(['pclawW', 'pbeamW', 'pwaveW', 'ppearlW', 'pvortexW']);
+  const PAL_CAST = new Set(['ppearlW', 'ppearl', 'pbeamW', 'pbeam', 'pwaveW', 'pvortexW']);
+  function dragonMaxHp() { return Math.max(1, baseCP() * DRAGON.hpK); }
+  function dragonDmg(frac) { return Math.max(1, player.maxHp * frac); }
+  function initPalaceMonster(m) {
+    if (m.def.id !== 'dragon') return;
+    m.hp = m.maxHp = dragonMaxHp();
+    m.lv = m.expLv = lv.n + DRAGON.lvAdd;
+    m.state = 'pidle'; m.st = 0; m.n = 0; m.walkT = 1; m.rage2 = false; m.aim = Math.PI / 2;
+    m.pcd = { claw: 0, pearl: 2, beam: 4, wave: 6, vortex: DRAGON.vortex.first };
+    m.spr = o => PAL_CAST.has(o.state) ? cspr('dragonC', () => makeSprite(artDragonKing(true), 2)) : enemySprite(o.def);
+  }
+  function syncDragonHp() {
+    for (const m of monsters) {
+      if (m.def.id !== 'dragon' || m.dead) continue;
+      const mx = dragonMaxHp();
+      if (Math.abs(mx - m.maxHp) < 1e-6) continue;
+      m.hp = m.hp / m.maxHp * mx; m.maxHp = mx;
+    }
+  }
+  NEW_HURT.dragon = m => {
+    if (!m.rage2 && m.hp <= m.maxHp * DRAGON.rageAt) {
+      m.rage2 = true;
+      banner.text = '⚠ 용왕의 분노! 더 빠르고 더 자주 공격한다'; banner.t = 3; banner.color = '255,110,90';
+    }
+  };
+  function dkBeam(m) {
+    const B = DRAGON.beam, c = Math.cos(m.aim), s = Math.sin(m.aim), x0 = m.x + c * m.r * 0.8, y0 = m.y + s * m.r * 0.8;
+    const L = walled() ? caveRay(x0, y0, m.aim, B.len * TILE) : B.len * TILE;
+    return { x0, y0, x1: x0 + c * L, y1: y0 + s * L };
+  }
+  function dkNext(m, pd, edge) {
+    const D = DRAGON, c = m.pcd;
+    m.st = 0; m.n = 0; m.dealt = false;
+    if (pd > D.lose * TILE) { m.state = 'pidle'; return; }
+    const opts = [];
+    if (c.vortex <= 0) opts.push('vortex');
+    if (c.wave <= 0 && pd < D.wave.range * TILE) opts.push('wave');
+    if (c.beam <= 0 && pd < D.beam.range * TILE) opts.push('beam');
+    if (c.pearl <= 0 && pd < D.pearl.range * TILE) opts.push('pearl');
+    const near = c.claw <= 0 && edge < D.claw.range * TILE;
+    const pick = near && (!opts.length || xrng() < 0.6) ? 'claw' : opts.length ? opts[Math.floor(xrng() * opts.length)] : null;
+    m.aim = Math.atan2(player.y - m.y, player.x - m.x);
+    if (!pick) { m.state = 'pwalk'; m.walkT = D.walk[0] + xrng() * (D.walk[1] - D.walk[0]); return; }
+    if (pick === 'claw') { m.state = 'pclawW'; sayMon(m, '용의 발톱!', '170,230,255'); }
+    else if (pick === 'pearl') { m.state = 'ppearlW'; sayMon(m, '여의주 탄막!', '150,220,255'); }
+    else if (pick === 'beam') { m.state = 'pbeamW'; sayMon(m, '물대포!', '120,200,255'); }
+    else if (pick === 'wave') { m.state = 'pwaveW'; sayMon(m, '해일!', '120,200,255'); }
+    else { m.state = 'pvortexW'; sayMon(m, '소용돌이!', '120,200,255'); }
+  }
+  // true = 이번 프레임은 여기서 다 함
+  function updatePalaceMonster(m, dt, pdx, pdy, pd, frozen) {
+    if (m.def.id !== 'dragon') return false;
+    const D = DRAGON, c = m.pcd, K = m.rage2 ? D.rageCd : 1, spK = m.rage2 ? D.rageSpd : 1;
+    for (const k in c) c[k] -= dt;
+    const edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx), S = m.state;
+    if (S === 'pidle' || S === 'wander') {   // wander: 스턴이 풀린 뒤
+      m.state = 'pidle';
+      if (pd < D.aggro * TILE) { dkNext(m, pd, edge); return true; }
+      const h = palace.throne;
+      if (h && Math.hypot(m.x - h.x, m.y - h.y) > D.home * TILE) walkTo(m, dt, h.x, h.y, frozen, 0.6); else { m.vx = m.vy = 0; faceTo(m, pdx); }
+      return true;
+    }
+    if (S === 'pwalk') {
+      m.st += dt;
+      if (pd > D.lose * TILE) { m.state = 'pidle'; return true; }
+      if (edge > D.near * TILE * 0.4) chase(m, dt, pdx, pdy, pd, frozen, 0, spK); else { m.vx = m.vy = 0; faceTo(m, pdx); }
+      if (m.st >= m.walkT || (edge < D.claw.range * TILE && c.claw <= 0)) dkNext(m, pd, edge);
+      return true;
+    }
+    if (S === 'prest') { m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx); if (m.st >= D.rest / spK) dkNext(m, pd, edge); return true; }
+    const done = (key, cd) => { c[key] = cd * K; m.state = 'prest'; m.st = 0; };
+    if (S === 'pclawW') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (m.st < D.claw.wind * 0.6) m.aim = toP;
+      m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= D.claw.wind) {
+        if (pInArc(m.x, m.y, m.aim, D.claw.R * TILE, D.claw.arc)) hurtPlayer(dragonDmg(D.claw.dmg), m.x, m.y, true);
+        cfx.push({ kind: 'claw', x: m.x, y: m.y, a: m.aim, R: D.claw.R * TILE * 0.8, t: 0, T: 0.3, color: '170,230,255', side: m.face });
+        done('claw', D.claw.cd);
+      }
+      return true;
+    }
+    if (S === 'ppearlW') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      if (m.st >= D.pearl.wind) { m.state = 'ppearl'; m.st = 0; m.n = 0; }
+      return true;
+    }
+    if (S === 'ppearl') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      const P = D.pearl, n = m.rage2 ? P.rageN : P.n;
+      while (m.n < P.waves && m.st >= m.n * P.gap) {
+        const off = Math.atan2(pdy, pdx) + (m.n % 2) * Math.PI / n;
+        for (let i = 0; i < n; i++) {
+          const a = off + i * Math.PI * 2 / n;
+          enemyShots.push({ x: m.x + Math.cos(a) * m.r * 0.6, y: m.y + Math.sin(a) * m.r * 0.6, vx: Math.cos(a) * P.speed, vy: Math.sin(a) * P.speed, r: P.r,
+            life: P.range * TILE / P.speed, dmg: dragonDmg(P.dmg), fixed: true, color: '140,215,255' });
+        }
+        cfx.push({ kind: 'ring', x: m.x, y: m.y, R: m.r * 1.6, t: 0, T: 0.35, color: '160,225,255' });
+        m.n++;
+      }
+      if (m.st >= (P.waves - 1) * P.gap + 0.3) done('pearl', P.cd);
+      return true;
+    }
+    if (S === 'pbeamW') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (m.st < D.beam.wind * 0.75) m.aim = toP;
+      m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= D.beam.wind) { m.state = 'pbeam'; m.st = 0; m.dealt = false; }
+      return true;
+    }
+    if (S === 'pbeam') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (!m.dealt) { const b = dkBeam(m); if (segDist(player.x, player.y, b) < D.beam.w * TILE / 2 + player.r * 0.6) { m.dealt = true; hurtPlayer(dragonDmg(D.beam.dmg), m.x, m.y, true); } }
+      if (m.st >= D.beam.dur) done('beam', D.beam.cd);
+      return true;
+    }
+    if (S === 'pwaveW') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      if (m.st >= D.wave.wind) {
+        const Wv = D.wave;
+        palWaves.push({ x: m.x, y: m.y, t: 0, T: Wv.T, R: Wv.R * TILE, r0: m.r, prev: m.r, hit: false, dmg: dragonDmg(Wv.dmg) });
+        cfx.push({ kind: 'ring', x: m.x, y: m.y, R: m.r * 2, t: 0, T: 0.4, color: '200,240,255' });
+        done('wave', Wv.cd);
+      }
+      return true;
+    }
+    if (S === 'pvortexW') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      if (m.st >= D.vortex.cast) {
+        const V = D.vortex;
+        for (let i = 0; i < V.n; i++) {
+          let x = player.x, y = player.y;
+          if (i > 0) { const a = xrng() * Math.PI * 2, r = (1.8 + xrng() * (V.near - 1.8)) * TILE; x += Math.cos(a) * r; y += Math.sin(a) * r; }
+          const p = freeAt(x, y, V.R * TILE * 0.5);
+          vortexes.push({ x: p.x, y: p.y, t: 0, wind: V.wind, life: V.life, R: V.R * TILE, dmg: dragonDmg(V.dmg), tick: 0, seed: xrng() * 6 });
+        }
+        done('vortex', V.cd);
+      }
+      return true;
+    }
+    dkNext(m, pd, edge);
+    return true;
+  }
+  // 1프레임마다: 해일 · 소용돌이
+  function updatePalaceFx(dt) {
+    for (let i = palWaves.length - 1; i >= 0; i--) {   // 퍼지는 물결 앞머리가 이번 프레임에 쓸고 지나간 자리에 내 몸이 걸치면 한 번 맞음 (대쉬 무적이면 뚫고 지나감)
+      const w = palWaves[i];
+      w.t += dt;
+      const rad = w.r0 + (w.R - w.r0) * Math.min(1, w.t / w.T);
+      if (!w.hit && w.prev < w.R) {
+        const d = Math.hypot(player.x - w.x, player.y - w.y);
+        if (d + player.r >= w.prev - DRAGON.wave.band && d - player.r <= rad) { w.hit = true; hurtPlayer(w.dmg, w.x, w.y, true); }
+      }
+      w.prev = rad;
+      if (w.t >= w.T + 0.4) palWaves.splice(i, 1);
+    }
+    const V = DRAGON.vortex;
+    for (let i = vortexes.length - 1; i >= 0; i--) {   // 소용돌이: 예고(1초) 뒤 4초 동안 — 안에 있으면 가운데로 빨려 들어가고 0.5초마다 피해 (맞은 뒤 무적 시간 동안은 안 아픔)
+      const v = vortexes[i];
+      v.t += dt;
+      if (v.t >= v.wind && v.t < v.wind + v.life) {
+        const dx = v.x - player.x, dy = v.y - player.y, d = Math.hypot(dx, dy);
+        if (d < v.R + player.r * 0.5) {
+          if (dash.t <= 0 && d > 2) { const mv = Math.min(d, V.pull * dt); player.x += dx / d * mv; player.y += dy / d * mv; }
+          v.tick -= dt;
+          if (v.tick <= 0) { v.tick = V.every; hurtPlayer(v.dmg, player.x, player.y, true); }
+        }
+      }
+      if (v.t >= v.wind + v.life) vortexes.splice(i, 1);
+    }
+  }
+  // 용왕을 처치했을 때 (보상은 예전 처치 규칙 그대로) — 남아 있던 해일 · 소용돌이도 사라짐
+  function palaceBossDown(m) {
+    palace.bossNext = play.t + 300;
+    palWaves.length = 0; vortexes.length = 0;
+    banner.text = '용왕 처치!'; banner.t = 3.5; banner.color = '255,214,90';
+  }
+
+  // ----- 그리기 -----
+  function drawPalaceWorld() {
+    ctx.fillStyle = PALACE_THEME.outside; ctx.fillRect(0, 0, W, H);
+    const Sw = PALACE.Wt * TILE, Sh = PALACE.Ht * TILE, x0 = Math.max(0, cam.x), y0 = Math.max(0, cam.y), x1 = Math.min(Sw, cam.x + W), y1 = Math.min(Sh, cam.y + H);
+    if (x1 > x0 && y1 > y0) ctx.drawImage(palace.cv, x0 / PX, y0 / PX, (x1 - x0) / PX, (y1 - y0) / PX, x0 - cam.x, y0 - cam.y, x1 - x0, y1 - y0);
+    const now = performance.now() / 1000;
+    for (const l of palace.lamps) {   // 석등 불빛
+      const sx = l.x - cam.x, sy = l.y - cam.y;
+      if (cullOut(sx, sy, 90)) continue;
+      const gl = ctx.createRadialGradient(sx, sy, 2, sx, sy, 70);
+      gl.addColorStop(0, `rgba(255,220,120,${0.3 + 0.06 * Math.sin(now * 3 + l.x)})`); gl.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, 70, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < 4; i++) {   // 물속으로 비치는 햇살
+      const span = W + 700, base = (((i * 360 - cam.x * 0.3 + now * 16) % span) + span) % span - 250, a = 0.045 + 0.02 * Math.sin(now * 0.7 + i * 1.9);
+      ctx.fillStyle = `rgba(190,235,255,${a})`;
+      ctx.beginPath(); ctx.moveTo(base, 0); ctx.lineTo(base + 60 + i * 12, 0); ctx.lineTo(base - 170, H); ctx.lineTo(base - 260 - i * 12, H); ctx.closePath(); ctx.fill();
+    }
+    drawPalaceExit(now);
+  }
+  // 소용돌이 그림 (바깥 세계 용궁 입구 · 용궁 출구) — 땅에 비스듬히 누운 물웅덩이 + 안으로 감겨 드는 물줄기
+  function drawWhirl(sx, sy, R, now, label, color) {
+    ctx.save();
+    ctx.translate(sx, sy); ctx.scale(1, 0.72);
+    ctx.fillStyle = 'rgba(10,40,80,0.55)'; ctx.beginPath(); ctx.arc(2, 6, R + 12, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, R + 6);
+    g.addColorStop(0, '#031024'); g.addColorStop(0.45, '#0f3f7a'); g.addColorStop(1, '#3f8fd8');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.fill();
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 4; k++) {
+      ctx.strokeStyle = k % 2 ? 'rgba(160,220,255,0.75)' : 'rgba(235,250,255,0.85)'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let s = 0; s <= 14; s++) { const t = s / 14, r = (R + 2) * (1 - t * 0.9), a = k * Math.PI / 2 + t * 4.2 - now * 3.2; s ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = `rgba(235,250,255,${0.75 + 0.2 * Math.sin(now * 4)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    for (let i = 0; i < 5; i++) {   // 올라오는 거품
+      const f = (now * 0.8 + i / 5) % 1, bx = sx + Math.sin(i * 2.3 + now) * R * 0.6, by = sy - f * 70;
+      ctx.strokeStyle = `rgba(220,245,255,${0.8 * (1 - f)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(label, sx, sy - R - 22);
+    ctx.fillStyle = color; ctx.fillText(label, sx, sy - R - 22);
+  }
+  function drawPalaceGate() {   // 바깥 세계 바닥의 용궁 입구
+    const g = palace.gate, sx = g.x - cam.x, sy = g.y - cam.y;
+    if (cullOut(sx, sy, PALACE.gateR + 90)) return;
+    drawWhirl(sx, sy, PALACE.gateR, performance.now() / 1000, '용궁 입구', '#9fe0ff');
+  }
+  function drawPalaceExit(now) {
+    const e = palace.exit, sx = e.x - cam.x, sy = e.y - cam.y;
+    if (cullOut(sx, sy, PALACE.exitR + 90)) return;
+    const lg = ctx.createRadialGradient(sx, sy, 4, sx, sy, PALACE.exitR * 3);
+    lg.addColorStop(0, 'rgba(200,240,255,0.3)'); lg.addColorStop(1, 'rgba(200,240,255,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(sx, sy, PALACE.exitR * 3, 0, Math.PI * 2); ctx.fill();
+    drawWhirl(sx, sy, PALACE.exitR, now, '출구 · 바깥 세계', '#bfe6ff');
+  }
+  // 바닥: 소용돌이 예고 · 소용돌이
+  function drawPalaceGround() {
+    if (!vortexes.length) return;
+    const now = performance.now() / 1000;
+    ctx.save();
+    for (const v of vortexes) {
+      const sx = v.x - cam.x, sy = v.y - cam.y;
+      if (cullOut(sx, sy, v.R + 20)) continue;
+      if (v.t < v.wind) { teleCircle(sx, sy, v.R, v.t / v.wind, '90,170,255'); continue; }
+      const a = Math.min(1, (v.wind + v.life - v.t) / 0.4, (v.t - v.wind) / 0.2);
+      ctx.globalAlpha = a;
+      const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, v.R);
+      g.addColorStop(0, 'rgba(2,16,40,0.95)'); g.addColorStop(0.6, 'rgba(20,80,160,0.75)'); g.addColorStop(1, 'rgba(90,170,255,0.25)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, v.R, 0, Math.PI * 2); ctx.fill();
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        ctx.strokeStyle = 'rgba(220,245,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let s = 0; s <= 12; s++) { const t = s / 12, r = v.R * (1 - t * 0.85), an = v.seed + k * Math.PI * 2 / 3 + t * 4 - now * 5; s ? ctx.lineTo(sx + Math.cos(an) * r, sy + Math.sin(an) * r) : ctx.moveTo(sx + Math.cos(an) * r, sy + Math.sin(an) * r); }
+        ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = 'rgba(200,240,255,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, v.R, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  // 예고 (drawHitboxes에서)
+  function drawPalTele(m) {
+    const sx = m.x - cam.x, sy = m.y - cam.y, D = DRAGON;
+    if (cullOut(sx, sy, 640)) return;
+    ctx.save();
+    if (m.state === 'pclawW') {
+      const L = D.claw.R * TILE;
+      ctx.fillStyle = 'rgba(255,90,60,0.14)'; ctx.setLineDash([7, 5]); ctx.strokeStyle = 'rgba(255,110,80,0.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.arc(sx, sy, L, m.aim - D.claw.arc / 2, m.aim + D.claw.arc / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (m.state === 'pbeamW') {
+      const b = dkBeam(m);
+      teleLane(b.x0 - cam.x, b.y0 - cam.y, m.aim, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), D.beam.w * TILE / 2, m.st / D.beam.wind);
+    } else if (m.state === 'pwaveW') teleCircle(sx, sy, D.wave.R * TILE, m.st / D.wave.wind, '90,170,255');
+    ctx.restore();
+  }
+  // 몸 그림 위치 (해일 전에 몸을 일으킴)
+  function palPose(m) { return m.state === 'pwaveW' ? -12 * Math.min(1, m.st / DRAGON.wave.wind) : 0; }
+  // 몸에 붙는 효과: 여의주 빛 · 분노
+  function drawPalMonFx(m, sx, sy) {
+    if (m.def.id !== 'dragon') return;
+    const now = performance.now() / 1000, feet = sy + m.r * 0.75, cast = PAL_CAST.has(m.state);
+    const px = cast ? 42.5 : 42.5, py = cast ? 18.5 : 27.5, x = sx + (m.face < 0 ? -1 : 1) * ((px + 0.5) * PX - 72), y = feet - 144 + (py + 0.5) * PX;
+    const R = (cast ? 26 : 16) + 4 * Math.sin(now * 5), gl = ctx.createRadialGradient(x, y, 2, x, y, R);
+    gl.addColorStop(0, `rgba(220,245,255,${cast ? 0.8 : 0.5})`); gl.addColorStop(1, 'rgba(120,200,255,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    if (m.rage2) { ctx.strokeStyle = `rgba(255,80,60,${0.4 + 0.25 * Math.sin(now * 10)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sx, sy - m.r * 0.4, m.r + 16, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  // 위: 물대포 · 해일 · 궁궐 문 지붕 · 물거품
+  function drawPalaceTop() {
+    if (!palace.in && !palWaves.length) return;
+    const now = performance.now() / 1000;
+    for (const m of monsters) if (m.state === 'pbeam') {   // 물대포 (굵은 물줄기 + 끝에서 튀는 물보라)
+      const b = dkBeam(m), x0 = b.x0 - cam.x, y0 = b.y0 - cam.y, x1 = b.x1 - cam.x, y1 = b.y1 - cam.y, w = DRAGON.beam.w * TILE;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(60,140,255,0.45)'; ctx.lineWidth = w * (1.15 + 0.15 * Math.sin(now * 30)); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,215,255,0.9)'; ctx.lineWidth = w * 0.6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = w * 0.18; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.lineCap = 'butt';
+      for (let i = 0; i < 8; i++) { const f = (now * 3 + i / 8) % 1; ctx.fillStyle = 'rgba(235,250,255,0.9)'; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * f + Math.sin(i * 7 + now * 20) * w * 0.35, y0 + (y1 - y0) * f + Math.cos(i * 5 + now * 20) * w * 0.35, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(220,245,255,0.6)'; ctx.beginPath(); ctx.arc(x1, y1, w * (0.6 + 0.2 * Math.sin(now * 25)), 0, Math.PI * 2); ctx.fill();
+    }
+    for (const w of palWaves) {   // 해일 (퍼지는 물결 고리)
+      const sx = w.x - cam.x, sy = w.y - cam.y, k = Math.min(1, w.t / w.T), rad = w.r0 + (w.R - w.r0) * k, a = w.t > w.T ? Math.max(0, 1 - (w.t - w.T) / 0.4) : 1;
+      if (cullOut(sx, sy, rad + 40)) continue;
+      ctx.strokeStyle = `rgba(60,140,240,${0.45 * a})`; ctx.lineWidth = 22; ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(160,220,255,${0.8 * a})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(sx, sy, rad + 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${0.9 * a})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx, sy, rad + 9, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8 + w.x, r = rad + 10 + Math.sin(now * 12 + i) * 4; ctx.fillStyle = `rgba(235,250,255,${0.8 * a})`; ctx.fillRect(Math.round(sx + Math.cos(an) * r) - 2, Math.round(sy + Math.sin(an) * r) - 2, 4, 4); }
+    }
+    if (!palace.in) return;
+    drawGateRoof(15.5 * TILE, 30 * TILE, '용궁');
+    drawGateRoof(15.5 * TILE, 19 * TILE, '');
+    for (let i = 0; i < 16; i++) {   // 물거품 (천천히 떠오름)
+      const sp = 22 + tileHash(i, 2.7) * 30, span = H + 40, y = H + 20 - ((now * sp + tileHash(i, 7.7) * span) % span), xs = W + 60;
+      const x = ((tileHash(i, 3.1) * xs * 2 - cam.x * 0.4) % xs + xs) % xs - 30 + Math.sin(now * 1.5 + i) * 6, r = 2 + (i % 3);
+      ctx.strokeStyle = 'rgba(220,245,255,0.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(Math.round(x - r * 0.5), Math.round(y - r * 0.5), 1, 1);
+    }
+  }
+  // 궁궐 문 지붕 (문 위를 덮는 기와지붕 · 단청 처마 · 현판) — 지나가면 지붕 아래로 가려짐
+  function drawGateRoof(wx, wy, label) {
+    const sx = Math.round(wx - cam.x), sy = Math.round(wy - cam.y), hw = Math.round(3.9 * TILE);
+    if (cullOut(sx, sy, hw + 40)) return;
+    const top = sy - 30, bot = sy + 20;
+    ctx.fillStyle = 'rgba(0,10,30,0.3)'; ctx.fillRect(sx - hw + 6, bot, hw * 2 - 12, 10);
+    ctx.fillStyle = '#2b3448'; ctx.beginPath();
+    ctx.moveTo(sx - hw - 12, top - 8); ctx.quadraticCurveTo(sx, top + 6, sx + hw + 12, top - 8); ctx.lineTo(sx + hw, bot); ctx.lineTo(sx - hw, bot); ctx.closePath(); ctx.fill();
+    for (let y = top + 6; y < bot - 6; y += 6) { ctx.fillStyle = '#3c4862'; ctx.fillRect(sx - hw + 4, y, hw * 2 - 8, 2); }
+    for (let x = sx - hw + 6; x < sx + hw - 6; x += 9) { ctx.fillStyle = '#1f2638'; ctx.fillRect(x, top + 6, 2, bot - top - 12); }
+    ctx.fillStyle = '#56627f'; ctx.fillRect(sx - hw + 8, top + 2, hw * 2 - 16, 3);
+    ctx.fillStyle = '#2f8f83'; ctx.fillRect(sx - hw, bot - 6, hw * 2, 3);
+    ctx.fillStyle = '#a8322b'; ctx.fillRect(sx - hw, bot - 3, hw * 2, 3);
+    if (!label) return;
+    const pw = 66, ph = 24, px = sx - pw / 2, py = top + 8;
+    ctx.fillStyle = '#e0b040'; ctx.fillRect(px - 3, py - 3, pw + 6, ph + 6);
+    ctx.fillStyle = '#1d2f5a'; ctx.fillRect(px, py, pw, ph);
+    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f3d36b'; ctx.fillText(label, sx, py + ph / 2 + 1);
+  }
+
+  // ===== 댓글: 크리스마스 — 맵에 흩어진 눈사람 3개를 모으면 설원 지역이 열림 · 루돌프 · 눈사람 몬스터 · 마지막 보스 타락한 산타 · 이기면 산타의 총 =====
+  //   눈사람: 바깥 세계(숲 · 화산 지대)에 3개가 흩어져 있음 (처음 자리 · 용궁 입구 · 설원 입구와 떨어진 곳 · 용암 웅덩이는 피함) → 몸을 대면 모임
+  //           모은 눈사람은 다음 스테이지(새 세계)로 가도 그대로 · 화면 밖에 있으면 가장자리에 '눈사람' 화살표
+  //   설원 입구: 바깥 세계 처음 자리 바로 아래(4.5칸)의 얼음 문 — 눈사람을 다 모으기 전에는 눈꽃 봉인으로 잠겨 있음 (n/3 표시) · 3개를 모으면 열림
+  //   설원: 40 × 56칸 · 위에서 내려다본 눈 덮인 겨울 숲 — 아래쪽 들어온 자리(얼음 문 = 출구) → 굽은 눈길 · 얼어붙은 연못 · 전나무 숲 · 얼음 바위
+  //         → 맨 위 광장 (타락한 크리스마스트리 · 통나무집 두 채)
+  //         설원과 바깥 세계는 따로 (용암 동굴 · 용궁처럼 — 몬스터 · 전리품 · 구슬은 나갔다 와도 그대로) · 설원에서 쓰러지면 바깥 세계 처음 자리에서 다시 시작
+  //         설원에는 루돌프 · 눈사람 몬스터만 나옴 (바깥 세계 보통 적처럼 내 전투력 · 최대 체력에 비례 · 동시에 최대 60마리 · 나에게서 8칸 이상)
+  //   보스전: 설원에서 루돌프 10마리 · 눈사람 몬스터 10마리를 잡으면(둘 다) 광장에 타락한 산타가 나타남 — 보스전 동안은 새 몬스터가 나오지 않음
+  //           산타를 이기면 '산타의 총'이 떨어지고, 처치 수는 다시 0부터 (또 10마리씩 잡으면 다시 나타남)
+  const SNOW = {
+    Wt: 40, Ht: 56, seed: 20261225, start: [20.5, 49.4], exit: [20.5, 51.5], exitR: 28,
+    plaza: [20.5, 10.5], plazaR: 6.5, home: [20.5, 13.2], tree: [19, 7],
+    need: 3, quota: 10, cap: 60, gateDown: 4.5, gateR: 34, manR: 22
+  };
+  const SNOW_THEME = { name: '설원', color: '190,230,255', outside: '#0b1420' };
+  const SNOW_SOLID = new Set(['#', 'T', 'R', 'H', 'X']);
+  //   지도 글자: # 눈 덮인 바위 언덕 · T 전나무 · R 얼음 바위 · H 통나무집 · X 크리스마스트리 (여기까지 막힘)
+  //              . 눈밭 · , 다져진 눈길 · ~ 얼어붙은 연못 · o 광장 돌바닥
+  //   설원 모양은 늘 같음 (정해 둔 씨앗으로 만듦 — 게임의 Math.random을 쓰지 않음)
+  const SNOW_MAP = (() => {
+    const Wt = SNOW.Wt, Ht = SNOW.Ht, R = mulberry(SNOW.seed), m = Array.from({ length: Ht }, () => Array(Wt).fill('.'));
+    const inMap = (x, y) => x >= 0 && y >= 0 && x < Wt && y < Ht;
+    const pathX = y => 20 + Math.round(3 * Math.sin((y - 17) * 0.23));
+    const [pcx, pcy] = SNOW.plaza;
+    const cabins = [[7, 8], [31, 8]];   // 통나무집 (4 × 3칸 · 왼쪽 위 칸)
+    // 테두리: 울퉁불퉁한 눈 덮인 바위 언덕
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++) {
+      const d = Math.min(x, y, Wt - 1 - x, Ht - 1 - y), th = 1.6 + 1.4 * (0.5 + 0.5 * Math.sin(x * 0.7 + y * 0.31) * Math.cos(y * 0.53 - x * 0.2));
+      if (d < th) m[y][x] = '#';
+    }
+    // 광장 (둥근 돌바닥) · 크리스마스트리 (3 × 3칸)
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++) {
+      const d = Math.hypot(x + 0.5 - pcx, y + 0.5 - pcy);
+      if (d <= SNOW.plazaR) m[y][x] = d <= SNOW.plazaR - 1.2 ? 'o' : '.';
+    }
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) m[SNOW.tree[1] + y][SNOW.tree[0] + x] = 'X';
+    for (const [cx, cy] of cabins) for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) m[cy + y][cx + x] = 'H';
+    // 굽은 눈길 (들어온 자리 → 광장)
+    for (let y = 16; y <= 50; y++) { const px = pathX(y); for (let x = px - 1; x <= px + 1; x++) m[y][x] = ','; }
+    // 얼어붙은 연못
+    const ponds = [[29.5, 30.5, 4.5, 3], [9.5, 40.5, 3.5, 2.2]];
+    for (const [cx, cy, rx, ry] of ponds) for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++)
+      if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1 && m[y][x] !== '#') m[y][x] = '~';
+    // 들어온 자리 둘레는 비워 둠
+    for (let y = 46; y <= 53; y++) for (let x = 16; x <= 24; x++) if (Math.hypot(x + 0.5 - SNOW.start[0], y + 0.5 - 50) < 4.6) m[y][x] = y >= 48 ? '.' : m[y][x] === ',' ? ',' : '.';
+    const blocked = (x, y) => {
+      if (!inMap(x, y) || m[y][x] !== '.') return true;
+      if (Math.abs(x - pathX(y)) <= 2 && y >= 15) return true;
+      if (Math.hypot(x + 0.5 - pcx, y + 0.5 - pcy) < SNOW.plazaR + 1.5) return true;
+      if (Math.hypot(x + 0.5 - SNOW.start[0], y + 0.5 - SNOW.start[1]) < 6) return true;
+      for (const [cx, cy, rx, ry] of ponds) if (((x + 0.5 - cx) / (rx + 1)) ** 2 + ((y + 0.5 - cy) / (ry + 1)) ** 2 <= 1) return true;
+      for (const [cx, cy] of cabins) if (x >= cx - 1 && x <= cx + 4 && y >= cy - 1 && y <= cy + 3) return true;
+      return false;
+    };
+    // 전나무 숲 (무리 지어) · 얼음 바위
+    for (let y = 1; y < Ht - 1; y++) for (let x = 1; x < Wt - 1; x++) {   // 언덕 가장자리를 따라 늘어선 전나무
+      if (m[y][x] !== '.' || !(m[y - 1][x] === '#' || m[y][x - 1] === '#' || m[y][x + 1] === '#' || m[y + 1][x] === '#')) continue;
+      if (R() < 0.42 && !blocked(x, y)) m[y][x] = 'T';
+    }
+    for (let k = 0; k < 95; k++) {
+      let x = 3 + Math.floor(R() * (Wt - 6)), y = 3 + Math.floor(R() * (Ht - 8));
+      const n = 2 + Math.floor(R() * 5);
+      for (let i = 0; i < n; i++) {
+        if (!blocked(x, y)) m[y][x] = 'T';
+        const dir = Math.floor(R() * 4); x += [1, -1, 0, 0][dir]; y += [0, 0, 1, -1][dir];
+      }
+    }
+    for (let k = 0; k < 18; k++) { const x = 3 + Math.floor(R() * (Wt - 6)), y = 3 + Math.floor(R() * (Ht - 8)); if (!blocked(x, y)) m[y][x] = 'R'; }
+    // 들어온 자리에서 걸어갈 수 없는 빈터는 전나무로 메움
+    const seen = new Set(), q = [[20, 49]];
+    seen.add(49 * Wt + 20);
+    while (q.length) {
+      const [x, y] = q.pop();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, i = ny * Wt + nx;
+        if (!inMap(nx, ny) || seen.has(i) || SNOW_SOLID.has(m[ny][nx])) continue;
+        seen.add(i); q.push([nx, ny]);
+      }
+    }
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++) if (!SNOW_SOLID.has(m[y][x]) && !seen.has(y * Wt + x)) m[y][x] = 'T';
+    return m.map(r => r.join(''));
+  })();
+  const snow = {
+    in: false, made: false, wall: null, cv: null, over: null, inside: null, back: null, start: null, exit: null, home: null, floor: [],
+    exitArmed: false, gateArmed: true, gate: { x: SPAWN.x, y: SPAWN.y + SNOW.gateDown * TILE }, got: 0, men: [],
+    kills: { rudolph: 0, snowmon: 0 }, openFx: 0
+  };
+  function snowWallT(tx, ty) { return tx < 0 || ty < 0 || tx >= SNOW.Wt || ty >= SNOW.Ht || snow.wall[ty * SNOW.Wt + tx] === 1; }
+  function snowCh(tx, ty) { return tx < 0 || ty < 0 || tx >= SNOW.Wt || ty >= SNOW.Ht ? '#' : SNOW_MAP[ty][tx]; }
+  function snowOpen() { return snow.got >= SNOW.need; }
+  function santaUp() { return monsters.some(o => o.def.id === 'santa' && !o.dead); }
+
+  // ----- 바깥 세계에 눈사람 3개 흩어 두기 (게임마다 다른 자리 · 게임의 Math.random은 쓰지 않음) -----
+  (() => {
+    const R = mulberry((Date.now() ^ 0x2512c0de) >>> 0), T = TILE, far = [SPAWN, palace.gate, snow.gate];
+    const lavaNear = (tx, ty) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (lavaSet.has((ty + dy) * TILES + tx + dx)) return true; return false; };
+    for (let relax = 0; snow.men.length < SNOW.need && relax < 4; relax++) {
+      for (let tries = 0; tries < 3000 && snow.men.length < SNOW.need; tries++) {
+        const tx = 4 + Math.floor(R() * (TILES - 8)), ty = 4 + Math.floor(R() * (TILES - 8)), x = (tx + 0.5) * T, y = (ty + 0.5) * T;
+        if (lavaNear(tx, ty)) continue;
+        if (Math.hypot(x - SPAWN.x, y - SPAWN.y) < (10 - relax * 2) * T || far.slice(1).some(p => Math.hypot(x - p.x, y - p.y) < 5 * T)) continue;
+        if (snow.men.some(s => Math.hypot(x - s.x, y - s.y) < (16 - relax * 4) * T)) continue;
+        snow.men.push({ x, y, got: false, ph: R() * 6 });
+      }
+    }
+  })();
+
+  // ----- 설원 만들기 (처음 들어갈 때 한 번) -----
+  function makeSnow() {
+    const Wt = SNOW.Wt, Ht = SNOW.Ht, w = new Uint8Array(Wt * Ht);
+    snow.floor = [];
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++) {
+      const solid = SNOW_SOLID.has(SNOW_MAP[y][x]);
+      w[y * Wt + x] = solid ? 1 : 0;
+      if (!solid && Math.hypot(x + 0.5 - SNOW.exit[0], y + 0.5 - SNOW.exit[1]) > 4) snow.floor.push(y * Wt + x);
+    }
+    snow.wall = w;
+    snow.start = { x: SNOW.start[0] * TILE, y: SNOW.start[1] * TILE };
+    snow.exit = { x: SNOW.exit[0] * TILE, y: SNOW.exit[1] * TILE };
+    snow.home = { x: SNOW.home[0] * TILE, y: SNOW.home[1] * TILE };
+    snow.cv = bakeSnow();
+    snow.made = true;
+  }
+  // 설원 바닥 · 언덕 · 나무를 한 장으로 구움 (1칸 16px → 그릴 때 ×3)
+  function bakeSnow() {
+    const Wt = SNOW.Wt, Ht = SNOW.Ht, cv = document.createElement('canvas');
+    cv.width = Wt * 16; cv.height = Ht * 16;
+    const g = cv.getContext('2d'), hs = (x, y, s) => tileHash(x + s * 13.1, y + s * 7.7);
+    const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const dot = (x, y, c) => rect(x, y, 1, 1, c);
+    const solid = (tx, ty) => snowWallT(tx, ty);
+    function floor(ch, tx, ty, X, Y) {
+      if (ch === '~') {   // 얼어붙은 연못 (푸른 얼음 · 하얀 줄 · 금)
+        rect(X, Y, 16, 16, '#9fd0ee');
+        for (let k = 0; k < 2; k++) { const yy = Y + 3 + Math.floor(hs(tx, ty, k) * 10); rect(X + 2 + Math.floor(hs(tx, ty, k + 4) * 5), yy, 6 + Math.floor(hs(tx, ty, k + 6) * 5), 1, '#d4eeff'); }
+        if (hs(tx, ty, 9) < 0.3) { let x = X + 3 + Math.floor(hs(tx, ty, 10) * 8), y = Y + 4; for (let i = 0; i < 7; i++) { dot(x, y, '#78b2d8'); x += hs(tx + i, ty, 11) < 0.5 ? 1 : -1; y++; } }
+        dot(X + 4 + Math.floor(hs(tx, ty, 12) * 8), Y + 3 + Math.floor(hs(tx, ty, 13) * 8), '#ffffff');
+        if (snowCh(tx, ty - 1) !== '~') rect(X, Y, 16, 2, '#eef5fb');
+        if (snowCh(tx - 1, ty) !== '~') rect(X, Y, 2, 16, '#eef5fb');
+        if (snowCh(tx + 1, ty) !== '~') rect(X + 14, Y, 2, 16, '#c7dcec');
+        if (snowCh(tx, ty + 1) !== '~') rect(X, Y + 14, 16, 2, '#c7dcec');
+      } else if (ch === 'o') {   // 광장 돌바닥 (눈이 조금 쌓임)
+        rect(X, Y, 16, 16, '#98a4b3');
+        rect(X, Y + 7, 16, 1, '#7a8696'); rect(X + (ty % 2 ? 4 : 11), Y, 1, 7, '#7a8696'); rect(X + (ty % 2 ? 11 : 4), Y + 8, 1, 8, '#7a8696');
+        rect(X, Y, 16, 1, '#b4bfcc'); rect(X, Y + 8, 16, 1, '#b4bfcc');
+        if (hs(tx, ty, 3) < 0.5) rect(X + 1 + Math.floor(hs(tx, ty, 4) * 8), Y + 1 + Math.floor(hs(tx, ty, 5) * 5), 5, 2, '#e7eef6');
+        if (hs(tx, ty, 6) < 0.35) rect(X + 2 + Math.floor(hs(tx, ty, 7) * 8), Y + 9 + Math.floor(hs(tx, ty, 8) * 4), 4, 2, '#e7eef6');
+      } else {   // 눈밭 · 다져진 눈길 (썰매 자국 · 발자국)
+        const path = ch === ',';
+        rect(X, Y, 16, 16, path ? '#dbe4ee' : '#e8f0f8');
+        for (let k = 0; k < 6; k++) dot(X + Math.floor(hs(tx, ty, k) * 16), Y + Math.floor(hs(ty, tx, k + 3) * 16), k % 2 ? (path ? '#c6d3e1' : '#d3e0ec') : '#ffffff');
+        if (path) {
+          if (snowCh(tx - 1, ty) === ',' && snowCh(tx + 1, ty) === ',') { rect(X + 3, Y, 2, 16, '#c3d0de'); rect(X + 11, Y, 2, 16, '#c3d0de'); rect(X + 3, Y, 1, 16, '#b3c2d3'); rect(X + 11, Y, 1, 16, '#b3c2d3'); }   // 썰매 자국 (가운데 줄)
+          else if (hs(tx, ty, 8) < 0.4) { const fx = X + 5 + Math.floor(hs(tx, ty, 10) * 5), fy = Y + 2 + Math.floor(hs(tx, ty, 9) * 8); rect(fx, fy, 2, 3, '#c3d0de'); rect(fx + 3, fy + 4, 2, 3, '#c3d0de'); }   // 발자국
+        } else if (hs(tx, ty, 8) < 0.12) { const x = X + 3 + Math.floor(hs(tx, ty, 9) * 9), y = Y + 4 + Math.floor(hs(tx, ty, 10) * 8); rect(x, y, 5, 2, '#d3e0ec'); dot(x + 1, y - 1, '#ffffff'); }   // 작은 눈 더미
+        else if (hs(tx, ty, 8) < 0.16) { const x = X + 4 + Math.floor(hs(tx, ty, 11) * 7), y = Y + 5 + Math.floor(hs(tx, ty, 12) * 7); dot(x, y, '#6a4a30'); dot(x + 1, y - 1, '#6a4a30'); dot(x + 2, y - 1, '#6a4a30'); dot(x + 1, y + 1, '#6a4a30'); }   // 마른 나뭇가지
+      }
+      // 위 · 왼쪽 언덕이 드리운 그림자 (푸르스름)
+      if (solid(tx, ty - 1) && snowCh(tx, ty - 1) !== 'T') rect(X, Y, 16, 4, 'rgba(70,100,150,0.25)');
+      if (solid(tx - 1, ty) && snowCh(tx - 1, ty) !== 'T') rect(X, Y, 3, 16, 'rgba(70,100,150,0.18)');
+    }
+    function hill(tx, ty, X, Y) {   // 눈 덮인 바위 언덕
+      const below = !solid(tx, ty + 1), above = !solid(tx, ty - 1), left = !solid(tx - 1, ty), right = !solid(tx + 1, ty);
+      if (!(below || above || left || right)) {
+        rect(X, Y, 16, 16, '#93a6bd');
+        for (let k = 0; k < 5; k++) dot(X + Math.floor(hs(tx, ty, k) * 15), Y + Math.floor(hs(ty, tx, k + 5) * 15), k % 2 ? '#a5b6cb' : '#8396ae');
+        if (hs(tx, ty, 9) < 0.3) rect(X + 3 + Math.floor(hs(tx, ty, 10) * 8), Y + 4 + Math.floor(hs(tx, ty, 11) * 8), 4, 2, '#b8c7d8');
+        return;
+      }
+      rect(X, Y, 16, 16, '#a9bacd');
+      for (let k = 0; k < 6; k++) dot(X + Math.floor(hs(tx, ty, k) * 15), Y + Math.floor(hs(ty, tx, k + 7) * 15), k % 2 ? '#bccbdb' : '#8ea1b8');
+      if (above) { rect(X, Y, 16, 2, '#eef4fa'); rect(X + 3, Y, 6, 1, '#ffffff'); }
+      if (left) { rect(X, Y, 2, 16, '#d5e0eb'); }
+      if (right) rect(X + 14, Y, 2, 16, '#7f93ab');
+      if (below) {   // 아래가 눈밭이면 바위의 앞면 + 고드름
+        rect(X, Y + 9, 16, 7, '#5f6f86'); rect(X, Y + 9, 16, 1, '#f2f7fc'); rect(X, Y + 15, 16, 1, '#455468');
+        for (let k = 0; k < 3; k++) dot(X + 2 + Math.floor(hs(tx, ty, k + 20) * 12), Y + 11 + k, '#74849b');
+        for (let k = 0; k < 3; k++) { const x = X + 2 + Math.floor(hs(tx, ty, k + 30) * 12), L = 2 + Math.floor(hs(tx, ty, k + 33) * 4); rect(x, Y + 10, 1, L, '#dff3ff'); dot(x, Y + 10, '#ffffff'); }
+      }
+    }
+    function pine(tx, ty, X, Y) {   // 전나무 (눈이 얹힌 세 층 · 위로 조금 삐져나옴)
+      const s = hs(tx, ty, 40), lean = s < 0.5 ? 0 : 1;
+      rect(X + 3, Y + 13, 11, 3, 'rgba(60,90,130,0.28)');
+      rect(X + 7, Y + 11, 2, 4, '#6b4a2e');
+      const tiers = [[Y + 6, 7], [Y + 1, 6], [Y - 4, 4]];
+      for (let i = 0; i < 3; i++) {
+        const [ty0, hw] = tiers[i];
+        for (let r = 0; r < 6; r++) {
+          const w = Math.round(1 + (hw - 1) * r / 5), y = ty0 + r, cx = X + 8 + (i === 2 ? lean : 0);
+          rect(cx - w, y, w * 2, 1, r === 5 ? '#163f2d' : '#1f5a3f');
+          rect(cx - w, y, Math.max(1, w - 1), 1, r === 5 ? '#1f5a3f' : '#2b7552');
+          if (r <= 1 || (r === 2 && i < 2)) rect(cx - w, y, w * 2, 1, '#f4f9ff');   // 층 위에 쌓인 눈
+        }
+        rect(X + 8 - hw, ty0 + 5, 2, 1, '#e2edf7'); rect(X + 6 + hw, ty0 + 5, 2, 1, '#e2edf7');
+      }
+      dot(X + 8 + lean, Y - 5, '#ffffff');
+    }
+    function iceRock(tx, ty, X, Y) {   // 얼음 바위 (반짝이는 결정)
+      rect(X + 2, Y + 12, 13, 3, 'rgba(60,90,130,0.25)');
+      rect(X + 3, Y + 5, 10, 9, '#a9d8ef'); rect(X + 5, Y + 2, 6, 4, '#c4e8f8'); rect(X + 2, Y + 8, 2, 5, '#8cc4e2');
+      rect(X + 4, Y + 5, 2, 7, '#e6f7ff'); rect(X + 6, Y + 3, 2, 2, '#ffffff'); rect(X + 10, Y + 6, 3, 7, '#7ab4d6');
+      rect(X + 3, Y + 13, 10, 1, '#6c9fc2');
+      dot(X + 9, Y + 4, '#ffffff'); dot(X + 7, Y + 9, '#ffffff');
+    }
+    // 1) 바닥 · 언덕 · 얼음 바위
+    for (let ty = 0; ty < Ht; ty++) for (let tx = 0; tx < Wt; tx++) {
+      const ch = SNOW_MAP[ty][tx], X = tx * 16, Y = ty * 16;
+      if (ch === '#') hill(tx, ty, X, Y);
+      else if (ch === 'T' || ch === 'R' || ch === 'H' || ch === 'X') floor(snowCh(tx, ty) === 'X' ? 'o' : '.', tx, ty, X, Y);
+      else floor(ch, tx, ty, X, Y);
+      if (ch === 'R') iceRock(tx, ty, X, Y);
+    }
+    // 2) 전나무 (위 줄부터 — 아래 나무가 위 나무의 밑동을 가림)
+    for (let ty = 0; ty < Ht; ty++) for (let tx = 0; tx < Wt; tx++) if (SNOW_MAP[ty][tx] === 'T') pine(tx, ty, tx * 16, ty * 16);
+    // 3) 통나무집 (4 × 3칸 · 눈 덮인 지붕 · 굴뚝 · 노란 불빛 창문)
+    for (const [cx, cy] of [[7, 8], [31, 8]]) {
+      const X = cx * 16, Y = cy * 16, Wd = 64, Hd = 48;
+      rect(X + 2, Y + Hd - 2, Wd, 4, 'rgba(60,90,130,0.3)');
+      rect(X + 2, Y + 18, Wd - 4, Hd - 20, '#7a5230');
+      for (let y = Y + 21; y < Y + Hd - 2; y += 5) { rect(X + 2, y, Wd - 4, 1, '#5e3d22'); rect(X + 2, y + 1, Wd - 4, 1, '#8f6540'); }
+      rect(X + 2, Y + 18, 3, Hd - 20, '#5e3d22'); rect(X + Wd - 5, Y + 18, 3, Hd - 20, '#5e3d22');
+      rect(X + 27, Y + 30, 10, 16, '#4a2f1a'); rect(X + 28, Y + 31, 8, 14, '#5a3a22'); dot(X + 34, Y + 38, '#e0b040');   // 문
+      for (const wx of [X + 9, X + 45]) { rect(wx, Y + 28, 10, 8, '#3a2614'); rect(wx + 1, Y + 29, 8, 6, '#ffcf6a'); rect(wx + 4, Y + 29, 1, 6, '#3a2614'); rect(wx + 1, Y + 31, 8, 1, '#3a2614'); }
+      rect(X + 46, Y - 4, 8, 12, '#6d6f7a'); rect(X + 45, Y - 6, 10, 3, '#f2f7fc');                                   // 굴뚝
+      g.fillStyle = '#e9f1f8'; g.beginPath(); g.moveTo(X - 3, Y + 21); g.lineTo(X + Wd / 2, Y - 2); g.lineTo(X + Wd + 3, Y + 21); g.closePath(); g.fill();   // 지붕 눈
+      g.fillStyle = '#c3d1df'; g.beginPath(); g.moveTo(X + Wd / 2, Y - 2); g.lineTo(X + Wd + 3, Y + 21); g.lineTo(X + Wd / 2, Y + 21); g.closePath(); g.fill();
+      rect(X - 3, Y + 20, Wd + 6, 2, '#9fb0c2');
+      for (let i = 0; i < 6; i++) { const x = X + 4 + i * 11, L = 3 + (i * 7) % 4; rect(x, Y + 22, 1, L, '#dff3ff'); }   // 처마 고드름
+    }
+    // 4) 광장의 타락한 크리스마스트리 (검푸른 잎 · 보랏빛 기운 · 깨진 별 · 붉은 장식 · 끊어진 전구 줄)
+    {
+      const cx = (SNOW.tree[0] + 1.5) * 16, base = (SNOW.tree[1] + 3) * 16 - 4;
+      g.fillStyle = 'rgba(60,40,90,0.35)'; g.beginPath(); g.ellipse(cx + 3, base + 2, 30, 7, 0, 0, Math.PI * 2); g.fill();
+      rect(cx - 4, base - 10, 8, 10, '#4a301c'); rect(cx - 4, base - 10, 2, 10, '#6b4a2e');
+      rect(cx - 9, base - 3, 18, 5, '#6b2a2a'); rect(cx - 9, base - 3, 18, 1, '#a04040');                                 // 화분
+      const tiers = [[base - 12, 28, 14], [base - 24, 23, 13], [base - 35, 18, 12], [base - 45, 12, 11], [base - 53, 7, 9]];
+      for (const [ty0, hw, h] of tiers) {
+        for (let r = 0; r <= h; r++) {
+          const w = Math.round(hw * (r + 2) / (h + 2)), y = ty0 - h + r;
+          rect(cx - w, y, w * 2, 1, '#1d3b2c'); rect(cx - w, y, Math.max(1, Math.round(w * 0.7)), 1, '#284d3a');
+          if (r === h) rect(cx - w, y, w * 2, 1, '#152a20');
+        }
+        rect(cx - hw + 2, ty0 - 1, hw * 2 - 4, 1, 'rgba(150,100,220,0.55)');                                              // 보랏빛 기운
+        for (let i = -hw + 4; i < hw - 4; i += 7) rect(cx + i, ty0 - 2 + (i & 1), 4, 1, '#e8f0f8');                          // 가지 끝의 눈
+      }
+      g.strokeStyle = '#5a4a3a'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 22, base - 22); g.quadraticCurveTo(cx, base - 12, cx + 18, base - 26); g.stroke();   // 끊어진 전구 줄
+      g.beginPath(); g.moveTo(cx - 14, base - 40); g.quadraticCurveTo(cx + 2, base - 32, cx + 12, base - 42); g.stroke();
+      const orn = [[-16, -16, '#d8303a'], [10, -14, '#9a5ad8'], [-4, -20, '#d8303a'], [18, -22, '#c9a040'], [-12, -30, '#9a5ad8'], [6, -31, '#d8303a'], [-6, -42, '#c9a040'], [7, -44, '#9a5ad8'], [-20, -10, '#c9a040'], [22, -10, '#d8303a']];
+      for (const [dx, dy, c] of orn) { rect(cx + dx - 1, base + dy - 1, 3, 3, c); dot(cx + dx - 1, base + dy - 1, 'rgba(255,255,255,0.7)'); }
+      // 깨진 별 (기울어짐)
+      g.save(); g.translate(cx + 2, base - 66); g.rotate(0.35);
+      g.fillStyle = '#9c7c2c'; g.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3 : 7; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.closePath(); g.fill(); g.fillStyle = '#c9a040'; g.fillRect(-2, -3, 3, 3); g.fillStyle = '#1d3b2c'; g.fillRect(2, -6, 3, 4);
+      g.restore();
+    }
+    return cv;
+  }
+  // 크리스마스트리 · 통나무집 불빛 자리 (그릴 때 반짝임)
+  const SNOW_LIGHTS = (() => {
+    const cx = (SNOW.tree[0] + 1.5) * TILE, base = ((SNOW.tree[1] + 3) * 16 - 4) * PX / 16 * 16 / 16, out = [];
+    const b = (SNOW.tree[1] + 3) * TILE - 4 * PX;
+    for (const [dx, dy, c] of [[-16, -16, '255,70,80'], [10, -14, '190,120,255'], [-4, -20, '255,70,80'], [18, -22, '255,210,110'], [-12, -30, '190,120,255'], [6, -31, '255,70,80'], [-6, -42, '255,210,110'], [7, -44, '190,120,255'], [-20, -10, '255,210,110'], [22, -10, '255,70,80']])
+      out.push({ x: cx + dx * PX, y: b + dy * PX, c, r: 26 });
+    for (const [wx, wy] of [[7, 8], [31, 8]]) for (const ox of [14, 50]) out.push({ x: (wx * 16 + ox) * PX, y: (wy * 16 + 32) * PX, c: '255,200,100', r: 44 });
+    void base;
+    return out;
+  })();
+
+  // ----- 바깥 세계 ↔ 설원 -----
+  function enterSnow() {
+    if (!snow.made) makeSnow();
+    snow.back = { x: snow.gate.x, y: snow.gate.y - 1.4 * TILE };
+    snow.over = stashArea();
+    WORLD.w = SNOW.Wt * TILE; WORLD.h = SNOW.Ht * TILE;
+    snow.in = true;
+    loadArea(snow.inside); snow.inside = null;
+    areaReset();
+    player.x = snow.start.x; player.y = snow.start.y; player.dirX = 0; player.dirY = -1;
+    player.invuln = Math.max(player.invuln, 1);
+    placePet();
+    snow.exitArmed = false;
+    spawner.t = Math.max(spawner.t, 0.6);
+    banner.text = '설원'; banner.t = 3; banner.color = SNOW_THEME.color;
+    camOnPlayer();
+  }
+  function leaveSnow(dead) {
+    snow.inside = stashArea();
+    if (dead) for (let i = snow.inside.lobs.length - 1; i >= 0; i--) if (snow.inside.lobs[i].kind === 'gift') snow.inside.lobs.splice(i, 1);   // 쓰러지면 날아오던 선물 폭탄은 사라짐
+    WORLD.w = WORLD.h = TILE * TILES;
+    snow.in = false;
+    loadArea(snow.over); snow.over = null;
+    areaReset();
+    const p = dead || !snow.back ? SPAWN : snow.back;
+    player.x = p.x; player.y = p.y;
+    player.invuln = Math.max(player.invuln, 1);
+    placePet();
+    snow.gateArmed = false;
+    if (!dead) { const th = stageTheme(); banner.text = '바깥 세계 · ' + th.name; banner.t = 2.5; banner.color = th.color; }
+    camOnPlayer();
+  }
+  // 1프레임마다: 바깥 세계 — 눈사람 줍기 · 열린 얼음 문에 들어서면 설원으로 / 설원 — 출구 · 처치 수를 채우면 타락한 산타 출현 · 산타 체력 맞추기
+  function updateSnowStuff(dt) {
+    snow.openFx = Math.max(0, snow.openFx - dt);
+    if (!snow.in) {
+      if (cave.in || palace.in) return;
+      for (const s of snow.men) {
+        if (s.got || Math.hypot(player.x - s.x, player.y - s.y) > player.r + SNOW.manR) continue;
+        s.got = true; snow.got++;
+        poofs.push({ x: s.x, y: s.y, t: 0 });
+        cfx.push({ kind: 'ring', x: s.x, y: s.y, R: 70, t: 0, T: 0.5, color: '220,245,255' });
+        floats.push({ x: s.x, y: s.y - 60, t: 0, text: '눈사람 ' + snow.got + '/' + SNOW.need, color: '220,245,255' });
+        if (snowOpen()) {
+          snow.openFx = 1.2;
+          cfx.push({ kind: 'ring', x: snow.gate.x, y: snow.gate.y, R: 120, t: 0, T: 0.8, color: '200,240,255' });
+          banner.text = '눈사람 3개를 다 모았다! · 설원 입구가 열렸다'; banner.t = 3.5; banner.color = SNOW_THEME.color;
+        } else { banner.text = '눈사람 ' + snow.got + '/' + SNOW.need + ' · 다 모으면 설원 입구가 열림'; banner.t = 2.5; banner.color = SNOW_THEME.color; }
+      }
+      if (!snowOpen()) return;
+      const g = snow.gate, d = Math.hypot(player.x - g.x, player.y - g.y);
+      if (!snow.gateArmed && d > SNOW.gateR + 40) snow.gateArmed = true;
+      if (snow.gateArmed && d < SNOW.gateR * 0.7 + player.r * 0.3) startTrans(enterSnow, '설원', '타락한 산타의 겨울 숲 · 출구는 들어온 자리', SNOW_THEME.color);
+      return;
+    }
+    const e = snow.exit, d = Math.hypot(player.x - e.x, player.y - e.y);
+    if (!snow.exitArmed && d > SNOW.exitR + 40) snow.exitArmed = true;
+    if (snow.exitArmed && d < SNOW.exitR + player.r * 0.3) { startTrans(() => leaveSnow(false), '바깥 세계', '스테이지 ' + stage.n + ' · ' + stageTheme().name, stageTheme().color); return; }
+    if (!santaUp() && snow.kills.rudolph >= SNOW.quota && snow.kills.snowmon >= SNOW.quota) {
+      const h = snow.home, m = spawnEnemy(EN.santa, h.x, h.y);
+      cfx.push({ kind: 'ring', x: m.x, y: m.y, R: 160, t: 0, T: 0.8, color: '255,120,120' });
+      banner.text = '⚠ 광장에 타락한 산타가 나타났다!'; banner.t = 3.5; banner.color = '255,120,120';
+    }
+    syncSantaHp();
+  }
+  // 1초마다: 설원 출현 (루돌프 · 눈사람 몬스터 — 바깥 세계와 같은 규칙: 바닥 칸마다 종류별로 굴림 · 동시에 최대 60마리 · 나에게서 8칸 이상)
+  const SNOW_SPAWN = ENEMY_DEFS.filter(d => d.zone === 'snow' && !d.boss && d.p > 0);
+  function snowSpawnRoll() {
+    spawner.rolls++;
+    if (santaUp()) return 0;   // 보스전 동안은 새 몬스터가 나오지 않음
+    const free = SNOW.cap - monsters.length;
+    if (free <= 0) { spawner.skipped++; return 0; }
+    const min2 = (SPAWN_RULE.minDist * TILE) ** 2, Wt = SNOW.Wt, hits = [];
+    for (const idx of snow.floor) {
+      const cx = (idx % Wt + 0.5) * TILE, cy = (Math.floor(idx / Wt) + 0.5) * TILE;
+      if ((cx - player.x) ** 2 + (cy - player.y) ** 2 < min2) continue;
+      for (const d of SNOW_SPAWN) if (Math.random() < d.p) hits.push({ d, cx, cy });
+    }
+    let n = 0;
+    for (const h of shuffle(hits)) { if (n >= free) break; spawnEnemy(h.d, h.cx, h.cy); n++; }
+    spawner.spawned += n;
+    return n;
+  }
+  // 내가 잡은 설원 몬스터 세기 (산타가 불러낸 루돌프 · 보스전 중에 잡은 것은 세지 않음)
+  function snowKill(m) {
+    if (!snow.in || m.summoned || m.def.boss || santaUp()) return;
+    const k = snow.kills, id = m.def.id;
+    if (!(id in k)) return;
+    k[id]++;
+    if (k[id] <= SNOW.quota) floats.push({ x: m.x, y: m.y - m.r - 44, t: 0, text: m.def.name + ' ' + k[id] + '/' + SNOW.quota, color: id === 'rudolph' ? '255,150,130' : '220,245,255' });
+    if (k[id] === SNOW.quota) { banner.text = m.def.name + ' ' + SNOW.quota + '마리 처치!' + (k.rudolph >= SNOW.quota && k.snowmon >= SNOW.quota ? '' : ' · 나머지도 잡으면 타락한 산타 등장'); banner.t = 2.5; banner.color = SNOW_THEME.color; }
+  }
+
+  // ----- 보스 타락한 산타 -----
+  //   댓글에 체력 · 공격력 · 기술이 없어서 정한 값 (용왕처럼 '내 캐릭터 비례' — 설원이 언제 열려도 싸울 수 있게)
+  //   체력 = 내 전투력(baseCP) × 60 · 내 전투력이 바뀌면 남은 체력 비율은 그대로 따라 바뀜 · 기술 공격력 = 내 최대 체력 × 비율
+  //   걷기: 나를 향해 다가오다가 기술을 고름 (16칸 밖이면 광장으로 돌아감) · 가까이 붙으면 '자루 휘두르기'
+  //   선물 폭탄: 선물 상자 5개를 내 자리 · 둘레로 던짐 (떨어질 자리에 예고 원 → 떨어지면 펑)
+  //   눈보라: 사방으로 눈덩이를 2번 (언덕 · 나무에 막힘) · 썰매 돌진: 나를 겨눈 뒤 곧게 돌진 (빨간 길 예고 · 나무에 부딪히면 멈춤)
+  //   루돌프 소환: 루돌프 3마리를 불러냄 (설원에 루돌프가 6마리 넘게 있으면 안 함)
+  //   분노: 체력 50% 이하 — 걸음 1.3배 · 기술을 더 자주 · 선물 · 눈덩이가 더 많아짐
+  const SANTA = {
+    hpK: 60, lvAdd: 3, aggro: 16, lose: 26, home: 2, walk: [0.8, 1.5], near: 2.5, rest: 0.45,
+    rageAt: 0.5, rageSpd: 1.3, rageCd: 0.7,
+    sack: { range: 1.4, wind: 0.55, R: 2.6, arc: 2.5, dmg: 0.22, cd: 2.5 },
+    gift: { range: 11, wind: 0.7, n: 5, rageN: 7, spread: 2.8, T: 1.1, gap: 0.12, R: 1.3, dmg: 0.2, cd: 8 },
+    bliz: { range: 12, wind: 0.8, waves: 2, n: 12, rageN: 16, gap: 0.5, speed: 260, r: 11, len: 12, dmg: 0.1, cd: 9 },
+    dash: { range: 9, wind: 0.9, speed: 12, dur: 0.6, w: 1.4, dmg: 0.3, cd: 10 },
+    summon: { wind: 1.0, n: 3, max: 6, cd: 18, first: 8 }
+  };
+  STUN_MUL.santa = 0.25;   // 스턴은 최종 보스처럼 짧게
+  for (const s of ['sdashW', 'sdash']) CC_FREE.add(s);   // 썰매 돌진 중에는 스턴 · 넉백 · 빙결 면역
+  const SNOW_TELE = new Set(['ssackW', 'sdashW', 'ssummonW']);
+  const SNOW_SHAKE = new Set(['ssackW', 'sgiftW', 'sblizW', 'sdashW', 'ssummonW']);
+  const SANTA_CAST = new Set(['sgiftW', 'sblizW', 'sbliz', 'ssummonW']);
+  function santaMaxHp() { return Math.max(1, baseCP() * SANTA.hpK); }
+  function santaDmg(frac) { return Math.max(1, player.maxHp * frac); }
+  function initSnowMonster(m) {
+    if (m.def.id !== 'santa') return;
+    m.hp = m.maxHp = santaMaxHp();
+    m.lv = m.expLv = lv.n + SANTA.lvAdd;
+    m.state = 'sidle'; m.st = 0; m.n = 0; m.walkT = 1; m.rage2 = false; m.aim = Math.PI / 2;
+    m.scd = { sack: 0, gift: 2, bliz: 4, dash: 5, summon: SANTA.summon.first };
+    m.spr = o => SANTA_CAST.has(o.state) ? cspr('santaC', () => makeSprite(artSanta(true), 2)) : enemySprite(o.def);
+  }
+  function syncSantaHp() {
+    for (const m of monsters) {
+      if (m.def.id !== 'santa' || m.dead) continue;
+      const mx = santaMaxHp();
+      if (Math.abs(mx - m.maxHp) < 1e-6) continue;
+      m.hp = m.hp / m.maxHp * mx; m.maxHp = mx;
+    }
+  }
+  NEW_HURT.santa = m => {
+    if (!m.rage2 && m.hp <= m.maxHp * SANTA.rageAt) {
+      m.rage2 = true;
+      banner.text = '⚠ 타락한 산타의 분노! 더 빠르고 더 자주 공격한다'; banner.t = 3; banner.color = '255,110,90';
+    }
+  };
+  function snNext(m, pd, edge) {
+    const S = SANTA, c = m.scd;
+    m.st = 0; m.n = 0; m.dealt = false;
+    if (pd > S.lose * TILE) { m.state = 'sidle'; return; }
+    const opts = [];
+    if (c.summon <= 0 && monsters.filter(o => o.def.id === 'rudolph').length < S.summon.max) opts.push('summon');
+    if (c.dash <= 0 && pd < S.dash.range * TILE && edge > 1.5 * TILE) opts.push('dash');
+    if (c.gift <= 0 && pd < S.gift.range * TILE) opts.push('gift');
+    if (c.bliz <= 0 && pd < S.bliz.range * TILE) opts.push('bliz');
+    const near = c.sack <= 0 && edge < S.sack.range * TILE;
+    const pick = near && (!opts.length || xrng() < 0.6) ? 'sack' : opts.length ? opts[Math.floor(xrng() * opts.length)] : null;
+    m.aim = Math.atan2(player.y - m.y, player.x - m.x);
+    if (!pick) { m.state = 'swalk'; m.walkT = S.walk[0] + xrng() * (S.walk[1] - S.walk[0]); return; }
+    if (pick === 'sack') { m.state = 'ssackW'; sayMon(m, '자루 휘두르기!', '255,150,140'); }
+    else if (pick === 'gift') { m.state = 'sgiftW'; sayMon(m, '선물 폭탄!', '255,120,120'); }
+    else if (pick === 'bliz') { m.state = 'sblizW'; sayMon(m, '눈보라!', '210,240,255'); }
+    else if (pick === 'dash') { m.state = 'sdashW'; sayMon(m, '썰매 돌진!', '255,120,120'); }
+    else { m.state = 'ssummonW'; sayMon(m, '루돌프, 나와라!', '255,150,130'); }
+  }
+  // true = 이번 프레임은 여기서 다 함 (루돌프 · 눈사람 몬스터는 바깥 세계 보통 적의 돌진 · 원거리 공격 규칙을 그대로 씀)
+  function updateSnowMonster(m, dt, pdx, pdy, pd, frozen) {
+    if (m.def.id !== 'santa') return false;
+    const S = SANTA, c = m.scd, K = m.rage2 ? S.rageCd : 1, spK = m.rage2 ? S.rageSpd : 1;
+    for (const k in c) c[k] -= dt;
+    const edge = pd - player.r - m.r, toP = Math.atan2(pdy, pdx), st = m.state;
+    if (st === 'sidle' || st === 'wander') {   // wander: 스턴이 풀린 뒤
+      m.state = 'sidle';
+      if (pd < S.aggro * TILE) { snNext(m, pd, edge); return true; }
+      const h = snow.home;
+      if (h && Math.hypot(m.x - h.x, m.y - h.y) > S.home * TILE) walkTo(m, dt, h.x, h.y, frozen, 0.6); else { m.vx = m.vy = 0; faceTo(m, pdx); }
+      return true;
+    }
+    if (st === 'swalk') {
+      m.st += dt;
+      if (pd > S.lose * TILE) { m.state = 'sidle'; return true; }
+      if (edge > S.near * TILE * 0.4) chase(m, dt, pdx, pdy, pd, frozen, 0, spK); else { m.vx = m.vy = 0; faceTo(m, pdx); }
+      if (m.st >= m.walkT || (edge < S.sack.range * TILE && c.sack <= 0)) snNext(m, pd, edge);
+      return true;
+    }
+    if (st === 'srest') { m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx); if (m.st >= S.rest / spK) snNext(m, pd, edge); return true; }
+    const done = (key, cd) => { c[key] = cd * K; m.state = 'srest'; m.st = 0; };
+    if (st === 'ssackW') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (m.st < S.sack.wind * 0.6) m.aim = toP;
+      m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= S.sack.wind) {
+        if (pInArc(m.x, m.y, m.aim, S.sack.R * TILE, S.sack.arc)) hurtPlayer(santaDmg(S.sack.dmg), m.x, m.y, true);
+        cfx.push({ kind: 'kslash', x: m.x, y: m.y, a: m.aim, R: S.sack.R * TILE * 0.85, t: 0, T: 0.3, color: '255,130,130', side: m.face });
+        done('sack', S.sack.cd);
+      }
+      return true;
+    }
+    if (st === 'sgiftW') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      if (m.st >= S.gift.wind) {
+        const G = S.gift, n = m.rage2 ? G.rageN : G.n;
+        for (let i = 0; i < n; i++) {
+          let tx = player.x, ty = player.y;
+          if (i > 0) { const a = xrng() * Math.PI * 2, r = (0.8 + xrng() * (G.spread - 0.8)) * TILE; tx += Math.cos(a) * r; ty += Math.sin(a) * r; }
+          lobLaunch(m.x, m.y - m.r * 0.9, tx, ty, G.T, G.R * TILE, santaDmg(G.dmg), 'gift', false, i * G.gap);
+        }
+        done('gift', G.cd);
+      }
+      return true;
+    }
+    if (st === 'sblizW') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      if (m.st >= S.bliz.wind) { m.state = 'sbliz'; m.st = 0; m.n = 0; }
+      return true;
+    }
+    if (st === 'sbliz') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      const B = S.bliz, n = m.rage2 ? B.rageN : B.n;
+      while (m.n < B.waves && m.st >= m.n * B.gap) {
+        const off = toP + (m.n % 2) * Math.PI / n;
+        for (let i = 0; i < n; i++) {
+          const a = off + i * Math.PI * 2 / n;
+          enemyShots.push({ x: m.x + Math.cos(a) * m.r * 0.6, y: m.y + Math.sin(a) * m.r * 0.6, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, r: B.r,
+            life: B.len * TILE / B.speed, dmg: santaDmg(B.dmg), fixed: true, color: '210,240,255', snow: true });
+        }
+        cfx.push({ kind: 'ring', x: m.x, y: m.y, R: m.r * 1.6, t: 0, T: 0.35, color: '225,245,255' });
+        m.n++;
+      }
+      if (m.st >= (B.waves - 1) * B.gap + 0.3) done('bliz', B.cd);
+      return true;
+    }
+    if (st === 'sdashW') {
+      m.st += dt; m.vx = m.vy = 0;
+      if (m.st < S.dash.wind * 0.7) m.aim = toP;
+      m.face = Math.cos(m.aim) < 0 ? -1 : 1;
+      if (m.st >= S.dash.wind) { m.state = 'sdash'; m.st = 0; m.dealt = false; m.lx = m.x; m.ly = m.y; }
+      return true;
+    }
+    if (st === 'sdash') {
+      m.st += dt;
+      const stuck = m.st > 0.05 && Math.hypot(m.x - m.lx, m.y - m.ly) < S.dash.speed * TILE * dt * 0.3;   // 몸이 나무 · 바위에 걸려 더 못 나감
+      if (m.st >= S.dash.dur || stuck || solidAhead(m, m.aim)) { poofs.push({ x: m.x, y: m.y + m.r * 0.5, t: 0 }); done('dash', S.dash.cd); return true; }
+      m.lx = m.x; m.ly = m.y;
+      dashMove(m, m.aim, S.dash.speed, dt);
+      if (!m.dealt && Math.hypot(player.x - m.x, player.y - m.y) < m.r * 0.8 + player.r) { m.dealt = true; hurtPlayer(santaDmg(S.dash.dmg), m.x, m.y, true); }
+      return true;
+    }
+    if (st === 'ssummonW') {
+      m.st += dt; m.vx = m.vy = 0; faceTo(m, pdx);
+      if (m.st >= S.summon.wind) {
+        const n = Math.min(S.summon.n, SNOW.cap + 10 - monsters.length);
+        for (let i = 0; i < n; i++) {
+          const a = i * Math.PI * 2 / S.summon.n + xrng(), r = m.r + 1.4 * TILE, p = freeAt(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, 20);
+          const k = spawnEnemy(EN.rudolph, p.x, p.y);
+          k.summoned = true; cavePush(k, k.r);
+        }
+        cfx.push({ kind: 'ring', x: m.x, y: m.y, R: m.r + 1.4 * TILE, t: 0, T: 0.5, color: '255,150,130' });
+        done('summon', S.summon.cd);
+      }
+      return true;
+    }
+    snNext(m, pd, edge);
+    return true;
+  }
+  // 타락한 산타를 처치했을 때 (보상은 예전 처치 규칙 그대로 + 산타의 총) — 날아오던 선물 폭탄은 사라지고, 처치 수는 다시 0부터
+  function snowBossDown(m) {
+    snow.kills.rudolph = snow.kills.snowmon = 0;
+    for (let i = lobs.length - 1; i >= 0; i--) if (lobs[i].kind === 'gift') lobs.splice(i, 1);
+    dropLoot(m.x, m.y, 'wpn', 'santagun');
+    cfx.push({ kind: 'ring', x: m.x, y: m.y, R: 180, t: 0, T: 0.9, color: '255,214,90' });
+    banner.text = '타락한 산타 처치! · 산타의 총이 떨어졌다'; banner.t = 4; banner.color = '255,214,90';
+  }
+
+  // ----- 그리기 -----
+  function drawSnowWorld() {
+    ctx.fillStyle = SNOW_THEME.outside; ctx.fillRect(0, 0, W, H);
+    const Sw = SNOW.Wt * TILE, Sh = SNOW.Ht * TILE, x0 = Math.max(0, cam.x), y0 = Math.max(0, cam.y), x1 = Math.min(Sw, cam.x + W), y1 = Math.min(Sh, cam.y + H);
+    if (x1 > x0 && y1 > y0) ctx.drawImage(snow.cv, x0 / PX, y0 / PX, (x1 - x0) / PX, (y1 - y0) / PX, x0 - cam.x, y0 - cam.y, x1 - x0, y1 - y0);
+    const now = performance.now() / 1000;
+    for (let i = 0; i < SNOW_LIGHTS.length; i++) {   // 트리 장식 · 창문 불빛 (깜빡임)
+      const l = SNOW_LIGHTS[i], sx = l.x - cam.x, sy = l.y - cam.y;
+      if (cullOut(sx, sy, l.r + 10)) continue;
+      const a = 0.22 + 0.14 * Math.sin(now * (i < 10 ? 4 : 1.5) + i * 1.7), gl = ctx.createRadialGradient(sx, sy, 1, sx, sy, l.r);
+      gl.addColorStop(0, `rgba(${l.c},${a})`); gl.addColorStop(1, `rgba(${l.c},0)`);
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, l.r, 0, Math.PI * 2); ctx.fill();
+    }
+    const e = snow.exit, ex = e.x - cam.x, ey = e.y - cam.y;
+    if (!cullOut(ex, ey, SNOW.exitR + 90)) drawIceGate(ex, ey, SNOW.exitR, now, true, '출구 · 바깥 세계', '#cfeeff');
+  }
+  // 얼음 문 (바깥 세계 설원 입구 · 설원 출구) — 땅에 누운 얼음 고리 + 안으로 감겨 드는 눈보라 / 잠겼을 때: 얼어붙은 판 + 눈꽃 봉인
+  function drawIceGate(sx, sy, R, now, open, label, color) {
+    ctx.save();
+    ctx.translate(sx, sy); ctx.scale(1, 0.72);
+    ctx.fillStyle = 'rgba(20,40,70,0.45)'; ctx.beginPath(); ctx.arc(2, 6, R + 14, 0, Math.PI * 2); ctx.fill();
+    if (open) {
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, R + 6);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#bfe8ff'); g.addColorStop(1, '#4f9ad8');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.fill();
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 4; k++) {
+        ctx.strokeStyle = k % 2 ? 'rgba(255,255,255,0.85)' : 'rgba(170,220,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let s = 0; s <= 14; s++) { const t = s / 14, r = (R + 2) * (1 - t * 0.9), a = k * Math.PI / 2 - t * 4 + now * 2.6; s ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+        ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+    } else {
+      ctx.fillStyle = '#8fc0e2'; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(-R * 0.3, -R * 0.3, R * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;   // 눈꽃 봉인
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3 + 0.2, c = Math.cos(a), s = Math.sin(a), r = R * 0.75;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(c * r, s * r); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c * r * 0.55, s * r * 0.55); ctx.lineTo(c * r * 0.55 + Math.cos(a + 0.8) * 8, s * r * 0.55 + Math.sin(a + 0.8) * 8);
+        ctx.moveTo(c * r * 0.55, s * r * 0.55); ctx.lineTo(c * r * 0.55 + Math.cos(a - 0.8) * 8, s * r * 0.55 + Math.sin(a - 0.8) * 8); ctx.stroke();
+      }
+    }
+    for (let k = 0; k < 10; k++) {   // 둘레의 얼음 결정
+      const a = k * Math.PI / 5 + 0.3, x = Math.cos(a) * (R + 8), y = Math.sin(a) * (R + 8);
+      ctx.fillStyle = k % 2 ? '#e8f7ff' : '#a6d6f2';
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); ctx.lineTo(x + Math.cos(a + 1.6) * 5, y + Math.sin(a + 1.6) * 5); ctx.lineTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4); ctx.lineTo(x + Math.cos(a - 1.6) * 5, y + Math.sin(a - 1.6) * 5); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = open ? `rgba(255,255,255,${0.75 + 0.2 * Math.sin(now * 4)})` : 'rgba(225,245,255,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    if (open) for (let i = 0; i < 6; i++) {   // 피어오르는 눈송이
+      const f = (now * 0.7 + i / 6) % 1, bx = sx + Math.sin(i * 2.3 + now * 1.3) * R * 0.7, by = sy - f * 80;
+      ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - f)})`; ctx.fillRect(Math.round(bx) - 2, Math.round(by) - 2, 4, 4);
+    }
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(label, sx, sy - R - 22);
+    ctx.fillStyle = color; ctx.fillText(label, sx, sy - R - 22);
+  }
+  // 바깥 세계 바닥: 설원 입구(얼음 문) · 흩어진 눈사람
+  let snowmanCv = null;
+  function drawSnowOuter() {
+    const now = performance.now() / 1000, g = snow.gate, gx = g.x - cam.x, gy = g.y - cam.y;
+    if (!cullOut(gx, gy, SNOW.gateR + 90)) {
+      if (snow.openFx > 0) { ctx.fillStyle = `rgba(220,245,255,${0.5 * snow.openFx})`; ctx.beginPath(); ctx.arc(gx, gy, SNOW.gateR * 3, 0, Math.PI * 2); ctx.fill(); }
+      drawIceGate(gx, gy, SNOW.gateR, now, snowOpen(), snowOpen() ? '설원 입구' : '설원 입구 · 눈사람 ' + snow.got + '/' + SNOW.need, snowOpen() ? '#cfeeff' : '#e6f2fb');
+    }
+    if (!snowmanCv) snowmanCv = finishG(ART_SNOWMAN);
+    for (const s of snow.men) {
+      if (s.got) continue;
+      const sx = s.x - cam.x, sy = s.y - cam.y;
+      if (cullOut(sx, sy, 80)) continue;
+      const bob = Math.round(Math.sin(now * 2.2 + s.ph) * 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(sx, sy + 20, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+      const gl = ctx.createRadialGradient(sx, sy - 6, 2, sx, sy - 6, 46);
+      gl.addColorStop(0, `rgba(220,245,255,${0.35 + 0.15 * Math.sin(now * 3 + s.ph)})`); gl.addColorStop(1, 'rgba(220,245,255,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy - 6, 46, 0, Math.PI * 2); ctx.fill();
+      drawPx(snowmanCv, sx, sy + 22 + bob, false);
+      for (let i = 0; i < 3; i++) {   // 반짝이
+        const a = now * 1.5 + s.ph + i * 2.1, x = Math.round(sx + Math.cos(a) * 26), y = Math.round(sy - 14 + Math.sin(a * 1.3) * 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x - 1, y - 3, 2, 6); ctx.fillRect(x - 3, y - 1, 6, 2);
+      }
+      ctx.font = 'bold 12px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText('눈사람', sx, sy - 40 + bob);
+      ctx.fillStyle = '#e6f6ff'; ctx.fillText('눈사람', sx, sy - 40 + bob);
+    }
+  }
+  // 화면 밖 방향 화살표: 바깥 세계 — 아직 안 모은 눈사람 · 열린 설원 입구 / 설원 — 출구
+  function snowArrows() {
+    if (snow.in) { edgeArrow(snow.exit.x, snow.exit.y, '출구', '170,225,255'); return; }
+    if (cave.in || palace.in) return;
+    for (const s of snow.men) if (!s.got) edgeArrow(s.x, s.y, '눈사람', '225,245,255');
+    if (snowOpen()) edgeArrow(snow.gate.x, snow.gate.y, '설원', SNOW_THEME.color);
+  }
+  // 상태창 둘째 줄 (스테이지 글자 아래): 눈사람 모은 수 / 설원 처치 수 · 보스전
+  //   short: 좁은 폰에서 오른쪽 버튼 줄에 닿으면 쓰는 짧은 글
+  function snowHudLine() {
+    if (snow.in) {
+      if (santaUp()) return { text: '⚠ 보스전 · 타락한 산타', short: '⚠ 보스전 · 타락한 산타', color: '#ff9a8a' };
+      const k = snow.kills, Q = SNOW.quota, t = '루돌프 ' + Math.min(k.rudolph, Q) + '/' + Q + ' · 눈사람 몬스터 ' + Math.min(k.snowmon, Q) + '/' + Q;
+      return { text: t + ' → 타락한 산타', short: t, color: '#cfeeff' };
+    }
+    if (cave.in || palace.in || snowOpen()) return null;
+    return { text: '눈사람 ' + snow.got + '/' + SNOW.need + ' · 다 모으면 설원 입구가 열림', short: '눈사람 ' + snow.got + '/' + SNOW.need + ' · 설원 입구', color: '#e6f2fb' };
+  }
+  // 예고 (drawHitboxes에서)
+  function drawSnowTele(m) {
+    const sx = m.x - cam.x, sy = m.y - cam.y, S = SANTA;
+    if (cullOut(sx, sy, 640)) return;
+    ctx.save();
+    if (m.state === 'ssackW') {
+      const L = S.sack.R * TILE;
+      ctx.fillStyle = 'rgba(255,90,60,0.14)'; ctx.setLineDash([7, 5]); ctx.strokeStyle = 'rgba(255,110,80,0.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.arc(sx, sy, L, m.aim - S.sack.arc / 2, m.aim + S.sack.arc / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (m.state === 'sdashW') teleLane(sx, sy, m.aim, S.dash.speed * S.dash.dur * TILE, S.dash.w * TILE / 2, m.st / S.dash.wind);
+    else if (m.state === 'ssummonW') {
+      const k = m.st / S.summon.wind;
+      ctx.strokeStyle = `rgba(255,140,120,${0.3 + 0.5 * k})`; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(sx, sy, (m.r + 1.4 * TILE) * (1 - 0.5 * k) + 20, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 몸 그림 위치 (선물을 던지거나 루돌프를 부르기 전에 몸을 일으킴)
+  function snowPose(m) { return m.state === 'sgiftW' || m.state === 'ssummonW' ? -8 * Math.min(1, m.st / 0.6) : 0; }
+  // 몸에 붙는 효과: 루돌프 빨간 코 · 산타 붉은 눈빛 · 분노 · 썰매 돌진 눈보라
+  function drawSnowMonFx(m, sx, sy) {
+    const now = performance.now() / 1000, feet = sy + m.r * 0.75, f = m.face < 0 ? -1 : 1;
+    if (m.def.id === 'rudolph') {
+      const x = sx + f * (15.5 * PX - 24), y = feet - 48 + 5.5 * PX, R = 9 + 3 * Math.sin(now * 6 + m.t);
+      const gl = ctx.createRadialGradient(x, y, 1, x, y, R);
+      gl.addColorStop(0, 'rgba(255,90,80,0.85)'); gl.addColorStop(1, 'rgba(255,40,40,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+    if (m.def.id === 'snowmon') {
+      for (const ex of [5.5, 9.5]) { const x = sx + f * (ex * PX - 24), y = feet - 48 + 5.5 * PX; ctx.fillStyle = `rgba(255,60,50,${0.35 + 0.2 * Math.sin(now * 5 + m.t)})`; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+      return;
+    }
+    if (m.def.id !== 'santa') return;
+    for (const ex of [29, 32.5]) {
+      const x = sx + f * (ex * PX - 72), y = feet - 144 + 14 * PX + snowPose(m), R = 10 + 3 * Math.sin(now * 7);
+      const gl = ctx.createRadialGradient(x, y, 1, x, y, R);
+      gl.addColorStop(0, 'rgba(255,80,70,0.8)'); gl.addColorStop(1, 'rgba(255,40,40,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    }
+    if (m.state === 'sdash') for (let i = 0; i < 6; i++) {
+      const k = (now * 4 + i / 6) % 1, bx = sx - Math.cos(m.aim) * (20 + k * 70) + Math.sin(i * 3.1) * 16, by = sy + m.r * 0.5 - Math.sin(m.aim) * (20 + k * 70);
+      ctx.fillStyle = `rgba(240,250,255,${0.8 * (1 - k)})`; ctx.beginPath(); ctx.arc(bx, by, 6 + 8 * k, 0, Math.PI * 2); ctx.fill();
+    }
+    if (m.rage2) { ctx.strokeStyle = `rgba(255,80,60,${0.4 + 0.25 * Math.sin(now * 10)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sx, sy - m.r * 0.4, m.r + 16, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  // 위: 설원에 내리는 눈 (앞 · 뒤 두 겹)
+  function drawSnowTop() {
+    if (!snow.in) return;
+    const now = performance.now() / 1000;
+    for (let i = 0; i < 46; i++) {
+      const near = i % 3 === 0, sp = (near ? 70 : 40) + tileHash(i, 2.3) * 30, par = near ? 1 : 0.55, span = H + 40, xs = W + 40;
+      const y = (((now * sp + tileHash(i, 7.1) * span - cam.y * par) % span) + span) % span - 20;
+      const x = (((tileHash(i, 3.7) * xs - cam.x * par + Math.sin(now * 0.8 + i) * 18 + now * 12) % xs) + xs) % xs - 20, s = near ? 4 : 2;
+      ctx.fillStyle = 'rgba(80,110,150,0.35)'; ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, s, s);   // 흰 눈밭 위에서도 보이게 그림자
+      ctx.fillStyle = near ? 'rgba(255,255,255,0.95)' : 'rgba(240,248,255,0.75)';
+      ctx.fillRect(Math.round(x), Math.round(y), s, s);
+    }
+  }
+  // 눈덩이 (눈사람 몬스터 · 산타 눈보라)
+  function drawSnowball(sx, sy, r) {
+    ctx.fillStyle = 'rgba(200,230,255,0.3)'; ctx.beginPath(); ctx.arc(sx, sy, r * 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cfe2f2'; ctx.beginPath(); ctx.arc(sx + 1, sy + 1, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx - 1, sy - 1, r * 0.82, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#a9c8e2'; ctx.fillRect(Math.round(sx + r * 0.2), Math.round(sy + r * 0.2), 3, 3);
+  }
+  // 산타의 총 탄: 작은 선물 상자 (빨간 상자 · 금빛 리본) + 반짝이 꼬리
+  function drawGiftShot(b, sx, sy) {
+    const a = Math.atan2(b.vy, b.vx), s = 4 + Math.min(4, Math.round((b.w || 4) / 3));
+    for (let i = 1; i <= 3; i++) { ctx.fillStyle = `rgba(255,230,140,${0.5 - i * 0.12})`; ctx.fillRect(Math.round(sx - Math.cos(a) * i * 9) - 2, Math.round(sy - Math.sin(a) * i * 9) - 2, 4, 4); }
+    ctx.save(); ctx.translate(Math.round(sx), Math.round(sy)); ctx.rotate(a + b.life * 6);
+    ctx.fillStyle = PAL.k; ctx.fillRect(-s - 1, -s - 1, s * 2 + 2, s * 2 + 2);
+    ctx.fillStyle = '#e0302a'; ctx.fillRect(-s, -s, s * 2, s * 2);
+    ctx.fillStyle = '#ffe14a'; ctx.fillRect(-1, -s, 2, s * 2); ctx.fillRect(-s, -1, s * 2, 2);
+    ctx.restore();
   }
 
   // ===== 그리기 =====
@@ -6236,6 +7925,9 @@
       } else if (l.kind === 'coal') {
         ctx.fillStyle = 'rgba(255,120,40,0.35)'; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#26202e'; ctx.fillRect(Math.round(x - 7), Math.round(y - 6), 14, 12); ctx.fillStyle = PAL.R; ctx.fillRect(Math.round(x - 2), Math.round(y - 1), 4, 3); ctx.fillStyle = PAL.y; ctx.fillRect(Math.round(x + 2), Math.round(y - 4), 2, 2);
+      } else if (l.kind === 'gift') {   // 댓글: 타락한 산타의 선물 폭탄 (빙글빙글)
+        const ic = iconCv('giftbox');
+        ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(l.t * 7); ctx.drawImage(ic, -ic.width * 1.5, -ic.height * 1.5, ic.width * 3, ic.height * 3); ctx.restore();
       } else if (l.kind === 'bomb') {   // 댓글: 동굴 괴물 나무가 던진 폭탄꽃 (빙글빙글)
         const ic = iconCv('bombflower');
         ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(l.t * 9); ctx.drawImage(ic, -ic.width, -ic.height, ic.width * 2, ic.height * 2); ctx.restore();
@@ -6589,7 +8281,7 @@
     if (dash.t > 0) {
       const st = Math.min(dt, dash.t);
       // 댓글: 막힌 용암을 대쉬로 뚫고 지나가지 않게, 막힌 용암이 있으면 짧게 나눠 움직이며 막음
-      const sn = (lavaBlock.size || cave.in) ? Math.ceil(DASH.speed * st / 12) : 1;   // 댓글: 동굴 바위벽도
+      const sn = (lavaBlock.size || walled()) ? Math.ceil(DASH.speed * st / 12) : 1;   // 댓글: 동굴 바위벽도
       for (let k = 0; k < sn; k++) {
         player.x += dash.dx * DASH.speed * st / sn;
         player.y += dash.dy * DASH.speed * st / sn;
@@ -6653,15 +8345,15 @@
     if (pick.pending > 0) { pick.pending--; openPick(); return; }
 
     // 출현: 1초마다 굴림
-    if (cave.in || !nukeCalm()) spawner.t += dt;   // 댓글: 세상 파괴 — 터지고 3초 동안은 새 적이 나오지 않음
-    while (spawner.t >= 1) { spawner.t -= 1; if (cave.in) caveSpawnRoll(); else spawnRoll(); }   // 댓글: 용암 동굴에서는 동굴 몬스터만
+    if (walled() || !nukeCalm()) spawner.t += dt;   // 댓글: 세상 파괴 — 터지고 3초 동안은 새 적이 나오지 않음
+    while (spawner.t >= 1) { spawner.t -= 1; if (palace.in) continue; if (snow.in) { snowSpawnRoll(); continue; } if (cave.in) caveSpawnRoll(); else spawnRoll(); }   // 댓글: 설원에서는 루돌프 · 눈사람 몬스터만   // 댓글: 용궁에는 보스 용왕만 (보통 몬스터 없음)   // 댓글: 용암 동굴에서는 동굴 몬스터만
     syncMonsterScale();   // 내 전투력·최대 체력이 바뀌면 보통 적도 따라 바뀜
     syncCaveScale();   // 댓글: 용암 동굴 몬스터 · 보스도 내 전투력에 비례
     warn.t = Math.max(0, warn.t - dt);
     banner.t = Math.max(0, banner.t - dt);
 
     // 총알 이동 + 몬스터 명중 (댓글: 투사체 속도 2배 — 예전 한 프레임 치 움직임을 SHOT_FAST번 되풀이)
-    const coolOn = stageTheme().lava && !cave.in;   // 댓글: 물총 · 얼음 활 탄이 지나간 용암 칸은 사라짐 (화산 지대)
+    const coolOn = stageTheme().lava && !walled();   // 댓글: 물총 · 얼음 활 탄이 지나간 용암 칸은 사라짐 (화산 지대)
     for (let step = 0; step < SHOT_FAST; step++) {
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
@@ -6684,7 +8376,7 @@
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
-        if (!dead && cave.in) { if (caveSolidAt(b.x, b.y)) { dead = true; crackHitAt(b.x, b.y); } else if (b.cool) caveCoolAt(b.x, b.y, b.cool); }   // 댓글: 금 간 벽에 박히면 금이 더 감   // 댓글: 동굴 바위벽에 막힘 · 물총 · 얼음 활은 동굴 용암도 지움
+        if (!dead && walled()) { if (caveSolidAt(b.x, b.y)) { dead = true; crackHitAt(b.x, b.y); } else if (b.cool && cave.in) caveCoolAt(b.x, b.y, b.cool); }   // 댓글: 용궁 담 · 기둥에도 막힘   // 댓글: 금 간 벽에 박히면 금이 더 감   // 댓글: 동굴 바위벽에 막힘 · 물총 · 얼음 활은 동굴 용암도 지움
         if (!dead && b.cool && coolOn) coolLavaAt(b.x, b.y, b.cool);
         if (!dead && b.cool && lavaTrail.length) coolTrailAt(b.x, b.y, b.cool);   // 댓글: 용암 골렘 장판도 지워짐
         if (!dead) {
@@ -6771,7 +8463,7 @@
       }
     }
 
-    if (!cave.in) updateNuke(dt);   // 댓글: 한 발로 세상 파괴 (탄 · 충격파 · 파편) · 댓글: 용암 동굴에 있는 동안은 멈춰 있음
+    if (!walled()) updateNuke(dt);   // 댓글: 한 발로 세상 파괴 (탄 · 충격파 · 파편) · 댓글: 용암 동굴에 있는 동안은 멈춰 있음
     if (swarms.length) updateSwarms(dt);   // 댓글: 화염 박쥐 무리
 
     // 몬스터 돌아다니기
@@ -6820,6 +8512,8 @@
         if (m.pat) m.face = Math.cos(m.aim) < 0 ? -1 : 1;
       }
       if (!busy && m.def.zone === 'cave' && updateCaveMonster(m, dt, pdx, pdy, pd, frozen)) busy = true;   // 댓글: 용암 동굴 몬스터 8종
+      if (!busy && m.def.zone === 'palace' && updatePalaceMonster(m, dt, pdx, pdy, pd, frozen)) busy = true;   // 댓글: 용궁 보스 용왕
+      if (!busy && m.def.zone === 'snow' && updateSnowMonster(m, dt, pdx, pdy, pd, frozen)) busy = true;   // 댓글: 설원 보스 타락한 산타
       if (!busy && updateMonsterAttack(m, dt, pdx, pdy, pd)) {
         busy = true;
         m.face = m.state === 'charge' || m.state === 'cwind' ? (Math.cos(m.aim) < 0 ? -1 : 1) : pdx < 0 ? -1 : 1;
@@ -6851,6 +8545,7 @@
       else if (lavaPush(m, m.r) && m.state === 'wander') m.turn = Math.min(m.turn, 0.05);   // 댓글: 동굴 바위벽에 부딪히면 곧 방향을 바꿈
     }
     flushCaveQ();   // 댓글: 몬스터마다 돌면서 생긴 일 (화상 피해 · 지네가 친 몬스터 · 진화 · 소환)
+    updatePalaceFx(dt);   // 댓글: 용왕 해일 · 소용돌이
     updateCaveNew(dt);   // 댓글: 떨어지는 석탄 · 바위 · 운석 · 솟구치는 마그마 · 연막 · 개미굴 · 최심부
 
     // 보스 원거리 탄 이동 + 플레이어 명중
@@ -6866,7 +8561,7 @@
       }
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
       let gone = s.life <= 0 || s.x < 0 || s.y < 0 || s.x > WORLD.w || s.y > WORLD.h;
-      if (!gone && cave.in && caveSolidAt(s.x, s.y)) gone = true;   // 댓글: 동굴 바위벽에 막힘
+      if (!gone && walled() && caveSolidAt(s.x, s.y)) gone = true;   // 댓글: 동굴 바위벽에 막힘
       if (!gone && Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
         if (dash.inv > 0) showDodge();   // 대쉬 무적: 탄이 몸을 통과함
         else if (s.bind) {   // 댓글: 다크 링 · 골드 링 바인드 — 고리가 몸을 묶음 (피해는 묶은 뒤 확정 공격으로)
@@ -6997,6 +8692,8 @@
     }
 
     updateCaveStuff(dt);   // 댓글: 동굴 입구 · 출구 · 채굴 · 광물 · 휘두르기 자국
+    updatePalaceStuff(dt);   // 댓글: 용궁 입구 · 출구 · 용왕 출현
+    updateSnowStuff(dt);   // 댓글: 눈사람 줍기 · 설원 입구 · 출구 · 타락한 산타 출현
     // 카메라: 캐릭터를 화면 가운데에
     cam.x = Math.round(player.x - W / 2);
     cam.y = Math.round(player.y - H / 2);
@@ -7086,6 +8783,8 @@
   }
   function drawWorld() {
     if (cave.in) { drawCaveWorld(); return; }   // 댓글: 용암 동굴
+    if (palace.in) { drawPalaceWorld(); return; }   // 댓글: 용궁
+    if (snow.in) { drawSnowWorld(); return; }   // 댓글: 설원
     const th = stageTheme();
     ctx.fillStyle = th.outside;
     ctx.fillRect(0, 0, W, H);
@@ -7141,6 +8840,8 @@
     ctx.fillRect(-cam.x, -cam.y, WORLD.w, PX * 3);
     ctx.fillRect(-cam.x, -cam.y, PX * 3, WORLD.h);
     drawGate();   // 댓글: 벽에 뚫린 용암 동굴 입구
+    drawPalaceGate();   // 댓글: 용궁 입구 (바다 소용돌이)
+    drawSnowOuter();   // 댓글: 설원 입구 (얼음 문) · 흩어진 눈사람
   }
 
   // ===== 픽셀 캐릭터 · 적 · 코코 그리기 =====
@@ -7152,7 +8853,7 @@
     if (player.moving) return sp.move[Math.floor(player.walkTime / 1.6) % 4];
     return sp.idle[Math.floor(performance.now() / 450) % 2];
   }
-  const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2], water: [2, 4], bow: [6, 4], lsword: [1, 2], laxe: [1, 2], lbow: [6, 4], nebula: [1, 2] };   // 댓글: 쌍월의 성운검
+  const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2], water: [2, 4], bow: [6, 4], lsword: [1, 2], laxe: [1, 2], lbow: [6, 4], nebula: [1, 2], santagun: [2, 4], scythe: [2, 1] };   // 댓글: 큰 낫   // 댓글: 산타의 총   // 댓글: 쌍월의 성운검
   function aimQuarter() { return ((Math.round(Math.atan2(aim.y, aim.x) / (Math.PI / 2)) % 4) + 4) % 4; }   // 0 오른쪽 1 아래 2 왼쪽 3 위 (자동 타겟팅 중이면 조준하는 쪽)
   function drawGun(q, sx, feet) {
     if (equip.weapon.def.kind === 'sweep' || equip.weapon.def.kind === 'chop') { drawMeleeWeapon(sx, feet); return; }   // 댓글: 용암 검 · 도끼
@@ -7256,14 +8957,14 @@
   function monFrame(m) {
     const sp = monSprite(m);   // 댓글: 스켈레톤 무기 · 깨어난 나무 · 굴러가는 지네 …
     if (m.hit > 0.06) return sp.hit;   // 피격: 흰색 번쩍임
-    const fast = m.state === 'charge' || m.state === 'roll' || m.state === 'idash' || m.state === 'fly' || m.def.fly;   // 댓글: 박쥐 · 곤충 성체 날갯짓
-    const walking = ((m.state === 'wander' && m.stun <= 0 && !m.pat) || m.state === 'charge' || m.state === 'leap' || m.state === 'fly' || m.state === 'roll' || m.state === 'idash') && !(m.frz > 0);   // 댓글: 빙결 중에는 멈춘 그림
+    const fast = m.state === 'charge' || m.state === 'roll' || m.state === 'idash' || m.state === 'fly' || m.def.fly || m.state === 'sdash';   // 댓글: 산타 썰매 돌진   // 댓글: 박쥐 · 곤충 성체 날갯짓
+    const walking = ((m.state === 'wander' && m.stun <= 0 && !m.pat) || m.state === 'charge' || m.state === 'leap' || m.state === 'fly' || m.state === 'roll' || m.state === 'idash' || m.state === 'pwalk' || m.state === 'swalk' || m.state === 'sdash') && !(m.frz > 0);   // 댓글: 빙결 중에는 멈춘 그림
     return walking ? sp.move[Math.floor(m.t * (fast ? 16 : 8)) % 4] : sp.idle[Math.floor(m.t * 2.5) % 2];
   }
   function drawMonsterBody(m) {
     const sx = m.x - cam.x, sy = m.y - cam.y;
     let ox = 0, oy = 0;
-    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash' || m.state === 'scratch' || CAVE_SHAKE.has(m.state) || NEW_SHAKE.has(m.state)) {
+    if (m.state === 'windup' || m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash' || m.state === 'scratch' || CAVE_SHAKE.has(m.state) || NEW_SHAKE.has(m.state) || PAL_SHAKE.has(m.state) || SNOW_SHAKE.has(m.state)) {
       ox = (Math.random() - 0.5) * 3; oy = (Math.random() - 0.5) * 3;
       if (m.state === 'gslam') oy -= 10 * Math.min(1, m.st / GOLEM.wind);   // 댓글: 용암 골렘 — 내리찍기 전에 몸을 들어 올림
       if (m.state === 'fsmash') oy -= 12 * Math.min(1, m.st / FSMASH.wind);   // 댓글: 메가 마그마 골렘 — 파이어 스매쉬 전에 몸을 들어 올림
@@ -7274,6 +8975,8 @@
     else if (m.state === 'leap') oy = -Math.sin(Math.PI * Math.min(1, m.st / SK.leap.dur)) * 44;   // 슬라임 점프
     else if (m.state === 'jAir') oy = -Math.sin(Math.PI * Math.min(1, m.st / LIZ.jAir)) * 96;   // 댓글: 괴물 도마뱀 — 높게 점프
     if (m.cd) oy += newPose(m);   // 댓글: 신규 몬스터 점프 · 천장 낙하 · 헤드노바가 하늘로
+    if (m.def.zone === 'palace') oy += palPose(m);   // 댓글: 용왕 — 해일 전에 몸을 일으킴
+    if (m.def.zone === 'snow') oy += snowPose(m);   // 댓글: 타락한 산타 — 선물 던지기 · 소환 전에 몸을 일으킴
     if (m.rage || m.buffT > 0) {
       // 분노·광폭화(빨강) / 울부짖기 강화(주황) 빛
       ctx.fillStyle = m.rage ? `rgba(255,50,40,${0.22 + 0.1 * Math.sin(m.t * 10)})` : 'rgba(255,170,80,0.22)';
@@ -7295,6 +8998,8 @@
     if (m.state === 'fsmash') drawSmashFists(m, sx + ox, sy + oy);   // 댓글: 파이어 스매쉬 — 불타는 주먹
     if (m.def.id === 'lizard') drawLizardFx(m, oy);      // 댓글: 괴물 도마뱀 혀 · 화염방사 · 기침
     if (m.cd) drawNewMonFx(m, sx + ox, sy + oy);   // 댓글: 신규 몬스터 · 보스 몸의 효과
+    if (m.def.zone === 'palace') drawPalMonFx(m, sx + ox, sy + oy);   // 댓글: 용왕 여의주 빛 · 분노
+    if (m.def.zone === 'snow') drawSnowMonFx(m, sx + ox, sy + oy);   // 댓글: 루돌프 빨간 코 · 눈사람 몬스터 눈빛 · 산타 눈빛 · 분노 · 썰매 돌진
     if (m.wet > 0 || m.frz > 0) drawWetFrozen(m, sx, sy);   // 댓글: 물총 젖음 · 얼음 활 빙결
     if (m.stun > 0) {
       const sp = monSprite(m), top = sy + m.r * 0.75 - (sp.h - sp.top) * PX, now = performance.now() / 1000;
@@ -8007,7 +9712,8 @@
           ctx.beginPath(); ctx.arc(sx - ux * s.r * 1.1 * i - uy * wob, sy - uy * s.r * 1.1 * i + ux * wob, s.r * (1 - i * 0.2), 0, Math.PI * 2); ctx.fill();
         }
       }
-      if (s.rock) { drawRock(sx, sy, s.r); continue; }   // 댓글: 화염의 문어 — 불타는 바위
+      if (s.rock) { drawRock(sx, sy, s.r); continue; }
+      if (s.snow) { drawSnowball(sx, sy, s.r); continue; }   // 댓글: 눈사람 몬스터 · 산타 눈보라 눈덩이   // 댓글: 화염의 문어 — 불타는 바위
       if (s.ring) { drawRingShot(s, sx, sy); continue; }   // 댓글: 다크 링 · 골드 링 바인드
       ctx.fillStyle = `rgba(${s.color},0.3)`;
       ctx.beginPath(); ctx.arc(sx, sy, s.r * 1.8, 0, Math.PI * 2); ctx.fill();
@@ -8039,6 +9745,8 @@
     for (const m of monsters) {
       if (CAVE_TELE.has(m.state)) { drawCaveTele(m); continue; }   // 댓글: 용암 동굴 몬스터 예고
       if (NEW_TELE.has(m.state)) { drawNewTele(m); continue; }   // 댓글: 신규 몬스터 · 보스 예고
+      if (PAL_TELE.has(m.state)) { drawPalTele(m); continue; }   // 댓글: 용왕 예고
+      if (SNOW_TELE.has(m.state)) { drawSnowTele(m); continue; }   // 댓글: 타락한 산타 예고
       if (m.state === 'aim' || m.state === 'cast' || m.state === 'cwind' || m.state === 'toss' || m.state === 'leapWind' || m.state === 'leap' || m.state === 'howl' || m.state === 'heal' || m.state === 'erupt' || m.state === 'fireball' || m.state === 'gslam' || m.state === 'fsmash') { drawRangedTele(m); continue; }
       if (m.state === 'scratch') { drawScratchTele(m); continue; }   // 댓글: 좀비 할퀴기 예고
       if (m.state !== 'windup' && m.state !== 'attack') continue;
@@ -8417,7 +10125,13 @@
   }
   function drawAreaArrows() {
     if (cave.in) edgeArrow(cave.exit.x, cave.exit.y, '출구', '170,225,255');
-    else if (cave.gate) { const f = gateFront(cave.gate, 0.5); edgeArrow(f.x, f.y, '동굴', '255,150,70'); }
+    else if (palace.in) edgeArrow(palace.exit.x, palace.exit.y, '출구', '170,225,255');   // 댓글: 용궁 출구
+    else if (snow.in) snowArrows();   // 댓글: 설원 출구
+    else {
+      snowArrows();   // 댓글: 아직 안 모은 눈사람 · 열린 설원 입구
+      if (cave.gate) { const f = gateFront(cave.gate, 0.5); edgeArrow(f.x, f.y, '동굴', '255,150,70'); }
+      edgeArrow(palace.gate.x, palace.gate.y, '용궁', PALACE_THEME.color);   // 댓글: 용궁 입구
+    }
   }
   // 채굴: 가까운 광물 이름 · 캐는 동안 광물 둘레에 주황 선이 한 바퀴 참
   function drawMining() {
@@ -8447,9 +10161,9 @@
     for (const s of slashes) {
       const k = s.t / SLASH_T, a0 = s.a - s.arc / 2, a1 = a0 + s.arc * Math.min(1, k * 1.6), R = s.r * (s.kind === 'chop' ? 0.75 : 0.85);
       ctx.lineCap = 'round';
-      ctx.strokeStyle = `rgba(255,120,40,${(1 - k) * 0.55})`; ctx.lineWidth = 16 * (1 - k) + 4;
+      ctx.strokeStyle = `rgba(${s.col ? s.col[0] : '255,120,40'},${(1 - k) * 0.55})`; ctx.lineWidth = 16 * (1 - k) + 4;   // 댓글: 큰 낫은 은빛 (용암 검 · 도끼는 예전 색 그대로)
       ctx.beginPath(); ctx.arc(px, py, R, a0, a1); ctx.stroke();
-      ctx.strokeStyle = `rgba(255,230,160,${1 - k})`; ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(${s.col ? s.col[1] : '255,230,160'},${1 - k})`; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(px, py, R + 6, a0, a1); ctx.stroke();
       ctx.lineCap = 'butt';
     }
@@ -8571,7 +10285,7 @@
   // ===== 메뉴: 장비 · 대장간(강화/제작) · 적 도감 — 열려 있는 동안 게임은 멈춤 =====
   const MENU_TABS = [{ key: 'equip', name: '장비', hot: 'I' }, { key: 'bag', name: '소지품', hot: 'C' }, { key: 'forge', name: '대장간', hot: 'E' }, { key: 'dex', name: '도감', hot: 'B' }];   // 댓글: 소지품 탭
   const ENH_SLOTS = [{ key: 'weapon', name: '무기' }, { key: 'helmet', name: '투구' }, { key: 'armor', name: '갑옷' }, { key: 'pants', name: '바지' }, { key: 'boots', name: '부츠' }];   // 댓글: 부츠 칸
-  const menu = { open: false, tab: 'equip', sub: 'enh', openT: 0, sel: 0, page: 0, perPage: 18, cols: 6, enh: 0, cs: 0, cg: 0, dexSel: 0, lc: 0, dexPage: 0, bs: 0, bcols: 5,
+  const menu = { open: false, tab: 'equip', sub: 'enh', openT: 0, sel: 0, page: 0, perPage: 18, cols: 6, enh: 0, cs: 0, cg: 0, dexSel: 0, lc: 0, wc: 0, dexPage: 0, bs: 0, bcols: 5,
     msg: '', msgColor: '255,255,255', msgT: 0, fx: 0, shake: 0 };
   let menuHits = [];
   function menuHit(r, fn) { menuHits.push({ r, fn }); }
@@ -8636,6 +10350,7 @@
     for (let i = 0; i < ENH_SLOTS.length; i++) if (canEnhance(enhItem(i))) return true;
     for (let gi = 0; gi < 6; gi++) for (let si = 0; si < 3; si++) if (craftCheck(si, gi).ok) return true;
     for (let i = 0; i < LAVA_RECIPES.length; i++) if (lavaCheck(i).ok) return true;   // 댓글: 용암 장비 제작
+    for (let i = 0; i < WPN_RECIPES.length; i++) if (wpnCraftCheck(i).ok) return true;   // 댓글: 큰 낫 제작
     return false;
   }
   // ----- 댓글: 용암 제작 (용암 광물 조각 · 단단한 나뭇가지 — 골드는 들지 않음 · Lv.10부터) -----
@@ -8659,6 +10374,23 @@
     if (auto) { equip[it.slot] = it; recalcStats(); }   // 그 칸이 비어 있으면 바로 장착 (예전 제작과 같음)
     menuMsg('제작 완료! ' + itemName(it) + (auto ? ' (장착함)' : ''), '120,230,140');
     if (!was && fireImmune()) fireSetChanged();
+  }
+
+  // ----- 댓글: 무기 제작 (큰 낫) — 골드 + 재료 · 방어구 제작처럼 그 등급 착용 레벨부터 -----
+  function wpnCraftCheck(i) {
+    const r = WPN_RECIPES[i], d = WPN[r.key], gold = CRAFT_GOLD[d.grade], lack = [];
+    for (const k in r.need) if (inv.mats[k] < r.need[k]) lack.push(k);
+    const goldOk = wallet.gold >= gold, lvOk = gradeReqOk(d.grade);
+    return { r, d, gold, lack, goldOk, lvOk, ok: !lack.length && goldOk && lvOk };
+  }
+  function doWpnCraft() {
+    const c = wpnCraftCheck(menu.wc);
+    if (!c.ok) { menu.shake = 1; return; }   // 비활성화: 아무 일도 없음
+    for (const k in c.r.need) inv.mats[k] -= c.r.need[k];
+    wallet.gold -= c.gold;
+    addWeapon(c.d);   // 0강으로 가방에 들어감 (용암 무기 제작과 같음)
+    menu.fx = 1;
+    menuMsg('제작 완료! ' + c.d.name + ' (가방에 넣음 · 장비에서 장착)', '120,230,140');
   }
 
   // ----- 그리기 도우미 -----
@@ -8813,11 +10545,12 @@
 
   // ----- 대장간 탭 (강화 / 제작) -----
   function drawForgeTab(y0) {
-    const pad = 12, tw = (W - pad * 2 - 12) / 3;   // 댓글: 용암 제작 탭이 생겨 세 칸
+    const pad = 12, tw = (W - pad * 2 - 18) / 4;   // 댓글: 무기 제작 탭이 생겨 네 칸   // 댓글: 용암 제작 탭이 생겨 세 칸
     mbtn({ x: pad, y: y0, w: tw, h: 34 }, '강화 (1)', menu.sub === 'enh', true, () => { menu.sub = 'enh'; });
     mbtn({ x: pad + tw + 6, y: y0, w: tw, h: 34 }, '제작 (2)', menu.sub === 'craft', true, () => { menu.sub = 'craft'; });
     mbtn({ x: pad + (tw + 6) * 2, y: y0, w: tw, h: 34 }, '용암 (3)', menu.sub === 'lava', true, () => { menu.sub = 'lava'; });
-    if (menu.sub === 'enh') drawEnhance(y0 + 48); else if (menu.sub === 'craft') drawCraft(y0 + 48); else drawLavaCraft(y0 + 48);
+    mbtn({ x: pad + (tw + 6) * 3, y: y0, w: tw, h: 34 }, '무기 (4)', menu.sub === 'wpn', true, () => { menu.sub = 'wpn'; });   // 댓글: 큰 낫 제작
+    if (menu.sub === 'enh') drawEnhance(y0 + 48); else if (menu.sub === 'craft') drawCraft(y0 + 48); else if (menu.sub === 'wpn') drawWpnCraft(y0 + 48); else drawLavaCraft(y0 + 48);
   }
   function drawEnhance(y) {
     const pad = 12, n = ENH_SLOTS.length, cw = (W - pad * 2 - 6 * (n - 1)) / n, isz = Math.min(52, Math.floor(cw - 8));   // 댓글: 부츠 칸이 생겨 다섯 칸
@@ -8954,16 +10687,53 @@
     mtext(r.kind === 'up' ? '불타는 박쥐 날개는 용암 동굴의 화염 박쥐를 처치하면 얻어요' : r.need.astrafang ? '아스트레온의 송곳니는 용암 동굴 최심부의 아스트레온을 처치하면 얻어요' : '용암 광물 조각은 용암 동굴 바위벽의 빛나는 광물을 캐서 얻어요', W / 2, yy + 64, 11, 'rgba(255,255,255,0.5)', 'center', false);
   }
 
+  // 댓글: 대장간 › 무기 — 큰 낫 (골드 + 재료로 제작)
+  function drawWpnCraft(y) {
+    const pad = 12, n = WPN_RECIPES.length, gap = 5, cell = 52;
+    const x0 = Math.round((W - (cell * n + gap * (n - 1))) / 2);
+    WPN_RECIPES.forEach((r, i) => {
+      const x = x0 + i * (cell + gap), d = WPN[r.key];
+      iconBox(d.icon, d.grade, x, y, cell, menu.wc === i);
+      if (!wpnCraftCheck(i).ok) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x + 2, y + 2, cell - 4, cell - 4); }
+      menuHit({ x, y, w: cell, h: cell }, () => { menu.wc = i; });
+    });
+    y += cell + 12;
+    const c = wpnCraftCheck(menu.wc), d = c.d, gc = gradeColor(d.grade), keys = Object.keys(c.r.need), s = d.table[0];
+    const boxH = 92 + (keys.length + 1) * 34 + 6;
+    ctx.fillStyle = 'rgba(30,34,44,0.95)'; ctx.fillRect(pad, y, W - pad * 2, boxH);
+    ctx.strokeStyle = gc; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, y + 1, W - pad * 2 - 2, boxH - 2);
+    mtext(GRADES[d.grade].name + ' ' + d.name, pad + 12, y + 20, 17, gc);
+    const l1 = KIND_NAME[d.kind] + ' · 공격력 ' + s[0] + ' (10강 ' + d.table[ENH_MAX][0] + ') · 공속 ' + s[2] + '/초 · Lv.' + GRADE_REQ[d.grade] + '부터';
+    fitText(l1, W - pad * 2 - 24, 13, false); ctx.textAlign = 'left'; ctx.fillStyle = c.lvOk ? 'rgba(255,255,255,0.8)' : '#ff8a7a'; ctx.fillText(l1, pad + 12, y + 44);
+    fitText(d.trait, W - pad * 2 - 24, 12, false); ctx.fillStyle = 'rgba(190,220,255,0.95)'; ctx.fillText(d.trait, pad + 12, y + 66);
+    let yy = y + 88;
+    for (const k of keys) {
+      const have = inv.mats[k], need = c.r.need[k], m = MATS[k], short = have < need;
+      iconBox(m.icon, m.grade, pad + 12, yy, 28);
+      mtext(m.name, pad + 48, yy + 14, 14, gradeColor(m.grade));
+      mtext(have + ' / ' + need + (short ? '  (' + (need - have) + '개 부족)' : ''), W - pad - 12, yy + 14, 14, short ? '#ff5a4a' : '#9ef0a8', 'right');
+      yy += 34;
+    }
+    drawCoinIcon(pad + 26, yy + 13, 9);
+    mtext('골드', pad + 48, yy + 14, 14, '#ffe9a0');
+    mtext(fmtG(wallet.gold) + ' / ' + fmtG(c.gold) + (c.goldOk ? '' : '  (' + fmtG(c.gold - wallet.gold) + 'G 부족)'), W - pad - 12, yy + 14, 14, c.goldOk ? '#9ef0a8' : '#ff5a4a', 'right');
+    if (menu.fx > 0) { ctx.fillStyle = `rgba(255,255,255,${0.25 * menu.fx})`; ctx.fillRect(pad, y, W - pad * 2, boxH); }
+    yy = y + boxH + 14;
+    const bx = W / 2 - 110 + Math.sin(menu.shake * 40) * 6 * menu.shake;
+    const why = c.ok ? '제작하기  ' + fmtG(c.gold) + 'G' : !c.lvOk ? 'Lv.' + GRADE_REQ[d.grade] + ' 필요' : c.lack.length ? '재료 부족' : '골드 부족';
+    mbtn({ x: bx, y: yy, w: 220, h: 48 }, why, false, c.ok, doWpnCraft, 18, true);
+    const hint = '녹슨 철편은 고블린 궁수 · 마법사, 나뭇가지는 다람쥐가 떨어뜨려요';
+    fitText(hint, W - pad * 2, 11, false); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillText(hint, W / 2, yy + 64);
+  }
+
   // ----- 적 도감 탭 -----
   function dexScale(d, box) { const sp = enemySprite(d); return Math.max(1, Math.floor(box / sp.w)); }
   const DEX_COLS = 8;   // 적이 9종이 되어 한 줄 4칸 → 5칸 (두 줄 그대로, 아래 상세 칸 자리도 그대로) · 좀비가 들어와 10종 = 5칸 × 두 줄 · 마그마 슬라임이 들어와 11종 = 6칸 × 두 줄 · 화산가디언이 들어와 12종 = 6칸 × 두 줄 (빈칸이 채워짐) · 댓글: 용암 슬라임이 들어와 13종 = 7칸 × 두 줄 · 댓글: 용암 꼬마 골렘 · 용암 골렘이 들어와 15종 = 8칸 × 두 줄 · 댓글: 메가 마그마 골렘이 들어와 16종 = 8칸 × 두 줄 (빈칸이 채워짐)
-  const DEX_PAGES = [ENEMY_DEFS.filter(d => d.zone !== 'cave'), ENEMY_DEFS.filter(d => d.zone === 'cave' && !d.cave2), ENEMY_DEFS.filter(d => d.cave2)];   // 댓글: 셋째 쪽 — 용암 동굴 신규 몬스터 8종 · 불개미 · 보스 2종   // 댓글: 도감 두 쪽 — 숲 · 화산 지대 16종 / 용암 동굴 11종
+  const DEX_PAGES = [ENEMY_DEFS.filter(d => d.zone !== 'cave' && d.zone !== 'palace' && d.zone !== 'snow'), ENEMY_DEFS.filter(d => d.zone === 'cave' && !d.cave2), ENEMY_DEFS.filter(d => d.cave2), ENEMY_DEFS.filter(d => d.zone === 'palace'), ENEMY_DEFS.filter(d => d.zone === 'snow')];   // 댓글: 다섯째 쪽 — 설원 (루돌프 · 눈사람 몬스터 · 타락한 산타)   // 댓글: 넷째 쪽 — 용궁 (용왕)   // 댓글: 셋째 쪽 — 용암 동굴 신규 몬스터 8종 · 불개미 · 보스 2종   // 댓글: 도감 두 쪽 — 숲 · 화산 지대 16종 / 용암 동굴 11종
   function drawDexTab(y0) {
     const pad = 12, cw = (W - pad * 2 - 6 * (DEX_COLS - 1)) / DEX_COLS, ch = H < 640 ? 84 : 96, hw = (W - pad * 2 - 8) / 2;   // 댓글: 쪽 버튼이 생겨 낮은 화면(640 미만)에서는 칸을 조금 낮춤
-    const hw3 = (W - pad * 2 - 16) / 3;   // 댓글: 도감 세 쪽
-    mbtn({ x: pad, y: y0, w: hw3, h: 30 }, '숲 · 화산 (1)', menu.dexPage === 0, true, () => { menu.dexPage = 0; menu.dexSel = 0; }, 12);
-    mbtn({ x: pad + hw3 + 8, y: y0, w: hw3, h: 30 }, '용암 동굴 (2)', menu.dexPage === 1, true, () => { menu.dexPage = 1; menu.dexSel = 0; }, 12);
-    mbtn({ x: pad + (hw3 + 8) * 2, y: y0, w: hw3, h: 30 }, '동굴 심층 (3)', menu.dexPage === 2, true, () => { menu.dexPage = 2; menu.dexSel = 0; }, 12);
+    const hw3 = (W - pad * 2 - 24) / 5;   // 댓글: 도감 다섯 쪽 (설원)
+    ['숲 · 화산 (1)', '용암 동굴 (2)', '동굴 심층 (3)', '용궁 (4)', '설원 (5)'].forEach((t, i) => mbtn({ x: pad + (hw3 + 6) * i, y: y0, w: hw3, h: 30 }, t, menu.dexPage === i, true, () => { menu.dexPage = i; menu.dexSel = 0; }, 12));
     y0 += 38;
     const defs = DEX_PAGES[menu.dexPage];
     defs.forEach((d, i) => {
@@ -8989,7 +10759,7 @@
     drawPx(seen ? sp.idle[Math.floor(performance.now() / 450) % 2] : sp.sil, pad + 62, y + 10 + 52 + sp.h * s / 2, false, s);
     const q = '???';
     mtext(seen ? d.name : q, pad + 126, y + 22, 18, gc);
-    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : d.boss === 'final' || d.boss === 'astra' ? ' · 최종보스' : d.boss === 'queen' ? ' · 숨겨진 보스' : ' · 보스') : '') + (d.zone === 'volcano' ? (d.lavaOnly ? ' · 화산 용암 안' : ' · 화산 지대') : d.zone === 'cave' ? ' · 용암 동굴' : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
+    mtext(seen ? GRADES[d.grade].name + (d.boss ? (d.boss === 'mid' ? ' · 중간보스' : d.boss === 'final' || d.boss === 'astra' ? ' · 최종보스' : d.boss === 'queen' ? ' · 숨겨진 보스' : ' · 보스') : '') + (d.zone === 'volcano' ? (d.lavaOnly ? ' · 화산 용암 안' : ' · 화산 지대') : d.zone === 'cave' ? ' · 용암 동굴' : d.zone === 'palace' ? ' · 용궁' : d.zone === 'snow' ? ' · 설원' : '') : q, pad + 126, y + 44, 13, gc);   // 댓글: 마그마 슬라임 — 화산 지대에서만 나오는 적 표시
     mtext('처치 수 ' + e.kills + '마리', pad + 126, y + 66, 13, 'rgba(255,255,255,0.85)', 'left', false);
     const appear = d.appear || (d.zone === 'cave' ? '용암 동굴에서 출현' : d.boss === 'final' ? 'Lv.' + lordLevel() + (stage.n === 1 ? ' + 플레이 2시간부터 출현' : '부터 출현') : d.boss === 'mid' ? 'Lv.' + LEVEL.midLv + '부터 출현' : '내 레벨 ±1로 출현');   // 댓글: 용암 동굴 몬스터
     const info = seen ? appear + ' · 스킬 ' + d.skill : q;
@@ -9001,11 +10771,13 @@
     const dHp = fx ? d.fixHp * ck : d.boss ? bossHp(d) : monHpK(d) * baseCP(), dAtk = fx ? d.fixAtk * ck : (d.boss ? bossAtk(d) : monAtkK(d, L) * player.maxHp) * stageGrow(STAGE.dmgGrow);
     const spA = caveSpAdd(ck), spT = cv ? (d.id === 'queen' ? (SP_BASE.queen + spA) + '~' + (SP_EXTRA.queenMax + spA) : d.id === 'magbeast' ? (SP_BASE.magbeast + spA) + ' (강철 ' + (SP_EXTRA.magGuard + spA) + ')' : String(spBaseOf(d) + spA)) : '';
     const stats = [[cv ? 'HP (전투력 비례)' : fx ? 'HP (고정)' : d.boss ? 'HP (Lv.' + L + ' 고정)' : 'HP (내 전투력 비례)', Math.round(dHp)], [cv ? '공격력 (전투력 비례)' : d.boss || fx ? '공격력 (고정)' : '공격력 (내 체력 비례)', Math.round(dAtk)], cv ? ['특수 보호', spT] : ['방어력', d.def], ['사거리', d.range + '칸'], ['이동속도', d.speed.toFixed(1) + '칸/초'], ['골드', d.gold + 'G']];
+    if (d.zone === 'palace') { stats[0] = ['HP (내 전투력 비례)', Math.round(dragonMaxHp())]; stats[1] = ['공격력 (내 체력 비례)', Math.round(dragonDmg(0.12)) + '~' + Math.round(dragonDmg(0.35))]; }   // 댓글: 용왕
+    if (d.id === 'santa') { stats[0] = ['HP (내 전투력 비례)', Math.round(santaMaxHp())]; stats[1] = ['공격력 (내 체력 비례)', Math.round(santaDmg(0.1)) + '~' + Math.round(santaDmg(0.3))]; }   // 댓글: 타락한 산타
     let yy = y + 128;
     const colW = (W - pad * 2 - 20) / 3;
     stats.forEach(([k, v], i) => {
       const x = pad + 10 + (i % 3) * colW, ry = yy + Math.floor(i / 3) * 40;
-      if (cv) { fitText(k, colW - 6, 11, false); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText(k, x, ry); }   // 댓글: 동굴 몬스터 이름표는 칸 너비에 맞게
+      if (cv || d.zone === 'palace' || d.zone === 'snow') { fitText(k, colW - 6, 11, false); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText(k, x, ry); }   // 댓글: 동굴 몬스터 이름표는 칸 너비에 맞게
       else mtext(k, x, ry, 11, 'rgba(255,255,255,0.55)', 'left', false);
       fitText(seen ? String(v) : q, colW - 6, 16, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(seen ? String(v) : q, x, ry + 17);   // 댓글: '24~30' · '16 (강철 22)'처럼 긴 값도 칸 안에
     });
@@ -9030,7 +10802,7 @@
 
   // ----- 메뉴 키보드 -----
   function menuKey(e) {
-    const k = keyOf(e), n = { Digit1: 1, Digit2: 2, Digit3: 3, Numpad1: 1, Numpad2: 2, Numpad3: 3 }[e.code] ?? { '1': 1, '2': 2, '3': 3 }[e.key];
+    const k = keyOf(e), n = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, Numpad1: 1, Numpad2: 2, Numpad3: 3, Numpad4: 4, Numpad5: 5 }[e.code] ?? { '1': 1, '2': 2, '3': 3, '4': 4, '5': 5 }[e.key];   // 댓글: 도감 다섯째 쪽   // 댓글: 도감 넷째 쪽
     const go = !e.repeat && (k === 'fire' || e.key === 'Enter');
     if (menu.tab === 'equip') {
       const bag = bagItems(), len = bag.length;
@@ -9046,6 +10818,13 @@
       if (n === 1) menu.sub = 'enh';
       else if (n === 2) menu.sub = 'craft';
       else if (n === 3) menu.sub = 'lava';   // 댓글: 용암 제작
+      else if (n === 4) menu.sub = 'wpn';   // 댓글: 무기 제작 (큰 낫)
+      else if (menu.sub === 'wpn') {
+        const nw = WPN_RECIPES.length;
+        if (k === 'left' || k === 'up') menu.wc = (menu.wc + nw - 1) % nw;
+        else if (k === 'right' || k === 'down') menu.wc = (menu.wc + 1) % nw;
+        else if (go) doWpnCraft();
+      }
       else if (menu.sub === 'enh') {
         if (k === 'left') menu.enh = (menu.enh + ne - 1) % ne;
         else if (k === 'right') menu.enh = (menu.enh + 1) % ne;
@@ -9063,7 +10842,7 @@
       }
     } else if (menu.tab === 'bag') bagKey(k, go);   // 댓글: 소지품
     else {
-      if (n === 1 || n === 2 || n === 3) { menu.dexPage = n - 1; menu.dexSel = 0; return; }   // 댓글: 도감 쪽 — 숲 · 화산 지대 / 용암 동굴 / 동굴 심층
+      if (n >= 1 && n <= 5) { menu.dexPage = n - 1; menu.dexSel = 0; return; }   // 댓글: 다섯째 쪽 — 설원   // 댓글: 넷째 쪽 — 용궁   // 댓글: 도감 쪽 — 숲 · 화산 지대 / 용암 동굴 / 동굴 심층
       const cnt = DEX_PAGES[menu.dexPage].length;
       if (k === 'left') menu.dexSel = (menu.dexSel + cnt - 1) % cnt;
       else if (k === 'right') menu.dexSel = (menu.dexSel + 1) % cnt;
@@ -9524,7 +11303,7 @@
       ctx.fillText(b.label, r.x + r.w / 2, r.y + r.h / 2 - 1);
     });
     // 스테이지 (왼쪽, 무기 아래)
-    const th = cave.in ? CAVE_THEME : stageTheme(), stx = cave.in ? '용암 동굴 · 스테이지 ' + stage.n : '스테이지 ' + stage.n + ' · ' + th.name + (lv.n >= lordLevel() && !lordAwake() ? ' · 군주 깨어나기까지 ' + lordWaitMin() + '분' : '');   // 댓글: 용암 동굴 안
+    const th = cave.in ? CAVE_THEME : palace.in ? PALACE_THEME : snow.in ? SNOW_THEME : stageTheme(), stx = cave.in ? '용암 동굴 · 스테이지 ' + stage.n : palace.in ? '용궁 · 스테이지 ' + stage.n : snow.in ? '설원 · 스테이지 ' + stage.n : '스테이지 ' + stage.n + ' · ' + th.name + (lv.n >= lordLevel() && !lordAwake() ? ' · 군주 깨어나기까지 ' + lordWaitMin() + '분' : '');   // 댓글: 용암 동굴 안
     ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'left';
     const sw = ctx.measureText(stx).width + 24, sty = wy + 26 + 4;
@@ -9538,6 +11317,16 @@
       const kw = ctx.measureText(kt).width + 24;
       ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, sty + 26, kw, 20);
       ctx.fillStyle = '#ffb070'; ctx.fillText(kt, x + 12, sty + 37);
+    }
+    const sh = snowHudLine();   // 댓글: 눈사람 n/3 · 설원 처치 수 → 타락한 산타
+    if (sh) {
+      const room = (sty + 26 < hudBtnRect(3).y + hudBtnRect(3).h + 4 ? hudBtnRect(3).x - 8 : W - 12) - x - 24;   // 오른쪽 버튼 줄과 겹치지 않게
+      let t = sh.text;
+      fitText(t, room, 12, true);
+      if (ctx.measureText(t).width > room || parseInt(ctx.font.split('px')[0].split(' ').pop()) < 11) { t = sh.short; fitText(t, room, 12, true); }
+      const kw = ctx.measureText(t).width + 24;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, sty + 26, kw, 20);
+      ctx.textAlign = 'left'; ctx.fillStyle = sh.color; ctx.fillText(t, x + 12, sty + 37);
     }
   }
 
@@ -9573,6 +11362,7 @@
       const lw = b.w || 4;
       const sx = b.x - cam.x, sy = b.y - cam.y;
       const tx = sx - b.vx * 0.015, ty = sy - b.vy * 0.015;
+      if (b.look === 'gift') { drawGiftShot(b, sx, sy); continue; }   // 댓글: 산타의 총 — 선물 상자 탄
       if (b.look === 'water') {
         // 댓글: 물총 — 물줄기 방울 (파랑 + 하얀 반짝임)
         ctx.strokeStyle = 'rgba(70,150,235,0.9)'; ctx.lineWidth = lw + 2;
@@ -9777,6 +11567,7 @@
     drawPools();
     drawSpikes();
     drawCaveNewGround();   // 댓글: 떨어질 자리 · 솟구칠 자리 예고 · 천장의 마그마 괴수 그림자
+    drawPalaceGround();    // 댓글: 용왕 소용돌이
     drawBossTelegraphs();
     drawHitboxes();
     drawShadows();
@@ -9804,6 +11595,8 @@
     drawBullets();
     drawEnemyShots();
     drawCaveNewTop();  // 댓글: 날아가는 석탄 · 바위 · 운석 · 마그마 · 브레스 · 휘두르기 · 연막 구름
+    drawPalaceTop();   // 댓글: 용왕 물대포 · 해일 · 궁궐 문 지붕 · 물거품
+    drawSnowTop();     // 댓글: 설원에 내리는 눈
     drawPBombs();      // 댓글: 내가 던진 폭탄꽃 · 소형 화염 폭탄
     drawBolts();
     drawBlades();
