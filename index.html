@@ -1635,9 +1635,13 @@
     //   긴 낫을 크게 휘둘러 앞쪽 반원(180°) 2.5칸 안의 적을 한꺼번에 벰 (용암 검 휩쓸기와 같은 규칙 — 범위만 넓음 · swing)
     //   등급 · 공격력 · 공속 · 범위는 댓글에 없어서 정한 값 — Uncommon (Lv.5부터) · 공격력 60 · 공속 1/초 (전투력 60 · 10강 180)
     //   강화표는 다른 무기처럼 N강 공격력 = 0강 × (1 + 0.2N) (10강은 3배) · trail: 휘두른 자국 색 (은빛)
+    // ===== 댓글: 낫에 검기? — 큰 낫을 휘두를 때마다 검기(은빛 초승달 기운)가 조준한 쪽으로 날아감 (aura) =====
+    //   사거리 · 대미지 · 관통은 댓글에 없어서 정한 값 — 캐릭터에서 6칸까지 · 대미지는 낫 공격력 그대로 · 적을 모두 뚫고 지나감 (뚫어도 대미지 그대로)
+    //   같은 휘두르기에서 낫 날에 벤 적은 그 검기에 또 맞지 않음 → 적 하나가 한 번에 받는 대미지 · 전투력은 예전 그대로 (검기는 날이 안 닿는 먼 적을 벰)
+    //   자동 조준도 검기가 닿는 6칸까지 (예전: 날이 닿는 2.5칸) · 검기는 다른 탄처럼 동굴 바위벽 · 용궁 담에 막힘 · '총알 +1발' 능력은 예전처럼 없음 (검기는 늘 1개)
     { id: 'scythe',   name: '큰 낫',           grade: 1, kind: 'sweep',  acc: 1,   icon: 'scythe',   color: '200,225,255', gun: 'scythe', craft: true,
-      swing: { r: 2.5, arc: Math.PI }, trail: ['150,190,255', '235,245,255'],
-      trait: '특수: 크게 휩쓸기 (앞쪽 반원 · 2.5칸 안의 적 모두)',
+      swing: { r: 2.5, arc: Math.PI }, trail: ['150,190,255', '235,245,255'], aura: { range: 6, speed: 360, hr: 24 },
+      trait: '특수: 크게 휩쓸기 (앞쪽 반원 · 2.5칸) + 검기 발사 (6칸 · 관통)',
       table: [[60,1,1],[72,1,1],[84,1,1],[96,1,1],[108,1,1],[120,1,1],[132,1,1],[144,1,1],[156,1,1],[168,1,1],[180,1,1]] }
   ];
   const WPN = {};
@@ -2209,7 +2213,7 @@
   // 지금 무기가 닿는 거리 (캐릭터 중심에서, 픽셀)
   function weaponReach() {
     const k = equip.weapon.def.kind;
-    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : k === 'sweep' ? (equip.weapon.def.swing || SWEEP).r * TILE : k === 'chop' ? CHOP.r * TILE : k === 'slash' ? NEBULA.speed * NEBULA.life : gun.bulletSpeed * gun.bulletLife;
+    return k === 'laser' ? LASER.range * TILE : k === 'wave' ? WAVE.r * TILE : k === 'sweep' ? (equip.weapon.def.aura ? equip.weapon.def.aura.range : (equip.weapon.def.swing || SWEEP).r) * TILE : k === 'chop' ? CHOP.r * TILE : k === 'slash' ? NEBULA.speed * NEBULA.life : gun.bulletSpeed * gun.bulletLife;
   }
   // 화면에 보이고 reach 안에 있는 적 중 가장 가까운 적 (cur: 지금 조준 중인 적 — 조건에 맞으면 웬만하면 그대로 둠)
   function findTarget(reach, cur) {
@@ -4595,7 +4599,15 @@
     }
     if (batBurn) ignitePlayer();
     slashes.push({ a: a0, t: 0, kind, r: R, arc: C.arc, col: equip.weapon.def.trail });   // 댓글: 큰 낫 — 은빛 자국 (col)
+    if (equip.weapon.def.aura) fireAura(dmg, a0, hits.map(h => h.m));   // 댓글: 낫에 검기 — 날에 벤 적은 이 검기에 또 맞지 않음
     crackHitArea(player.x + Math.cos(a0) * R * 0.5, player.y + Math.sin(a0) * R * 0.5, R * 0.5);   // 댓글: 금 간 벽
+  }
+  // ----- 댓글: 낫에 검기 — 휘두른 방향으로 검기 1개 (캐릭터에서 range칸까지 · 관통 · 뚫어도 대미지 그대로 · cut: 방금 날에 벤 적들) -----
+  //   탄 목록(bullets)에 넣어서 움직임 · 명중 · 벽 판정은 다른 탄과 같은 규칙 (성운검 참격처럼 넓게 맞음 — hr)
+  function fireAura(dmg, a, cut) {
+    const wd = equip.weapon.def, A = wd.aura, s0 = player.r + 16, ux = Math.cos(a), uy = Math.sin(a);
+    bullets.push({ x: player.x + ux * s0, y: player.y + uy * s0, vx: ux * A.speed, vy: uy * A.speed, spd: A.speed, color: wd.color, glow: true,
+      life: (A.range * TILE - s0) / A.speed, w: 6, dmg, pierce: 999, hits: cut, homing: false, look: 'aura', hr: A.hr, keep: true, col: wd.trail });
   }
 
   // ----- 용암 활 장전 -----
@@ -11370,6 +11382,21 @@
         ctx.strokeStyle = 'rgb(' + b.color + ')'; ctx.lineWidth = lw;
         ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - b.vx * 0.01, sy - b.vy * 0.01); ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 2, 2);
+        continue;
+      }
+      if (b.look === 'aura') {
+        // 댓글: 낫에 검기 — 은빛 초승달 검기 (가운데가 두껍고 양 끝이 뾰족함 · 사라지기 직전에 옅어짐 · 뒤에 잔상 2개와 반짝이)
+        const a = Math.atan2(b.vy, b.vx), R = b.hr * 1.3, th = 1.05, tipX = R * Math.cos(th) - R, tipY = R * Math.sin(th), fade = Math.min(1, b.life / 0.12), t = performance.now() / 1000;
+        const moon = (thick) => { ctx.beginPath(); ctx.arc(-R, 0, R, -th, th); ctx.quadraticCurveTo(-thick * 2 - tipX, 0, tipX, -tipY); ctx.closePath(); };
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(a);
+        for (let g = 2; g >= 1; g--) { ctx.save(); ctx.translate(-g * 12, 0); ctx.fillStyle = `rgba(${b.col[0]},${0.3 * fade / g})`; moon(9); ctx.fill(); ctx.restore(); }
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = `rgba(${b.col[0]},${0.55 * fade})`; ctx.lineWidth = 9; moon(11); ctx.stroke();
+        ctx.fillStyle = `rgba(${b.col[1]},${0.95 * fade})`; moon(11); ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${fade})`; moon(4); ctx.fill();
+        ctx.lineJoin = 'miter';
+        for (let i = 0; i < 3; i++) { const f = (t * 5 + i / 3) % 1; ctx.fillStyle = `rgba(${b.col[i % 2]},${(1 - f) * fade})`; ctx.fillRect(Math.round(-14 - f * 30), Math.round(Math.sin(i * 2.1 + t * 9) * tipY * 0.7), PX, PX); }
+        ctx.restore();
         continue;
       }
       if (b.look === 'slash') {
