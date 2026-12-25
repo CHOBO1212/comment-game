@@ -1639,9 +1639,11 @@
     //   사거리 · 대미지 · 관통은 댓글에 없어서 정한 값 — 캐릭터에서 6칸까지 · 대미지는 낫 공격력 그대로 · 적을 모두 뚫고 지나감 (뚫어도 대미지 그대로)
     //   같은 휘두르기에서 낫 날에 벤 적은 그 검기에 또 맞지 않음 → 적 하나가 한 번에 받는 대미지 · 전투력은 예전 그대로 (검기는 날이 안 닿는 먼 적을 벰)
     //   자동 조준도 검기가 닿는 6칸까지 (예전: 날이 닿는 2.5칸) · 검기는 다른 탄처럼 동굴 바위벽 · 용궁 담에 막힘 · '총알 +1발' 능력은 예전처럼 없음 (검기는 늘 1개)
+    // ===== 댓글: 낫으로 적 투사체 반사도 좋을 듯 — 큰 낫을 휘두르는 순간 날이 닿는 곳의 적 투사체를 쏜 적에게 되돌려 보냄 (reflect) =====
+    //   날 범위 그대로 (앞쪽 반원 · 2.5칸) · 자국이 보이는 0.2초 동안 · 자세한 규칙은 reflectShot 위에
     { id: 'scythe',   name: '큰 낫',           grade: 1, kind: 'sweep',  acc: 1,   icon: 'scythe',   color: '200,225,255', gun: 'scythe', craft: true,
-      swing: { r: 2.5, arc: Math.PI }, trail: ['150,190,255', '235,245,255'], aura: { range: 6, speed: 360, hr: 24 },
-      trait: '특수: 크게 휩쓸기 (앞쪽 반원 · 2.5칸) + 검기 발사 (6칸 · 관통)',
+      swing: { r: 2.5, arc: Math.PI }, trail: ['150,190,255', '235,245,255'], aura: { range: 6, speed: 360, hr: 24 }, reflect: true,
+      trait: '특수: 휩쓸기 (반원 · 2.5칸) + 투사체 반사 + 검기 (6칸 · 관통)',
       table: [[60,1,1],[72,1,1],[84,1,1],[96,1,1],[108,1,1],[120,1,1],[132,1,1],[144,1,1],[156,1,1],[168,1,1],[180,1,1]] }
   ];
   const WPN = {};
@@ -4598,7 +4600,7 @@
       if (m.def.id === 'firebat') batBurn = true;
     }
     if (batBurn) ignitePlayer();
-    slashes.push({ a: a0, t: 0, kind, r: R, arc: C.arc, col: equip.weapon.def.trail });   // 댓글: 큰 낫 — 은빛 자국 (col)
+    slashes.push({ a: a0, t: 0, kind, r: R, arc: C.arc, col: equip.weapon.def.trail, refl: equip.weapon.def.reflect ? dmg : 0 });   // 댓글: 큰 낫 — 은빛 자국 (col) · 투사체 반사 (refl: 되돌려 보낸 탄의 대미지)
     if (equip.weapon.def.aura) fireAura(dmg, a0, hits.map(h => h.m));   // 댓글: 낫에 검기 — 날에 벤 적은 이 검기에 또 맞지 않음
     crackHitArea(player.x + Math.cos(a0) * R * 0.5, player.y + Math.sin(a0) * R * 0.5, R * 0.5);   // 댓글: 금 간 벽
   }
@@ -4608,6 +4610,40 @@
     const wd = equip.weapon.def, A = wd.aura, s0 = player.r + 16, ux = Math.cos(a), uy = Math.sin(a);
     bullets.push({ x: player.x + ux * s0, y: player.y + uy * s0, vx: ux * A.speed, vy: uy * A.speed, spd: A.speed, color: wd.color, glow: true,
       life: (A.range * TILE - s0) / A.speed, w: 6, dmg, pierce: 999, hits: cut, homing: false, look: 'aura', hr: A.hr, keep: true, col: wd.trail });
+  }
+  // ----- 댓글: 낫으로 적 투사체 반사 — 휘두른 자국(앞쪽 반원 · 2.5칸)이 남아 있는 0.2초 동안 날에 닿은 적 투사체를 되돌려 보냄 -----
+  //   날아다니는 적 투사체 전부 (화살 · 마력탄 · 도토리 · 눈덩이 · 불덩어리 · 바위 · 독 · 보스 탄 · 묶는 고리) — 하늘에서 떨어지는 것 · 브레스 · 충격파는 투사체가 아니라서 그대로
+  //   쏜 적을 따라가며 날아가고 (그 적이 이미 없으면 날아온 길을 거꾸로), 가는 길에 다른 적이 있으면 그 적이 맞음 · 적 하나를 맞히면 사라짐
+  //   대미지는 댓글에 없어서 정한 값 — 낫 공격력 그대로 (적 탄의 공격력은 내 체력 기준이라 적에게는 거의 안 아픔) · 빠르기는 날아오던 그대로
+  //   검기는 반사하지 않음 (날만) · 내 탄 목록(bullets)으로 옮겨서 명중 · 벽 판정은 내 다른 탄과 같은 규칙
+  const REFLECT = { range: 9, more: 3 };   // 날아가는 거리(칸): 9칸, 쏜 적이 더 멀면 그 적까지 + 3칸
+  function reflectShot(s) {
+    for (const c of slashes) {
+      if (!c.refl) continue;
+      const dx = s.x - player.x, dy = s.y - player.y, d = Math.hypot(dx, dy);
+      if (d - s.r > c.r) continue;
+      const da = Math.abs(((Math.atan2(dy, dx) - c.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if (d > s.r && da > c.arc / 2 + Math.asin(Math.min(1, s.r / d))) continue;   // 적을 벨 때와 같은 부채꼴 판정
+      const sp = Math.hypot(s.vx, s.vy) / SHOT_FAST;   // 내 탄은 한 프레임에 SHOT_FAST번 움직이므로 나눠서 원래 빠르기로
+      const b = { x: s.x, y: s.y, vx: -s.vx / SHOT_FAST, vy: -s.vy / SHOT_FAST, spd: sp, color: s.color, w: 4, dmg: c.refl, pierce: 0, hits: null, homing: false,
+        look: 'back', hr: Math.max(4, s.r), shot: s, to: s.from || null };
+      backAim(b);
+      b.life = Math.max(REFLECT.range * TILE, b.to ? Math.hypot(b.to.x - b.x, b.to.y - b.y) + REFLECT.more * TILE : 0) / sp;
+      bullets.push(b);
+      cfx.push({ kind: 'ring', x: s.x, y: s.y, R: s.r + 16, t: 0, T: 0.25, color: '225,240,255' });
+      if (!c.said) { c.said = true; floats.push({ x: s.x, y: s.y - 18, t: 0, text: '반사!', color: '200,225,255' }); }   // 한 번 휘두를 때 글자는 한 번만
+      return true;
+    }
+    return false;
+  }
+  // 반사한 탄을 쏜 적 쪽으로 돌림 (쓰러졌거나 사라졌으면 가던 방향 그대로)
+  function backAim(b) {
+    const m = b.to;
+    if (!m) return;
+    if (m.dead || !monsters.includes(m)) { b.to = null; return; }
+    if (m.hidden || m.air) return;
+    const dx = m.x - b.x, dy = m.y - b.y, d = Math.hypot(dx, dy);
+    if (d > 0.01) { b.vx = dx / d * b.spd; b.vy = dy / d * b.spd; }
   }
 
   // ----- 용암 활 장전 -----
@@ -8386,6 +8422,7 @@
             b.vx = Math.cos(cur) * b.spd; b.vy = Math.sin(cur) * b.spd;
           }
         }
+        if (b.to) backAim(b);   // 댓글: 낫으로 반사한 탄 — 쏜 적에게 되돌아감
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         let dead = b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h;
         if (!dead && walled()) { if (caveSolidAt(b.x, b.y)) { dead = true; crackHitAt(b.x, b.y); } else if (b.cool && cave.in) caveCoolAt(b.x, b.y, b.cool); }   // 댓글: 용궁 담 · 기둥에도 막힘   // 댓글: 금 간 벽에 박히면 금이 더 감   // 댓글: 동굴 바위벽에 막힘 · 물총 · 얼음 활은 동굴 용암도 지움
@@ -8498,6 +8535,7 @@
 
     for (const m of monsters) {
       const x0 = m.x, y0 = m.y;   // 댓글: 용암 슬라임이 용암 밖으로 나가려 하면 되돌릴 자리
+      const shots0 = enemyShots.length;
       m.t += dt;
       m.hit = Math.max(0, m.hit - dt);
       m.atkCd = Math.max(0, m.atkCd - dt);
@@ -8555,6 +8593,7 @@
       // 댓글: 용암 슬라임은 용암 안에서만 · 다른 적은 막힌 용암을 지나가지 못함
       if (m.def.lavaOnly) keepInLava(m, x0, y0);
       else if (lavaPush(m, m.r) && m.state === 'wander') m.turn = Math.min(m.turn, 0.05);   // 댓글: 동굴 바위벽에 부딪히면 곧 방향을 바꿈
+      for (let i = shots0; i < enemyShots.length; i++) enemyShots[i].from = m;   // 댓글: 낫으로 반사 — 이번에 쏜 탄에 쏜 적을 적어 둠
     }
     flushCaveQ();   // 댓글: 몬스터마다 돌면서 생긴 일 (화상 피해 · 지네가 친 몬스터 · 진화 · 소환)
     updatePalaceFx(dt);   // 댓글: 용왕 해일 · 소용돌이
@@ -8574,6 +8613,7 @@
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
       let gone = s.life <= 0 || s.x < 0 || s.y < 0 || s.x > WORLD.w || s.y > WORLD.h;
       if (!gone && walled() && caveSolidAt(s.x, s.y)) gone = true;   // 댓글: 동굴 바위벽에 막힘
+      if (!gone && slashes.length && reflectShot(s)) gone = true;   // 댓글: 낫으로 적 투사체 반사 — 내 탄으로 바뀜
       if (!gone && Math.hypot(s.x - player.x, s.y - player.y) < s.r + player.r) {
         if (dash.inv > 0) showDodge();   // 대쉬 무적: 탄이 몸을 통과함
         else if (s.bind) {   // 댓글: 다크 링 · 골드 링 바인드 — 고리가 몸을 묶음 (피해는 묶은 뒤 확정 공격으로)
@@ -9700,8 +9740,8 @@
     ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
   }
 
-  function drawEnemyShots() {
-    for (const s of enemyShots) {
+  function drawEnemyShots(list) {
+    for (const s of list || enemyShots) {   // 댓글: 낫으로 반사한 탄도 같은 모양으로 그림 (list)
       const sx = s.x - cam.x, sy = s.y - cam.y;
       if (sx < -30 || sy < -30 || sx > W + 30 || sy > H + 30) continue;
       if (s.arrow) {
@@ -11397,6 +11437,20 @@
         ctx.lineJoin = 'miter';
         for (let i = 0; i < 3; i++) { const f = (t * 5 + i / 3) % 1; ctx.fillStyle = `rgba(${b.col[i % 2]},${(1 - f) * fade})`; ctx.fillRect(Math.round(-14 - f * 30), Math.round(Math.sin(i * 2.1 + t * 9) * tipY * 0.7), PX, PX); }
         ctx.restore();
+        continue;
+      }
+      if (b.look === 'back') {
+        // 댓글: 낫으로 반사한 탄 — 원래 모양 그대로 + 은빛 꼬리 · 테두리 (이제 내 탄이라는 표시)
+        const s = b.shot, d = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / d, uy = b.vy / d, R = Math.max(9, s.r + 4);
+        s.x = b.x; s.y = b.y; s.vx = b.vx; s.vy = b.vy;
+        ctx.strokeStyle = 'rgba(150,190,255,0.4)'; ctx.lineWidth = R * 1.3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - ux * (R + 24), sy - uy * (R + 24)); ctx.stroke();
+        ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.lineWidth = R * 0.5;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - ux * (R + 14), sy - uy * (R + 14)); ctx.stroke();
+        drawEnemyShots([s]);
+        ctx.strokeStyle = 'rgba(235,245,255,0.95)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineCap = 'round';
         continue;
       }
       if (b.look === 'slash') {
