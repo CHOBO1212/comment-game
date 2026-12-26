@@ -1772,7 +1772,7 @@
     player.maxHp = maxHpWith(pick.hpN, pick.heartN);
     if (player.maxHp > old) player.hp += player.maxHp - old;
     player.hp = Math.min(player.hp, player.maxHp);
-    player.speed = BASE_SPEED * (1 + PICK.speedStep * pick.speedN + accSum('spd') + bootsSpd() + foodSpd());   // 댓글: 날개 부츠 +25% · 달콤한 타코야키 +20%
+    player.speed = BASE_SPEED * (1 + PICK.speedStep * pick.speedN + accSum('spd') + bootsSpd() + foodSpd()) * rideMul();   // 댓글: 탈것 1.2 ~ 2배   // 댓글: 날개 부츠 +25% · 달콤한 타코야키 +20%
   }
   function maxHpWith(hpN, heartN) { return Math.round(levelHp(lv.n) * (1 + PICK.hpPct * hpN + JP.heartPct * heartN)) + accSum('hp'); }
   // 장착 / 해제 (무기는 늘 하나를 듦) — 착용 레벨이 안 되는 무기·방어구는 장착 안 됨 (false)
@@ -2167,6 +2167,8 @@
     kbx: 0, kby: 0   // 맞았을 때 밀려남
   };
 
+  const riding = { cur: null, t: 0, hopT: 0, hx: 0, hy: 0 };   // 댓글: 탈것 — cur: 지금 타고 있는 것 (없으면 null) · hopT: 올라타는 남은 시간(초)
+
   // ===== 대쉬 (회피) — 짧게 빠르게 미끄러지고, 그동안 잠깐 무적 =====
   const DASH = {
     dist: 170,       // 미끄러지는 거리 (픽셀)
@@ -2437,6 +2439,7 @@
   }
   // 체력 0 → 쓰러지고 처음 자리에서 다시 시작 (예전 그대로 · 댓글: 화상으로 쓰러져도 같음)
   function playerDown() {
+    getOffRide();   // 댓글: 탈것은 쓰러진 자리에 남음
     poofs.push({ x: player.x, y: player.y, t: 0 });
     corpses.push({ sp: curPlayerSprite(), x: player.x, y: player.y, r: player.r, flip: false, t: 0 });
     player.hp = player.maxHp;
@@ -3287,6 +3290,7 @@
     player.x = SPAWN.x; player.y = SPAWN.y; player.kbx = player.kby = 0; player.invuln = 1.5;
     dash.t = 0; dashGhosts.length = 0;
     rebuildFloorTiles(); spawner.t = 1;   // 새 스테이지 바닥 기준으로 바로 출현
+    riding.hopT = 0; placeRides();   // 댓글: 새 세계 곳곳에 탈것을 다시 놓음 (타고 있던 것은 그대로)
     const th = stageTheme();
     banner.text = '스테이지 ' + stage.n + ' · ' + th.name; banner.t = 3; banner.color = th.color;
     cam.x = player.x - W / 2; cam.y = player.y - H / 2;
@@ -4390,6 +4394,7 @@
   function enterCave() {
     if (!cave.made) makeCave();
     cave.back = gateFront(cave.gate, 1.2);
+    getOffRide(cave.back);   // 댓글: 탈것은 동굴 입구에 세워 둠
     cave.over = stashArea();
     WORLD.w = WORLD.h = CAVE.N * TILE;
     cave.in = true;
@@ -6673,6 +6678,7 @@
   function enterPalace() {
     if (!palace.made) makePalace();
     palace.back = { x: palace.gate.x, y: palace.gate.y + 1.4 * TILE };
+    getOffRide(palace.back);   // 댓글: 탈것은 용궁 입구에 세워 둠
     palace.over = stashArea();
     WORLD.w = PALACE.Wt * TILE; WORLD.h = PALACE.Ht * TILE;
     palace.in = true;
@@ -7360,6 +7366,7 @@
   function enterSnow() {
     if (!snow.made) makeSnow();
     snow.back = { x: snow.gate.x, y: snow.gate.y - 1.4 * TILE };
+    getOffRide(snow.back);   // 댓글: 탈것은 설원 입구에 세워 둠
     snow.over = stashArea();
     WORLD.w = SNOW.Wt * TILE; WORLD.h = SNOW.Ht * TILE;
     snow.in = true;
@@ -7804,6 +7811,313 @@
     ctx.restore();
   }
 
+  // ===== 댓글: 맵 곳곳에 탈 수 있는 것 — 탈것 10종 그림 (옆모습 · 오른쪽을 봄 · 맨 아래 1줄은 외곽선 자리) =====
+  //   f: 0 ~ 3 움직임 장면 (바퀴살이 돌고 · 말과 타조는 다리를 번갈아 내딛고 · 양탄자는 물결침)
+  function rideWheel(g, cx, cy, r, f, tire, spoke, hub) {
+    gRing(g, cx, cy, 0, r - 0.6, '.');
+    gRing(g, cx, cy, r - 0.7, r + 0.4, tire);
+    const a = f * Math.PI / 8, n = r - 1;
+    for (let i = 0; i < 2; i++) { const b = a + i * Math.PI / 2, c = Math.cos(b) * n, s = Math.sin(b) * n; gLine(g, cx - c, cy - s, cx + c, cy + s, spoke); }
+    gPix(g, cx, cy, hub);
+  }
+  // 속이 찬 바퀴 (스쿠터 · 오토바이 · 자동차 · 트랙터) — 휠에 난 홈이 돌아감
+  function rideTire(g, cx, cy, r, rim, f, tire, rimC, dot) {
+    gEllipse(g, cx, cy, r + 0.3, r + 0.3, tire);
+    gEllipse(g, cx, cy, rim, rim, rimC);
+    const a = f * Math.PI / 4 + 0.4;
+    for (let i = 0; i < 2; i++) gPix(g, cx + Math.cos(a + i * Math.PI) * (rim - 0.6), cy + Math.sin(a + i * Math.PI) * (rim - 0.6), dot);
+  }
+  function artBicycle(f) {
+    const g = gblank(25, 16);
+    rideWheel(g, 5, 10, 4, f, 'G', 'l', 'w'); rideWheel(g, 19, 10, 4, f, 'G', 'l', 'w');
+    gLine(g, 5, 10, 11, 10, 'R'); gLine(g, 5, 10, 9, 5, 'R'); gLine(g, 9, 5, 11, 10, 'R'); gLine(g, 9, 5, 16, 5, 'R'); gLine(g, 11, 10, 16, 5, 'R');
+    gLine(g, 16, 3, 19, 10, 'R'); gLine(g, 9, 3, 9, 4, 'l');
+    gRect(g, 7, 2, 11, 2, 'd');
+    gRect(g, 14, 2, 17, 2, 'K'); gPix(g, 14, 2, 'd');
+    const p = f % 2 ? [[10, 12], [12, 8]] : [[13, 11], [9, 9]];
+    for (const [x, y] of p) gPix(g, x, y, 'y');
+    gPix(g, 11, 10, 'l');
+    gRect(g, 18, 3, 22, 5, 'c'); gRect(g, 18, 3, 22, 3, 'B');
+    return g;
+  }
+  function artKickboard(f) {
+    const g = gblank(20, 17);
+    gRect(g, 2, 12, 15, 13, 't'); gRect(g, 3, 12, 14, 12, 'l');
+    gLine(g, 15, 12, 17, 3, 'l'); gLine(g, 16, 12, 18, 3, 'g');
+    gRect(g, 14, 2, 18, 2, 'K'); gPix(g, 14, 2, 'i'); gPix(g, 13, 2, 'i');
+    rideTire(g, 3, 14, 1.4, 0.5, f, 'G', 'w', 'l'); rideTire(g, 16, 14, 1.4, 0.5, f, 'G', 'w', 'l');
+    gPix(g, 1, 12, 'R');
+    return g;
+  }
+  function artSkateboard(f) {
+    const g = gblank(22, 8);
+    gRect(g, 3, 3, 18, 3, 'O'); gRect(g, 3, 4, 18, 4, 'q'); gPix(g, 2, 2, 'O'); gPix(g, 2, 3, 'q'); gPix(g, 19, 2, 'O'); gPix(g, 19, 3, 'q');
+    gPix(g, 1, 1, 'O'); gPix(g, 20, 1, 'O');
+    for (const x of [5, 15]) { gRect(g, x, 5, x + 1, 6, 'y'); gPix(g, x + (f % 2), 5 + (f >> 1), 'w'); }
+    return g;
+  }
+  function artScooter(f) {
+    const g = gblank(26, 19);
+    gRect(g, 4, 11, 13, 13, 't'); gEllipse(g, 7, 11, 5, 3.4, 't'); gRect(g, 12, 13, 19, 14, 't');      // 뒤쪽 몸통 · 발판
+    gRect(g, 4, 6, 12, 7, 'd'); gRect(g, 5, 5, 11, 5, 'B');                                               // 안장
+    gLine(g, 19, 14, 17, 5, 't', 2); gLine(g, 20, 14, 18, 5, 'w');                                        // 앞 가리개
+    gRect(g, 16, 3, 19, 4, 't'); gPix(g, 20, 4, 'y'); gPix(g, 20, 3, 'y');                                // 전조등
+    gRect(g, 14, 2, 17, 2, 'K'); gLine(g, 16, 1, 17, 0, 'g');                                             // 손잡이 · 거울
+    gEllipse(g, 21, 12.5, 2.6, 1.6, 't');
+    gPix(g, 2, 10, 'R'); gPix(g, 2, 11, 'R');
+    rideTire(g, 7, 15, 2.4, 1.2, f, 'G', 'l', 'g'); rideTire(g, 21, 15, 2.4, 1.2, f, 'G', 'l', 'g');
+    return g;
+  }
+  function artMotorbike(f) {
+    const g = gblank(32, 19);
+    gLine(g, 3, 13, 15, 14, 'l', 2); gRect(g, 1, 12, 5, 13, 'g');                                         // 배기관
+    gRect(g, 10, 9, 19, 13, 'G'); gRect(g, 12, 10, 16, 12, 'l'); gRect(g, 12, 11, 16, 11, 'g');           // 엔진
+    gRect(g, 5, 6, 14, 7, 'K'); gRect(g, 3, 5, 7, 6, 'K');                                                 // 안장
+    gRect(g, 4, 8, 11, 9, 'R');
+    gEllipse(g, 17.5, 7, 4, 2.4, 'R'); gRect(g, 15, 6, 19, 6, 'y');                                       // 연료통
+    gLine(g, 21, 5, 26, 14, 'l', 2);
+    gEllipse(g, 23, 5.5, 2.2, 2.2, 'R'); gPix(g, 25, 5, 'y'); gPix(g, 25, 6, 'y'); gPix(g, 24, 5, 'y');   // 앞머리 · 전조등
+    gLine(g, 18, 3, 22, 3, 'K'); gLine(g, 24, 3, 22, 1, 'b');                                             // 손잡이 · 바람막이
+    rideTire(g, 6, 13, 4, 2, f, 'K', 'l', 'G'); rideTire(g, 26, 13, 4, 2, f, 'K', 'l', 'G');
+    gRect(g, 23, 8, 28, 8, 'R');
+    return g;
+  }
+  function artCar(f) {
+    const g = gblank(42, 20);
+    gRect(g, 2, 9, 39, 14, 'R'); gRect(g, 4, 8, 13, 8, 'R'); gRect(g, 25, 8, 37, 8, 'R');
+    gPix(g, 2, 9, '.'); gPix(g, 39, 9, '.');
+    gRect(g, 9, 6, 13, 8, 'd'); gRect(g, 10, 5, 12, 5, 'B');                                               // 등받이
+    gLine(g, 26, 7, 22, 2, 'b', 2); gLine(g, 27, 7, 23, 2, 'w');                                           // 앞 유리
+    gRect(g, 14, 9, 25, 9, 'D');
+    gRect(g, 3, 12, 38, 12, 'w');                                                                          // 흰 줄
+    gRect(g, 16, 10, 16, 14, 'D'); gRect(g, 25, 10, 25, 14, 'D'); gRect(g, 18, 11, 19, 11, 'l');          // 문
+    gRect(g, 38, 10, 39, 11, 'y'); gRect(g, 2, 10, 2, 11, 'O');
+    gRect(g, 1, 14, 3, 15, 'l'); gRect(g, 38, 14, 40, 15, 'l');                                            // 범퍼
+    rideTire(g, 9, 15, 3.4, 1.8, f, 'K', 'l', 'G'); rideTire(g, 32, 15, 3.4, 1.8, f, 'K', 'l', 'G');
+    return g;
+  }
+  function artTractor(f) {
+    const g = gblank(36, 26);
+    gRect(g, 15, 11, 32, 18, 'n'); gRect(g, 16, 10, 31, 10, 'n');                                          // 앞 덮개
+    for (const x of [27, 29]) gRect(g, x, 12, x, 16, 'N');
+    gRect(g, 32, 12, 33, 13, 'y'); gRect(g, 17, 13, 24, 13, 'y');
+    gRect(g, 25, 3, 26, 9, 'G'); gPix(g, 27, 3, 'G'); gPix(g, 27, 2, 'G');                                 // 굴뚝
+    if (f >= 0) { const s = f % 4; gPix(g, 28 - (s >> 1), 1 - (s & 1), 'l'); }
+    gRect(g, 5, 9, 12, 10, 'd'); gRect(g, 4, 5, 5, 10, 'd');                                               // 의자
+    gLine(g, 16, 9, 14, 6, 'K'); gLine(g, 13, 7, 15, 5, 'K');                                              // 운전대
+    gRect(g, 8, 12, 17, 18, 'n');
+    gRing(g, 9, 16.5, 7.8, 9, 'n'); gRect(g, 0, 17, 18, 25, '.');
+    gRect(g, 15, 17, 30, 18, 'N');
+    rideTire(g, 9, 17, 6.6, 3.4, f, 'K', 'y', 'O'); rideTire(g, 28, 20, 3.6, 1.8, f, 'K', 'y', 'O');
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + f * Math.PI / 16; gPix(g, 9 + Math.cos(a) * 6.4, 17 + Math.sin(a) * 6.4, 'G'); }
+    return g;
+  }
+  // 네 다리 (말) — 장면마다 발끝이 앞뒤로 오감 (f -1: 서 있음)
+  function artHorse(f) {
+    const g = gblank(36, 28), dy = f === 1 || f === 3 ? -1 : 0;
+    const L = f < 0 ? [[9, 9], [11, 12], [21, 21], [23, 24]] : [[[9, 6], [11, 14], [21, 25], [23, 20]], [[9, 8], [11, 12], [21, 23], [23, 22]], [[9, 12], [11, 8], [21, 19], [23, 27]], [[9, 10], [11, 10], [21, 21], [23, 24]]][f];
+    L.forEach(([x0, x1], i) => { const c = i % 2 ? 'B' : 'd', yb = f >= 0 && (f + i) % 2 ? 24 : 25; gLine(g, x0, 18 + dy, x1, yb, c, 2); gRect(g, x1, yb, x1 + 1, yb + 1, 'K'); });
+    gEllipse(g, 16, 15.5 + dy, 9.5, 4.3, 'B');
+    gLine(g, 22, 14 + dy, 27, 6 + dy, 'B', 4); gLine(g, 21, 13 + dy, 26, 5 + dy, 'B', 4);
+    gRect(g, 26, 4 + dy, 31, 7 + dy, 'B'); gRect(g, 30, 5 + dy, 33, 8 + dy, 'c'); gPix(g, 33, 6 + dy, 'd');   // 머리 · 주둥이
+    gPix(g, 27, 2 + dy, 'B'); gPix(g, 27, 3 + dy, 'B'); gPix(g, 29, 5 + dy, 'k'); gRect(g, 28, 4 + dy, 28, 7 + dy, 'w');
+    gLine(g, 25, 3 + dy, 19, 11 + dy, 'd', 2); gPix(g, 26, 3 + dy, 'd');                                         // 갈기
+    const t = f < 0 ? 0 : f % 2;
+    gLine(g, 7, 13 + dy, 3 - t, 16 + dy, 'd', 2); gLine(g, 3 - t, 16 + dy, 2 - t, 21 - t * 2 + dy, 'd', 2);     // 꼬리
+    gRect(g, 11, 11 + dy, 19, 14 + dy, 'R'); gRect(g, 11, 14 + dy, 19, 14 + dy, 'y');                            // 안장 천
+    gRect(g, 12, 10 + dy, 18, 11 + dy, 'd');
+    gLine(g, 20, 11 + dy, 28, 8 + dy, 'D');                                                                    // 고삐
+    return g;
+  }
+  function artOstrich(f) {
+    const g = gblank(30, 34), dy = f === 1 || f === 3 ? -1 : 0;
+    const L = f < 0 ? [[11, 13, 10], [15, 17, 15]] : [[[11, 7, 4], [15, 20, 20]], [[11, 11, 9], [15, 16, 17]], [[11, 16, 16], [15, 12, 8]], [[11, 14, 14], [15, 13, 12]]][f];
+    L.forEach(([x0, kx, x1], i) => { const c = i ? 's' : 'S', yb = f >= 0 && (f + i) % 2 ? 30 : 31; gLine(g, x0, 21 + dy, kx, 26, c, 2); gLine(g, kx, 26, x1, yb, c, 2); gRect(g, x1, yb, x1 + 3, yb + 1, c); });
+    gEllipse(g, 12, 17 + dy, 8.5, 5.4, 'K');
+    gEllipse(g, 3.5, 14.5 + dy, 2.8, 3.4, 'w'); gRect(g, 5, 13 + dy, 5, 17 + dy, 'l');                           // 꼬리깃
+    gEllipse(g, 11, 18.5 + dy, 5, 2.6, 'G'); gRect(g, 6, 20 + dy, 11, 20 + dy, 'w');                           // 날개
+    gLine(g, 19, 16 + dy, 22, 10 + dy, 's', 2); gLine(g, 22, 10 + dy, 21, 4 + dy, 's', 2);                      // 긴 목
+    gRect(g, 18, 15 + dy, 20, 17 + dy, 'l');
+    gEllipse(g, 22.5, 3.5 + dy, 2.4, 1.8, 's'); gRect(g, 25, 4 + dy, 27, 4 + dy, 'O'); gPix(g, 25, 3 + dy, 'O'); gPix(g, 23, 3 + dy, 'k'); gPix(g, 21, 1 + dy, 'K'); gPix(g, 22, 1 + dy, 'K');
+    gRect(g, 8, 11 + dy, 15, 12 + dy, 'u'); gRect(g, 8, 13 + dy, 15, 13 + dy, 'y');                              // 안장
+    return g;
+  }
+  function artCarpet(f) {
+    const g = gblank(32, 16);
+    for (let x = 3; x <= 28; x++) {
+      const y = 5 + Math.round(1.2 * Math.sin(x * 0.42 - f * Math.PI / 2));
+      gPix(g, x, y, 'y'); gPix(g, x, y + 1, x % 6 < 3 ? 'v' : 'R'); gPix(g, x, y + 2, x % 6 < 3 ? 'v' : 'R'); gPix(g, x, y + 3, 'O');
+      if (x === 3 || x === 28) { gPix(g, x + (x < 9 ? -1 : 1), y + 2, 'y'); gPix(g, x + (x < 9 ? -2 : 2), y + 3 + (f % 2), 'y'); }
+    }
+    return g;
+  }
+  // ===== 댓글: 맵 곳곳에 탈 수 있는 걸 10개 정도 두고 탈 수 있게 (예를 들면 자전거) =====
+  //   바깥 세계(숲 · 화산 지대) 곳곳에 탈것 10개가 한 대씩 서로 떨어져 서 있음 — 자전거는 처음 자리 바로 옆
+  //     (게임마다 다른 자리 · 처음 자리 · 용궁 입구 · 설원 입구 · 눈사람 · 용암 웅덩이는 피함)
+  //   타기 · 내리기: 탈것 가까이 가면 화면에 '타기' 버튼이 나타남 (PC는 R) · 타고 있는 동안은 '내리기' 버튼 → 내린 자리에 그대로 서 있어서 다시 탈 수 있음
+  //   타고 있는 동안 걷는 속도가 탈것마다 1.2 ~ 2배 (이동 속도 능력 · 장비 · 음식과 곱해짐) · 공격 · 스킬 · 대쉬 · 줍기는 걸어 다닐 때와 똑같음
+  //   용암 동굴 · 용궁 · 설원에 들어가면 입구에 세워 두고 걸어 들어감 (나오면 그 자리에 있음) · 쓰러지면 쓰러진 자리에 남음
+  //   다음 스테이지(새 세계)로 가면 자리가 새로 정해짐 · 탄 채로 포탈에 들어가면 타고 있던 것은 그대로 타고 감
+  const RIDE = { near: 46, hop: 0.16, btnR: 28, gap: 14, first: [-2.1, 1.5] };
+  //   seat: 앉는 자리 (그림 왼쪽부터 몇 칸째) · lift: 몸이 올라가는 높이 (픽셀아트 칸) · cover: 탈것이 다리 앞을 가림 · bob: 내디딜 때 몸도 같이 들썩임
+  const RIDE_DEFS = [
+    { id: 'bicycle',    name: '자전거',        art: artBicycle,    spd: 1.5, seat: 9,  lift: 9,  cover: true,  fps: 14 },
+    { id: 'kickboard',  name: '킥보드',        art: artKickboard,  spd: 1.4, seat: 8,  lift: 4,  cover: false, fps: 14 },
+    { id: 'skateboard', name: '스케이트보드',  art: artSkateboard, spd: 1.4, seat: 10, lift: 4,  cover: false, fps: 14 },
+    { id: 'scooter',    name: '스쿠터',        art: artScooter,    spd: 1.6, seat: 8,  lift: 9,  cover: true,  fps: 16 },
+    { id: 'motorbike',  name: '오토바이',      art: artMotorbike,  spd: 2,   seat: 10, lift: 9,  cover: true,  fps: 20 },
+    { id: 'car',        name: '자동차',        art: artCar,        spd: 1.9, seat: 18, lift: 6,  cover: true,  fps: 20 },
+    { id: 'tractor',    name: '트랙터',        art: artTractor,    spd: 1.2, seat: 9,  lift: 12, cover: true,  fps: 8 },
+    { id: 'horse',      name: '말',            art: artHorse,      spd: 1.8, seat: 15, lift: 14, cover: true,  fps: 11, bob: true },
+    { id: 'ostrich',    name: '타조',          art: artOstrich,    spd: 1.7, seat: 11, lift: 18, cover: true,  fps: 12, bob: true },
+    { id: 'carpet',     name: '마법 양탄자',   art: artCarpet,     spd: 1.6, seat: 15, lift: 10, cover: false, fps: 7, fly: true }
+  ];
+  const rides = [];   // 세워 둔 것 + 타고 있는 것
+  function rideMul() { return riding.cur ? riding.cur.def.spd : 1; }
+  // 세계에 탈것 10개 놓기 (타고 있는 것은 그대로 · 게임의 Math.random은 쓰지 않음)
+  function placeRides() {
+    const R = mulberry((Date.now() ^ 0x0b1c7c1e) >>> 0), T = TILE, cur = riding.cur;
+    const lavaNear = (tx, ty) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (lavaSet.has((ty + dy) * TILES + tx + dx)) return true; return false; };
+    const far = (x, y, list, d) => list.every(p => Math.hypot(x - p.x, y - p.y) >= d * T);
+    rides.length = 0;
+    if (cur) rides.push(cur);
+    for (const def of RIDE_DEFS) {
+      if (cur && cur.def === def) continue;
+      let x = SPAWN.x + RIDE.first[0] * T, y = SPAWN.y + RIDE.first[1] * T;
+      if (def !== RIDE_DEFS[0]) for (let n = 0; ; n++) {
+        const relax = Math.floor(n / 400), tx = 3 + Math.floor(R() * (TILES - 6)), ty = 3 + Math.floor(R() * (TILES - 6));   // 자리가 안 나면 조금씩 가까이도 허용
+        x = (tx + 0.5) * T; y = (ty + 0.5) * T;
+        if (relax < 20 && (lavaNear(tx, ty) || !far(x, y, [SPAWN], 7) || !far(x, y, [palace.gate, snow.gate], 4) || !far(x, y, snow.men.filter(s => !s.got), 3))) continue;
+        if (far(x, y, rides.filter(r => r !== cur), RIDE.gap - relax)) break;
+      }
+      rides.push({ ride: true, def, x, y, r: player.r, face: R() < 0.5 ? -1 : 1, ph: R() * 6 });
+    }
+  }
+  placeRides();
+  // 지금 탈 수 있는 탈것 (손이 닿는 거리에서 가장 가까운 것 · 없으면 null)
+  function nearRide() {
+    if (riding.cur || walled()) return null;
+    let best = null, bd = RIDE.near + player.r;
+    for (const r of rides) { const d = Math.hypot(r.x - player.x, r.y - player.y); if (d < bd) { bd = d; best = r; } }
+    return best;
+  }
+  function toggleRide() {
+    if (trans.active || pick.open || menu.open || gacha.open) return;
+    if (riding.cur) { getOffRide(); return; }
+    const r = nearRide();
+    if (!r) return;
+    Object.assign(riding, { cur: r, t: 0, hopT: RIDE.hop, hx: r.x - player.x, hy: r.y - player.y });
+    recalcStats();
+    floats.push({ x: r.x, y: r.y - player.r - 12 - r.def.lift * PX, t: 0, text: r.def.name + ' 탔다! 속도 ' + r.def.spd + '배', color: '150,235,255' });
+  }
+  // 내림 — 그 자리(캐릭터 바로 뒤)에 세워 둠 · at: 다른 자리에 세울 때 (동굴 · 용궁 · 설원 입구)
+  function getOffRide(at) {
+    const r = riding.cur, p = at || player;
+    if (!r) return;
+    riding.cur = null; riding.hopT = 0;
+    r.x = p.x; r.y = Math.max(r.r, p.y - 10);
+    recalcStats();
+  }
+  // 1프레임마다: 올라타는 동안 탈것 쪽으로 미끄러짐 · 바퀴와 다리 움직임 · 보는 쪽 / 세워 둔 것은 막힌 용암에 묻히지 않게 밀어냄
+  function updateRides(dt) {
+    const c = riding.cur;
+    if (c) {
+      if (riding.hopT > 0) {
+        const st = Math.min(dt, riding.hopT);
+        player.x += riding.hx * st / RIDE.hop; player.y += riding.hy * st / RIDE.hop;
+        riding.hopT = Math.max(0, riding.hopT - dt);
+      }
+      if (player.moving || dash.t > 0) {
+        riding.t += dt * c.def.fps * (dash.t > 0 ? 1.6 : 1);
+        if (Math.abs(player.dirX) > 0.2) c.face = player.dirX < 0 ? -1 : 1;
+      }
+    }
+    if (lavaBlock.size && !walled()) for (const r of rides) if (r !== c) lavaPush(r, r.r);
+  }
+
+  // ----- 그리기 -----
+  // 바깥쪽만 두르는 외곽선 (바퀴살 · 자전거 뼈대 사이로 뒤가 보이게)
+  function outlineOuterG(g) {
+    const w = gW(g), h = gH(g), out = gclone(g), seen = new Set(), q = [[-1, -1]];
+    while (q.length) {
+      const [x, y] = q.pop(), k = (y + 1) * (w + 2) + x + 1;
+      if (x < -1 || y < -1 || x > w || y > h || seen.has(k) || isOn(g, x, y)) continue;
+      seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+      if (seen.has((y + 1) * (w + 2) + x + 1) && (isOn(g, x - 1, y) || isOn(g, x + 1, y) || isOn(g, x, y - 1) || isOn(g, x, y + 1))) out[y][x] = 'k';
+    return out;
+  }
+  // 그림 5장: [0] 서 있음 · [1 ~ 4] 움직임 (처음 보일 때 한 번만 구움)
+  function rideFrames(d) { return d.cvs || (d.cvs = [-1, 0, 1, 2, 3].map(f => bakeG(outlineOuterG(shadeG(d.art(f)))))); }
+  function rideFrame(r) {
+    const cv = rideFrames(r.def), on = r === riding.cur && (player.moving || dash.t > 0);
+    if (r.def.fly) return cv[1 + Math.floor(performance.now() / 1000 * (on ? 11 : 5) + r.ph) % 4];   // 양탄자는 늘 물결침
+    return on ? cv[1 + Math.floor(riding.t) % 4] : cv[0];
+  }
+  const rideFly = r => r.def.fly ? Math.round(Math.sin(performance.now() / 420 + r.ph) * 3) : 0;
+  // (x, feet) = 앉는 자리 바로 아래 바닥
+  function drawRideCv(r, x, feet) {
+    const cv = rideFrame(r), w = cv.width * PX, h = cv.height * PX, s = (r.def.seat + 0.5) * PX;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(feet) + rideFly(r));
+    if (r.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(cv, -Math.round(s), -h, w, h);
+    ctx.restore();
+  }
+  // 그림 가운데가 앉는 자리에서 옆으로 얼마나 떨어져 있는지 (그림자 · 이름표)
+  function rideMid(r) { return (rideFrames(r.def)[0].width / 2 - r.def.seat - 0.5) * PX * r.face; }
+  function rideShadow(r, sx, sy) { shadowAt(sx + rideMid(r), sy + 11, rideFrames(r.def)[0].width * PX * 0.42, 7, 0.24); }
+  // 세워 둔 탈것 + 이름표 (탈 수 있는 거리면 노란 이름표)
+  function drawRide(r) {
+    const sx = r.x - cam.x, sy = r.y - cam.y, feet = sy + 12;
+    drawRideCv(r, sx, feet);
+    const near = nearRide() === r, tx = Math.round(sx + rideMid(r)), ty = Math.round(feet - rideFrames(r.def)[0].height * PX - 9);
+    ctx.font = 'bold 12px system-ui, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(r.def.name, tx, ty);
+    ctx.fillStyle = near ? '#ffe14a' : '#d8f4ff'; ctx.fillText(r.def.name, tx, ty);
+  }
+  // 타고 있을 때 몸이 올라간 높이 (px) — 올라타는 동안은 폴짝
+  function rideLift() {
+    const c = riding.cur;
+    if (!c) return 0;
+    const k = 1 - riding.hopT / RIDE.hop, step = c.def.bob && (player.moving || dash.t > 0) && Math.floor(riding.t) % 2 ? PX : 0;
+    return Math.round(c.def.lift * PX * k + Math.sin(k * Math.PI) * 12) + (k >= 1 ? step - rideFly(c) : 0);
+  }
+  // 타고 있는 탈것 (올라타는 동안은 원래 서 있던 자리에)
+  function drawRidden(sx, ground) {
+    const k = riding.hopT / RIDE.hop;
+    drawRideCv(riding.cur, sx + riding.hx * k, ground + riding.hy * k);
+  }
+  // 탈것 위에서 쏜 탄: 처음에만 총구 높이에서 보이고 곧 원래 높이로 (그림만 — 맞는 자리 · 거리는 그대로)
+  function rideShotUp(b) {
+    if (b.up === undefined) { b.up = b.to ? 0 : rideLift(); b.upL = b.life; }
+    return b.up ? b.up * Math.max(0, 1 - (b.upL - b.life) / 0.2) : 0;
+  }
+  // ----- 타기 · 내리기 버튼 (대쉬 버튼 위 · 가까이 탈것이 있거나 타고 있을 때만) -----
+  function rideBtnPos() { const p = dashBtnPos(); return { x: p.x, y: p.y - 78 }; }
+  function onRideBtn(x, y) { if (!riding.cur && !nearRide()) return false; const p = rideBtnPos(); return Math.hypot(x - p.x, y - p.y) <= RIDE.btnR + 8; }
+  function drawRideBtn() {
+    if (pick.open || menu.open || gacha.open) return;
+    const r = riding.cur || nearRide();
+    if (!r) return;
+    const on = !!riding.cur, p = rideBtnPos(), R = RIDE.btnR, text = on ? '내리기' : '타기';
+    if (!on) { ctx.fillStyle = `rgba(255,225,74,${0.3 + 0.2 * Math.sin(performance.now() / 180)})`; ctx.beginPath(); ctx.arc(p.x, p.y, R + 7, 0, Math.PI * 2); ctx.fill(); }
+    roundBtnBase(p.x, p.y, R, 0, on ? 'rgba(25,70,80,0.65)' : 'rgba(120,85,10,0.7)');
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.fillStyle = on ? btnGrad('rideOff', R, 'rgba(130,220,225,0.6)', 'rgba(40,130,145,0.5)') : btnGrad('ride', R, 'rgba(255,225,110,0.85)', 'rgba(225,150,30,0.8)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    btnShine(R);
+    ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(text, p.x, p.y - 4);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(text, p.x, p.y - 4);
+    ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
+    ctx.strokeText('R', p.x, p.y + 12); ctx.fillText('R', p.x, p.y + 12);
+  }
+
   // ===== 그리기 =====
   function cullOut(sx, sy, m) { return sx < -m || sy < -m || sx > W + m || sy > H + m; }
   // 동굴 바닥 위: 최심부 별빛 문양 · 금 간 벽
@@ -8152,6 +8466,8 @@
     if (isBagKey && !e.repeat) { openMenu('equip'); e.preventDefault(); return; }
     if (isDexKey && !e.repeat) { openMenu('dex'); e.preventDefault(); return; }
     if (isItemKey && !e.repeat) { openMenu('bag'); e.preventDefault(); return; }   // 댓글: 소지품
+    const isRideKey = !e.ctrlKey && !e.metaKey && (e.code === 'KeyR' || e.key === 'r' || e.key === 'R' || e.key === 'ㄱ');   // 댓글: 탈것 타기 · 내리기 (Ctrl+R 새로고침은 그대로)
+    if (isRideKey) { if (!e.repeat) toggleRide(); e.preventDefault(); return; }
     if (isThrowKey) { if (!e.repeat) throwBomb(); e.preventDefault(); return; }   // 댓글: 던지기
     if (isSkillKey) { if (!e.repeat) useSkill(); e.preventDefault(); return; }
     const isNukeKey = e.code === 'KeyX' || e.key === 'x' || e.key === 'X' || e.key === 'ㅌ';   // 댓글: 세상 파괴탄
@@ -8259,6 +8575,11 @@
       e.preventDefault();
       return;
     }
+    if (onRideBtn(e.clientX, e.clientY)) {   // 댓글: 탈것 타기 · 내리기 버튼
+      toggleRide();
+      e.preventDefault();
+      return;
+    }
     if (onDashBtn(e.clientX, e.clientY)) {
       tryDash();
       e.preventDefault();
@@ -8352,6 +8673,8 @@
       dashGhosts[i].t += dt;
       if (dashGhosts[i].t > 0.25) dashGhosts.splice(i, 1);
     }
+
+    updateRides(dt);   // 댓글: 탈것 (올라타기 · 바퀴와 다리 움직임)
 
     // 맞았을 때 밀려남 / 무적 시간
     player.x += player.kbx * dt; player.y += player.kby * dt;
@@ -8902,7 +9225,7 @@
     const sp = curPlayerSprite();
     if (player.hurt > 0.2) return sp.hit;   // 피격: 흰색 번쩍임
     if (dash.t > 0) return sp.move[1];
-    if (player.moving) return sp.move[Math.floor(player.walkTime / 1.6) % 4];
+    if (player.moving && !riding.cur) return sp.move[Math.floor(player.walkTime / 1.6) % 4];   // 댓글: 탈것을 타면 걷지 않음
     return sp.idle[Math.floor(performance.now() / 450) % 2];
   }
   const GUN_GRIP = { shot: [2, 4], spread: [2, 4], laser: [2, 4], wave: [3, 2], water: [2, 4], bow: [6, 4], lsword: [1, 2], laxe: [1, 2], lbow: [6, 4], nebula: [1, 2], santagun: [2, 4], scythe: [2, 1] };   // 댓글: 큰 낫   // 댓글: 산타의 총   // 댓글: 쌍월의 성운검
@@ -8920,7 +9243,8 @@
   }
   function drawPlayer() {
     if (player.invuln > 0 && Math.floor(player.invuln * 14) % 2 === 1) ctx.globalAlpha = 0.45;
-    const sx = Math.round(player.x - cam.x), sy = Math.round(player.y - cam.y), feet = sy + Math.round(player.r * 0.75);
+    const lift = rideLift();   // 댓글: 탈것 위로 올라간 높이 (안 타면 0)
+    const sx = Math.round(player.x - cam.x), sy = Math.round(player.y - cam.y) - lift, feet = sy + Math.round(player.r * 0.75);
     // 대쉬 무적 중: 몸 주위 하늘색 빛
     if (dash.inv > 0) {
       ctx.fillStyle = `rgba(140,225,255,${0.3 + 0.15 * Math.sin(performance.now() / 40)})`;
@@ -8947,8 +9271,10 @@
       ctx.beginPath(); ctx.arc(sx, sy - 6, player.r + 8, 0, Math.PI * 2); ctx.fill();
     }
     const q = aimQuarter(), flip = q === 2 || (q !== 0 && aim.x < -0.2);
+    if (riding.cur && !riding.cur.def.cover) drawRidden(sx, feet + lift);   // 댓글: 서서 타는 것 (킥보드 · 스케이트보드 · 양탄자)은 발밑에
     if (q === 3) drawGun(q, sx, feet);   // 위를 보면 총이 몸 뒤
     drawPx(playerFrame(), sx, feet, flip);
+    if (riding.cur && riding.cur.def.cover) drawRidden(sx, feet + lift);   // 댓글: 앉아서 타는 것은 다리 앞에
     if (q !== 3) drawGun(q, sx, feet);
     drawWarmGlow(sx, sy);   // 댓글: 몸이 따뜻함 (따끈따끈한 열매 · 바나나 · 구운 화염의 열매)
     // 댓글: 화염 곤충 독 · 좀비 감염 중: 몸 주위 초록 빛
@@ -8969,14 +9295,14 @@
     }
     // 쏠 때 총구 불꽃
     if (gun.recoil > 0.7) {
-      const mx = Math.round(player.x + aim.x * (player.r + 16) - cam.x), my = Math.round(player.y + aim.y * (player.r + 16) - cam.y);
+      const mx = Math.round(player.x + aim.x * (player.r + 16) - cam.x), my = Math.round(player.y + aim.y * (player.r + 16) - cam.y) - lift;
       ctx.fillStyle = 'rgb(' + equip.weapon.def.color + ')';
       ctx.fillRect(mx - PX * 2, my - PX * 2, PX * 4, PX * 4);
       ctx.fillStyle = '#fff'; ctx.fillRect(mx - PX, my - PX, PX * 2, PX * 2);
     }
-    if (bow.on && equip.weapon.def.kind === 'bow') drawBowCharge(sx, feet);   // 댓글: 용암 활 장전 막대
-    drawPstat(sx, feet);   // 댓글: 묶임 · 휘청거림 · 공격력 감소
-    drawFoodBuffs(sx, feet);   // 댓글: 음식 버프
+    if (bow.on && equip.weapon.def.kind === 'bow') drawBowCharge(sx, feet + lift);   // 댓글: 용암 활 장전 막대
+    drawPstat(sx, feet + lift);   // 댓글: 묶임 · 휘청거림 · 공격력 감소
+    drawFoodBuffs(sx, feet + lift);   // 댓글: 음식 버프
     // 무기 업그레이드 순간 빛나는 고리
     if (weapon.fx > 0) {
       const k = 1 - weapon.fx;
@@ -8992,7 +9318,8 @@
     for (const g of dashGhosts) {
       const k = g.t / 0.25;
       ctx.globalAlpha = 0.4 * (1 - k);
-      drawPx(sp.hit, g.x - cam.x, g.y - cam.y + player.r * 0.75, flip);
+      if (riding.cur) drawRideCv(riding.cur, g.x - cam.x, g.y - cam.y + 12);   // 댓글: 탈것 잔상
+      drawPx(sp.hit, g.x - cam.x, g.y - cam.y + player.r * 0.75 - rideLift(), flip);
     }
     ctx.globalAlpha = 1;
   }
@@ -9182,7 +9509,7 @@
     const wd = equip.weapon.def, f = skill.focusT > 0, now = performance.now();
     ctx.lineCap = 'butt';
     for (const b of laserBeams()) {
-      const x0 = b.x0 - cam.x, y0 = b.y0 - cam.y, x1 = b.x1 - cam.x, y1 = b.y1 - cam.y;
+      const x0 = b.x0 - cam.x, y0 = b.y0 - cam.y - rideLift(), x1 = b.x1 - cam.x, y1 = b.y1 - cam.y;   // 댓글: 탈것 위에서는 총구에서 시작
       for (const [w, c] of [[LASER.width * (f ? 1.9 : 1.3) + Math.sin(now / 30) * 2, `rgba(${wd.color},0.3)`], [LASER.width * (f ? 1 : 0.6), `rgb(${wd.color})`], [3, 'rgba(255,255,255,0.95)']]) {
         ctx.strokeStyle = c; ctx.lineWidth = w;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
@@ -9373,6 +9700,7 @@
       const k = 0.35 + 0.65 * Math.min(1, s.t / SUPPLY.fall);
       shadowAt(sx + 2, sy + 12, 19 * k, 6 * k, 0.26 * k);
     }
+    if (!walled()) for (const r of rides) if (r !== riding.cur && !cullOut(r.x - cam.x, r.y - cam.y, 130)) rideShadow(r, r.x - cam.x, r.y - cam.y);   // 댓글: 세워 둔 탈것
     for (const m of monsters) {
       if (m.hidden) continue;
       const sx = m.x - cam.x, sy = m.y - cam.y, cull = m.r + 60;
@@ -9381,7 +9709,8 @@
     }
     {
       const sx = player.x - cam.x, sy = player.y - cam.y;
-      shadowAt(sx + player.r * 0.15, sy + player.r * 0.7, player.r * 0.95, player.r * 0.45, 0.24);
+      if (riding.cur) rideShadow(riding.cur, sx + riding.hx * riding.hopT / RIDE.hop, sy + riding.hy * riding.hopT / RIDE.hop);   // 댓글: 타고 있는 탈것
+      else shadowAt(sx + player.r * 0.15, sy + player.r * 0.7, player.r * 0.95, player.r * 0.45, 0.24);
     }
     if (!pet.dead) {
       // 강아지 코코 (폴짝 뛰면 그림자가 작아짐) — 쓰러져 있는 동안은 없음
@@ -9440,6 +9769,7 @@
       if (sx < -60 || sy < -60 || sx > W + 60 || sy > H + SUPPLY.high + 120) continue;
       actors.push(s);
     }
+    if (!walled()) for (const r of rides) if (r !== riding.cur && !cullOut(r.x - cam.x, r.y - cam.y, 130)) actors.push(r);   // 댓글: 세워 둔 탈것
     actors.push(player);
     if (!pet.dead) actors.push(pet);   // 쓰러져 있는 동안은 안 보임 (부활하면 다시 나타남)
     actors.sort((a, b) => (a.y + a.r) - (b.y + b.r));
@@ -9447,6 +9777,7 @@
       if (a === player) drawPlayer();
       else if (a === pet) drawPet();
       else if (a.supply) drawSupply(a);
+      else if (a.ride) drawRide(a);   // 댓글: 탈것
       else drawMonsterBody(a);
     }
   }
@@ -11412,7 +11743,7 @@
     ctx.lineCap = 'round';
     for (const b of bullets) {
       const lw = b.w || 4;
-      const sx = b.x - cam.x, sy = b.y - cam.y;
+      const sx = b.x - cam.x, sy = b.y - cam.y - rideShotUp(b);   // 댓글: 탈것 위에서 쏜 탄
       const tx = sx - b.vx * 0.015, ty = sy - b.vy * 0.015;
       if (b.look === 'gift') { drawGiftShot(b, sx, sy); continue; }   // 댓글: 산타의 총 — 선물 상자 탄
       if (b.look === 'water') {
@@ -11696,6 +12027,7 @@
     drawSkillBtn();
     drawNukeBtn();     // 댓글: 세상 파괴 버튼
     drawThrowBtn();    // 댓글: 던지기 버튼 (폭탄꽃 · 소형 화염 폭탄이 있을 때)
+    drawRideBtn();     // 댓글: 탈것 타기 · 내리기 버튼
     drawHud();
     drawFeverBar();    // 댓글: 피버 게이지
     drawSupplyGot();
