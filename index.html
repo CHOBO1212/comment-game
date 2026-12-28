@@ -2200,6 +2200,65 @@
     floats.push({ x: player.x, y: player.y - player.r - 12, t: 0, text: '회피!', color: '140,225,255' });
   }
 
+  // ===== 댓글: 내리찍기 어때요 — 높이 뛰어올랐다가 들고 있는 무기로 바닥을 내리찍어 둘레의 적을 한꺼번에 때림 (PC는 V, 폰은 화면 버튼) =====
+  //   어떤 무기를 들었든 · 처음부터 · 탈것을 탄 채로도 쓸 수 있음
+  //   범위 · 대미지 · 쿨타임은 댓글에 없어서 정한 값 — 내려앉은 자리에서 2.5칸 안의 적 모두에게 전투력 × 1.5 · 5초마다
+  //     (무기 스킬 충격파 3칸 · 전투력 × 2, 대폭발 4칸 · 전투력 × 3보다는 약하게)
+  //   맞은 적은 다른 공격과 같은 규칙으로 밀려남 (나에게서 멀어지는 쪽) · 땅속에 숨었거나 공중에 높이 뜬 적은 맞지 않음
+  //   공중에 떠 있는 동안: 예전처럼 움직이고 대쉬할 수 있음 (막힌 용암 · 바위벽은 그대로 못 넘음) · 무기 공격은 멈춤 (용암 활 장전은 그대로 유지) · 무적은 아님
+  //   대쉬처럼 묶이거나 휘청이는 동안은 못 씀
+  const STOMP = {
+    rise: 0.28, hang: 0.05, fall: 0.12,   // 올라감 · 멈칫 · 내려찍음 (초)
+    high: 84,        // 뛰어오르는 높이 (px · 그림만)
+    R: 2.5,          // 범위 (칸)
+    mul: 1.5,        // 대미지 = 전투력 × mul
+    cd: 5,           // 다시 쓸 수 있을 때까지 (초)
+    pose: 0.16,      // 찍은 자세로 있는 시간 (초 · 그림만)
+    color: '255,215,130', btnR: 28
+  };
+  STOMP.dur = STOMP.rise + STOMP.hang + STOMP.fall;
+  const stomp = { on: false, t: 0, cd: 0, poseT: 0, fx: 0 };
+  function tryStomp() {
+    if (trans.active || pick.open || menu.open || gacha.open) return;
+    if (stomp.on || stomp.cd > 0) return;
+    if (pstat.bind > 0 || pstat.stagger > 0) return;
+    stomp.on = true; stomp.t = 0; stomp.cd = STOMP.cd; stomp.poseT = 0;
+  }
+  function stompStop() { stomp.on = false; stomp.t = 0; stomp.poseT = 0; stomp.fx = 0; }   // 쓰러지거나 다른 곳으로 옮겨지면 그만둠
+  function updateStomp(dt) {
+    stomp.cd = Math.max(0, stomp.cd - dt);
+    stomp.poseT = Math.max(0, stomp.poseT - dt);
+    stomp.fx = Math.max(0, stomp.fx - dt * 4);
+    if (!stomp.on) return;
+    stomp.t += dt;
+    if (stomp.t < STOMP.dur) return;
+    stomp.on = false; stomp.poseT = STOMP.pose; stomp.fx = 1;
+    stompLand();
+  }
+  function stompLand() {
+    const x = player.x, y = player.y, R = STOMP.R * TILE, dmg = effectiveCP() * STOMP.mul;
+    shocks.push({ x, y, t: 0, r: R, color: STOMP.color });
+    cfx.push({ kind: 'slam', x, y, R: R * 0.9, t: 0, T: 0.4, color: STOMP.color });
+    cfx.push({ kind: 'gcrack', x, y, R: R * 0.8, t: 0, T: 0.9 });
+    floats.push({ x, y: y - player.r - 40, t: 0, text: '내리찍기!', color: '255,230,140' });
+    for (const m of monsters.slice()) {
+      const dx = m.x - x, dy = m.y - y;
+      if (m.hidden || m.air || Math.hypot(dx, dy) > R + m.r) continue;
+      damageMonster(m, dmg, dx, dy);
+    }
+    crackHitArea(x, y, R);   // 동굴의 금 간 벽도 다른 공격처럼 금이 감
+  }
+  // 몸이 떠 있는 높이 (px)
+  function stompLift() {
+    if (!stomp.on) return 0;
+    const t = stomp.t;
+    if (t < STOMP.rise) return Math.round(STOMP.high * Math.sin(t / STOMP.rise * Math.PI / 2));
+    const k = Math.min(1, Math.max(0, (t - STOMP.rise - STOMP.hang) / STOMP.fall));
+    return Math.round(STOMP.high * (1 - k * k));
+  }
+  function stompPose() { return stomp.on || stomp.poseT > 0; }
+  function stompDown() { return stomp.on ? Math.min(1, Math.max(0, (stomp.t - STOMP.rise - STOMP.hang) / STOMP.fall)) : 1; }   // 0: 치켜듦 → 1: 내려찍음
+
   // ===== 총 =====
   const gun = { cooldown: 0, rate: 0.18, bulletSpeed: 720, bulletLife: 0.75, recoil: 0 };
   const bullets = [];
@@ -2440,6 +2499,7 @@
   // 체력 0 → 쓰러지고 처음 자리에서 다시 시작 (예전 그대로 · 댓글: 화상으로 쓰러져도 같음)
   function playerDown() {
     getOffRide();   // 댓글: 탈것은 쓰러진 자리에 남음
+    stompStop();   // 댓글: 내리찍기도 그만둠
     poofs.push({ x: player.x, y: player.y, t: 0 });
     corpses.push({ sp: curPlayerSprite(), x: player.x, y: player.y, r: player.r, flip: false, t: 0 });
     player.hp = player.maxHp;
@@ -3288,7 +3348,8 @@
     portal = null; warn.t = 0; warn.boss = null; aim.target = null;
     cave.gate = null; cave.gateT = 0; swarms.length = 0; slashes.length = 0;   // 댓글: 새 세계 벽에는 동굴 입구가 다시 확률로 뚫림 (동굴 안은 그대로)
     player.x = SPAWN.x; player.y = SPAWN.y; player.kbx = player.kby = 0; player.invuln = 1.5;
-    dash.t = 0; dashGhosts.length = 0;
+    dash.t = 0; dashGhosts.length = 0; stompStop();
+    abombs.length = 0;   // 댓글: 핵폭탄 (쿨타임은 그대로 이어짐)
     rebuildFloorTiles(); spawner.t = 1;   // 새 스테이지 바닥 기준으로 바로 출현
     riding.hopT = 0; placeRides();   // 댓글: 새 세계 곳곳에 탈것을 다시 놓음 (타고 있던 것은 그대로)
     const th = stageTheme();
@@ -3856,6 +3917,85 @@
   }
 
 
+  // ===== 댓글: 핵폭탄 날리기 ㄱㄱ — 핵미사일을 하늘로 쏘아 올려 적에게 떨어뜨림 → 버섯구름 (PC는 H, 폰은 화면 버튼) =====
+  //   떨어지는 곳: 조준 중인 적 → 없으면 화면 안의 가장 가까운 적 → 없으면 바라보는 쪽 3.5칸 앞 (쏘는 순간 자리로 고정)
+  //   범위 · 대미지 · 쿨타임은 댓글에 없어서 정한 값 — 떨어진 자리에서 6칸 안의 적 모두에게 전투력 × 10 · 60초마다
+  //     (한 게임에 한 발로 모두 쓰러뜨리는 '세상 파괴탄'보다는 약하고, 여러 번 쓸 수 있음 · 서로 따로 셈)
+  //   처음부터 · 어떤 무기를 들었든 · 용암 동굴 · 용궁 · 설원 안에서도 쓸 수 있음 · 나와 코코는 다치지 않음 (던진 폭탄과 같음)
+  //   충격파가 지나가는 순간 한 번씩 맞음 · 땅속에 숨었거나 공중에 높이 뜬 적은 맞지 않음 · 세상은 부서지지 않음 (그을린 자국은 곧 사라짐)
+  const ABOMB = {
+    up: 0.7, wait: 0.1, down: 0.55,   // 솟아오름 · 하늘에서 돌아섬 · 떨어짐 (초)
+    aimR: 3.5,       // 적이 없을 때 앞으로 이만큼 (칸)
+    R: 6,            // 폭발 범위 (칸)
+    mul: 10,         // 대미지 = 전투력 × mul
+    cd: 60,          // 다시 쓸 수 있을 때까지 (초)
+    wave: 0.4,       // 충격파가 범위 끝까지 퍼지는 시간 (초)
+    cloud: 3.8,      // 버섯구름이 떠 있는 시간 (초 · 그림만)
+    front: 30,       // 떨어진 자리보다 이만큼 아래(앞)에 있으면 구름보다 앞에 그림 (px)
+    shake: 14,       // 화면 흔들림 (px)
+    color: '255,214,60', btnR: 28
+  };
+  ABOMB.boom = ABOMB.up + ABOMB.wait + ABOMB.down;
+  const abombs = [];                    // { x0, y0: 쏜 자리 · x, y: 떨어질 자리 · t · hit: 이미 맞은 적 (터지기 전 null) · see: 구름 진하기 }
+  const abomb = { cd: 0, fx: 0 };
+  function fireAbomb() {
+    if (trans.active || pick.open || menu.open || gacha.open || abomb.cd > 0) return;
+    const m = aim.target && !aim.target.dead && !aim.target.hidden && !aim.target.air ? aim.target : findTarget(Infinity, null);
+    let x, y;
+    if (m) { x = m.x; y = m.y; }
+    else {
+      let d = ABOMB.aimR * TILE;
+      if (walled()) d = Math.min(d, Math.max(0, caveRay(player.x, player.y, Math.atan2(player.dirY, player.dirX), d) - 8));   // 벽 너머로는 안 떨어짐
+      x = player.x + player.dirX * d; y = player.y + player.dirY * d;
+    }
+    x = Math.max(10, Math.min(WORLD.w - 10, x)); y = Math.max(10, Math.min(WORLD.h - 10, y));
+    abomb.cd = ABOMB.cd; abomb.fx = 1;
+    abombs.push({ x0: player.x, y0: player.y, x, y, t: 0, hit: null, see: 1 });
+    floats.push({ x: player.x, y: player.y - player.r - 40, t: 0, text: '핵폭탄 발사!', color: '255,225,90' });
+  }
+  function updateAbombs(dt) {
+    abomb.cd = Math.max(0, abomb.cd - dt);
+    abomb.fx = Math.max(0, abomb.fx - dt * 3);
+    for (let i = abombs.length - 1; i >= 0; i--) {
+      const b = abombs[i];
+      b.t += dt;
+      const t = b.t - ABOMB.boom;
+      if (t < 0) continue;
+      const max = ABOMB.R * TILE;
+      if (!b.hit) {
+        b.hit = new Set();
+        floats.push({ x: b.x, y: b.y - 40, t: 0, text: '콰아앙!', color: '255,240,170' });
+        crackHitArea(b.x, b.y, max);   // 동굴의 금 간 벽도 다른 공격처럼 금이 감
+      }
+      if (!b.end) {
+        const R = abombR(t);
+        for (const m of monsters.slice()) {
+          if (b.hit.has(m) || m.dead || m.hidden || m.air) continue;
+          const dx = m.x - b.x, dy = m.y - b.y;
+          if (Math.hypot(dx, dy) > R + m.r) continue;
+          b.hit.add(m);
+          damageMonster(m, effectiveCP() * ABOMB.mul, dx, dy);
+        }
+        if (t >= ABOMB.wave) { b.end = true; b.hit.clear(); }
+      }
+      // 버섯구름이 나를 가리면 구름이 비쳐 보이게
+      const hide = Math.abs(player.x - b.x) < 130 && player.y > b.y - 300 && player.y + player.r < b.y + ABOMB.front;
+      b.see += ((hide ? 0.5 : 1) - b.see) * Math.min(1, dt * 4);
+      if (t >= ABOMB.cloud) abombs.splice(i, 1);
+    }
+  }
+  // 터지고 t초 뒤 충격파 반지름 (px)
+  function abombR(t) { const k = Math.min(1, t / ABOMB.wave); return ABOMB.R * TILE * (1 - (1 - k) * (1 - k)); }
+  // 화면 흔들림 (터질 때 세게 → 1.3초 동안 줄어듦)
+  function abombShake() {
+    for (const b of abombs) {
+      const t = b.t - ABOMB.boom;
+      if (t < 0 || t > 1.3) continue;
+      const A = ABOMB.shake * (1 - t / 1.3) ** 2;
+      cam.x += Math.round(Math.sin(t * 71) * A); cam.y += Math.round(Math.cos(t * 83) * A);
+    }
+  }
+
   // ===== 공격 타입 4종 — 투사체(단발 직선) · 산탄(부채꼴) · 레이저(누르는 동안 관통 빔, 8칸) · 파동(반경 4칸 충격파) =====
   const SHOT = { lat: 7, ang: 0.012 };    // 투사체: 나란히 쏘는 간격(px)과 탄 하나당 벌어지는 각도 → 탄이 늘수록 넓게 퍼짐
   const SPREAD = { fan: 0.34, lat: 5 };   // 산탄: 부채꼴 각도와 탄 사이 간격 → 5칸 거리 1칸 표적에 약 60% 명중
@@ -4374,11 +4514,11 @@
   }
 
   // ----- 바깥 세계 ↔ 용암 동굴 (지역마다 몬스터 · 탄 · 전리품 · 구슬 목록을 따로 보관) -----
-  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs, palWaves, vortexes }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
+  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs, abombs, palWaves, vortexes }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
   function stashArea() { const L = areaLists(), s = { portal }; for (const k in L) s[k] = L[k].splice(0); return s; }
   function loadArea(s) { const L = areaLists(); for (const k in L) { L[k].length = 0; if (s && s[k]) for (const o of s[k]) L[k].push(o); } portal = s ? s.portal : null; }
   function areaReset() {
-    floats.length = 0; dashGhosts.length = 0; dash.t = 0; laser.on = false;
+    floats.length = 0; dashGhosts.length = 0; dash.t = 0; laser.on = false; stompStop();
     aim.target = null; warn.t = 0; warn.boss = null; cave.mine.i = -1; cave.mine.t = 0;
     caveQ.evolve.length = caveQ.summon.length = caveQ.hits.length = caveQ.burns.length = 0;
     player.kbx = player.kby = 0; bow.c = 0; bow.on = false; nuke.shakeX = nuke.shakeY = 0;
@@ -8118,6 +8258,179 @@
     ctx.strokeText('R', p.x, p.y + 12); ctx.fillText('R', p.x, p.y + 12);
   }
 
+  // ===== 댓글: 핵폭탄 그림 — 미사일 · 방사능 표시 · 뭉게구름 조각 (픽셀아트) =====
+  function artMissile(burn) {   // 위를 보는 모습
+    const g = gblank(13, 25);
+    gRect(g, 4, 6, 8, 18, 'l');                                              // 몸통
+    gRect(g, 5, 2, 7, 5, 'R'); gRect(g, 4, 4, 8, 6, 'R'); gPix(g, 6, 1, 'R');   // 빨간 앞코
+    gRect(g, 4, 10, 8, 13, 'y');                                             // 노란 띠
+    gRect(g, 2, 15, 3, 19, 'R'); gRect(g, 9, 15, 10, 19, 'R'); gPix(g, 1, 18, 'R'); gPix(g, 1, 19, 'R'); gPix(g, 11, 18, 'R'); gPix(g, 11, 19, 'R');   // 날개
+    gRect(g, 5, 19, 7, 19, 'G');                                             // 분사구
+    const s = outlineG(shadeG(g));
+    for (const [x, y] of [[4, 10], [5, 10], [7, 10], [8, 10], [5, 11], [7, 11], [6, 12], [6, 13]]) gPix(s, x, y, 'k');   // 방사능 표시 (작아서 세 잎만)
+    if (burn >= 0) { gRect(s, 5, 20, 7, 21 + burn, 'O'); gRect(s, 6, 20, 6, 20 + burn, 'y'); gPix(s, 6, 22 + burn, 'R'); }
+    return s;
+  }
+  const MISSILE_UP = [0, 1].map(i => bakeG(artMissile(i)));
+  const MISSILE_DOWN = [0, 1].map(i => bakeG(artMissile(i).reverse()));
+  // 뭉게구름 조각: 반지름(칸) · 색 단계(0: 하얗게 타오름 → 3: 식은 연기)마다 한 번 구워 둠 (빛은 왼쪽 위)
+  const PUFF_RAMP = [['w', 'w', 'y', 'o', 'O'], ['w', 'y', 'o', 'O', 'R'], ['o', 'O', 'q', 'D', 'd'], ['l', 'g', 'G', 'G', 'K']];
+  function abombPuff(r, c) {
+    return cached('abpuff|' + r + '|' + c, () => {
+      const n = r * 2 + 1, g = gblank(n, n), ramp = PUFF_RAMP[c];
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const dx = (x - r) / (r + 0.35), dy = (y - r) / (r + 0.35), d = dx * dx + dy * dy;
+        if (d > 1) continue;
+        const lit = 0.5 + 0.5 * (-0.5 * dx - 0.72 * dy + 0.45 * Math.sqrt(1 - d)) + ((x + y) % 2 ? 0.04 : -0.04);   // 바둑판 무늬로 살짝 섞음
+        g[y][x] = ramp[lit > 0.88 ? 0 : lit > 0.7 ? 1 : lit > 0.46 ? 2 : lit > 0.24 ? 3 : 4];
+      }
+      return bakeG(g);
+    });
+  }
+  // 방사능 표시 (세 잎)
+  function drawRadSign(x, y, r, rot) {
+    ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      const a = rot + i * Math.PI * 2 / 3;
+      ctx.beginPath(); ctx.arc(x, y, r, a - Math.PI / 6, a + Math.PI / 6); ctx.arc(x, y, r * 0.32, a + Math.PI / 6, a - Math.PI / 6, true); ctx.closePath(); ctx.fill();
+    }
+  }
+  // 바닥: 떨어질 자리 표시 · 그을린 자국과 불빛
+  function drawAbombGround() {
+    for (const b of abombs) {
+      const sx = b.x - cam.x, sy = b.y - cam.y, t = b.t - ABOMB.boom;
+      if (t < 0) {
+        const k = b.t / ABOMB.boom, on = Math.sin(b.t * 22) > 0;
+        teleCircle(sx, sy, ABOMB.R * TILE, k, ABOMB.color);
+        ctx.fillStyle = 'rgba(26,20,36,0.55)'; ctx.beginPath(); ctx.arc(sx, sy, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = on ? '#ffe14a' : '#ff8c1a'; drawRadSign(sx, sy, 28, -Math.PI / 2 + b.t * 1.5);
+        const f = (b.t - ABOMB.up - ABOMB.wait) / ABOMB.down;   // 떨어질수록 그림자가 커짐
+        if (f > 0) shadowAt(sx, sy + 4, 8 + 18 * f, 4 + 8 * f, 0.15 + 0.3 * f);
+        continue;
+      }
+      if (cullOut(sx, sy, 220)) continue;
+      const a = Math.min(1, t / 0.1) * Math.min(1, (ABOMB.cloud - t) / 1);
+      ctx.fillStyle = `rgba(26,18,16,${0.5 * a})`; ctx.beginPath(); ctx.ellipse(sx, sy, 104, 78, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(18,12,12,${0.6 * a})`; ctx.beginPath(); ctx.ellipse(sx, sy, 66, 48, 0, 0, Math.PI * 2); ctx.fill();
+      const ga = Math.max(0, 1 - t / 2.6);
+      if (ga > 0.01) {
+        if (!nukeGlow) makeNukeGlow();
+        ctx.globalAlpha = ga; ctx.drawImage(nukeGlow, Math.round(sx - 200), Math.round(sy - 200)); ctx.globalAlpha = 1;
+      }
+    }
+  }
+  // 버섯구름은 작은 도화지에 1배로 그린 뒤 ×3으로 찍음 (한꺼번에 옅어지게 · 폰에서도 가볍게)
+  const ABC = { w: 120, h: 144, cx: 60, by: 116 };   // by: 땅 높이
+  let abombCv = null, abombKey = '';
+  function drawAbombCloud(b, t) {
+    const sx = b.x - cam.x, sy = b.y - cam.y;
+    if (sx < -190 || sx > W + 190 || sy < -60 || sy > H + 360) return;
+    if (!abombCv) { abombCv = document.createElement('canvas'); abombCv.width = ABC.w; abombCv.height = ABC.h; }
+    // 1초에 24번만 새로 그림 (그 사이는 같은 그림을 다시 찍음 — 폰에서 가볍게)
+    const f = Math.floor(t * 24), key = b.x + '|' + b.y + '|' + f;
+    if (key !== abombKey) { abombKey = key; paintAbombCloud(f / 24); }
+    ctx.globalAlpha = b.see * Math.min(1, (ABOMB.cloud - t) / 1.1);
+    ctx.drawImage(abombCv, Math.round(sx) - ABC.cx * PX, Math.round(sy) - ABC.by * PX, ABC.w * PX, ABC.h * PX);
+    ctx.globalAlpha = 1;
+  }
+  function paintAbombCloud(t) {
+    const g = abombCv.getContext('2d');
+    g.clearRect(0, 0, ABC.w, ABC.h);
+    const ease = k => 1 - (1 - k) ** 3, rise = ease(Math.min(1, t / 1.5)), grow = ease(Math.min(1, t / 0.9));
+    const h = 12 + 60 * rise + 2.2 * t, cr = 9 + 21 * grow + 2.2 * t;   // 갓 높이 · 갓 반지름 (칸)
+    const heat = t < 0.25 ? t / 0.25 : t < 0.8 ? 1 + (t - 0.25) / 0.55 : Math.min(3.9, 2 + (t - 0.8) / 0.9);   // 하얗게(0) → 불(1) → 검붉게(2) → 연기(3)
+    const jit = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    const list = [];   // z: 앞뒤 순서 (큰 것이 앞) — 같은 층에서는 양옆부터 그려 가운데가 앞으로 나옴
+    const puff = (z, x, y, r, c) => list.push({ z, x, y, r: Math.max(1, Math.min(16, Math.round(r))), c: Math.max(0, Math.min(3, Math.floor(c))) });
+    // 땅에 깔리며 퍼지는 먼지
+    const dr = 10 + 34 * ease(Math.min(1, t / 1.1));
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.39996, q = 0.35 + 0.65 * Math.sqrt((i + 0.5) / 34), s = Math.sin(a) * q;
+      puff(s < 0 ? s : 20 + s, Math.cos(a) * q * dr, s * dr * 0.34 - (1 - q) * 6, 4 + 4 * jit(i) + 1.5 * grow, heat + 0.5 * q + 0.5 * jit(i + 50));
+    }
+    // 기둥 (아래는 넓고 가운데는 잘록)
+    for (let i = 0; i <= 10; i++) {
+      const k = i / 10, w = 5 + 5.5 * (1 - k) ** 3 + 2 * k;
+      for (let j = 0; j < 3; j++) { const u = j - 1, n = jit(i * 3 + j); puff(10 - k + (j === 1 ? 0.05 : 0), u * w * 0.62 + (n - 0.5) * 2.5, -h * k - n * 4, w * (0.62 + 0.25 * n), heat - (j === 1 ? 0.5 : 0) + 0.3 * n); }
+    }
+    // 갓: 넓은 고리 (뒤 → 앞) + 봉긋한 꼭대기 · 밑면은 늦게까지 붉음
+    for (let i = 0; i < 20; i++) {
+      const a = (i + 0.5) / 20 * Math.PI * 2, s = Math.sin(a), n = jit(i + 90);
+      puff(s < 0 ? 5 + s : 14 + s, Math.cos(a) * cr * (0.74 + 0.08 * n), -h + s * cr * 0.27 + Math.sin(i * 1.9 + t * 2.2), cr * (0.26 + 0.12 * n), heat - (s > 0 ? 0.35 : 0) + 0.4 * n);
+    }
+    for (const [x, y, r] of [[-0.45, -0.2, 0.36], [0.46, -0.18, 0.36], [0, -0.22, 0.44], [-0.24, -0.44, 0.34], [0.27, -0.42, 0.32], [0.02, -0.56, 0.3]]) puff(12 - y, x * cr, -h + y * cr, r * cr, heat + 0.35 - y * 0.3);
+    list.sort((p, q) => p.z - q.z || Math.abs(q.x) - Math.abs(p.x));
+    for (const p of list) g.drawImage(abombPuff(p.r, p.c), Math.round(ABC.cx + p.x) - p.r, Math.round(ABC.by + p.y) - p.r);
+  }
+  // 캐릭터 · 적 위: 날아가는 미사일과 연기 꼬리 · 충격파 고리 (버섯구름은 drawActors에서 앞뒤 순서대로)
+  function drawAbombTop() {
+    for (const b of abombs) {
+      const sx = b.x - cam.x, sy = b.y - cam.y, t = b.t - ABOMB.boom, high = H + 120;
+      if (t < 0) { const n = Math.floor(b.t * 60); if (n < 64) abombPuff(1 + n % 16, n >> 4); }   // 구름 조각을 날아가는 동안 하나씩 미리 구워 둠 (터질 때 멈칫하지 않게)
+      // 솟아오르며 남긴 연기 (쏜 자리에서 하늘로)
+      const ux = b.x0 - cam.x, uy = b.y0 - cam.y - 24, zUp = u => high * (u / ABOMB.up) ** 2;
+      for (let i = 0; i < 26; i++) {
+        const u = i / 26 * ABOMB.up, age = b.t - u;
+        if (age < 0 || age > 1.3) continue;
+        const y = uy - zUp(u);
+        if (cullOut(ux, y, 40)) continue;
+        ctx.globalAlpha = 0.85 * (1 - age / 1.3);
+        drawPxC(abombPuff(Math.min(6, 2 + Math.floor(age * 5)), age < 0.08 ? 1 : 3), ux + Math.sin(i * 2.3) * 5 * (1 + age), y, PX);
+      }
+      ctx.globalAlpha = 1;
+      if (b.t < ABOMB.up) drawPxC(MISSILE_UP[Math.floor(b.t * 20) % 2], ux, uy - zUp(b.t) - 20, PX);
+      else if (t < 0 && b.t > ABOMB.up + ABOMB.wait) {
+        const f = (b.t - ABOMB.up - ABOMB.wait) / ABOMB.down, z = high * (1 - f);
+        for (let i = 1; i <= 5; i++) { ctx.globalAlpha = 0.7 - i * 0.12; drawPxC(abombPuff(6 - i, i < 3 ? 1 : 2), sx + Math.sin(i * 3 + b.t * 30) * 3, sy - z - 60 - i * 20, PX); }
+        ctx.globalAlpha = 1;
+        drawPxC(MISSILE_DOWN[Math.floor(b.t * 20) % 2], sx, sy - z - 30, PX);
+      }
+      if (t < 0) continue;
+      const max = ABOMB.R * TILE;
+      if (t < 0.7 && !cullOut(sx, sy, max + 40)) {   // 충격파 고리 (끝까지 간 뒤 옅어짐)
+        const R = abombR(t) + Math.max(0, t - ABOMB.wave) * 60, a = Math.min(1, (0.7 - t) / 0.3);
+        for (const [w, c, o] of [[34, '255,150,60', 0.35], [12, '255,225,150', 0.8], [4, '255,255,255', 1]]) { ctx.strokeStyle = `rgba(${c},${o * a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.stroke(); }
+      }
+    }
+  }
+  // 맨 위 (버튼 · 상태창 아래): 터지는 순간 한 번 번쩍임
+  function drawAbombFlash() {
+    for (const b of abombs) {
+      const t = b.t - ABOMB.boom;
+      if (t < 0 || t > 0.45) continue;
+      ctx.fillStyle = `rgba(255,248,225,${0.95 * (1 - t / 0.45) ** 1.5})`; ctx.fillRect(0, 0, W, H);
+    }
+  }
+  // ----- 핵폭탄 버튼 (내리찍기 버튼 바로 위) -----
+  function abombBtnPos() { const p = stompBtnPos(); return { x: p.x, y: p.y - 76 }; }
+  function onAbombBtn(x, y) { const p = abombBtnPos(); return Math.hypot(x - p.x, y - p.y) <= ABOMB.btnR + 7; }
+  function drawAbombBtn() {
+    if (pick.open || menu.open || gacha.open) return;
+    const p = abombBtnPos(), r = ABOMB.btnR, ready = abomb.cd <= 0;
+    const down = abomb.fx > 0.5 ? BTN_DEPTH - 1 : 0, cy = p.y + down;
+    roundBtnBase(p.x, p.y, r, down, ready ? 'rgba(110,80,0,0.75)' : 'rgba(25,30,40,0.6)');
+    ctx.save();
+    ctx.translate(p.x, cy);
+    ctx.fillStyle = ready ? btnGrad('abomb', r, 'rgba(255,232,90,0.92)', 'rgba(235,165,15,0.88)') : btnGrad('abombCd', r, 'rgba(90,100,115,0.5)', 'rgba(50,58,70,0.45)');
+    ctx.strokeStyle = ready ? 'rgba(40,30,10,0.85)' : 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    btnShine(r);
+    ctx.restore();
+    if (!ready) {
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.moveTo(p.x, cy);
+      ctx.arc(p.x, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (abomb.cd / ABOMB.cd));
+      ctx.closePath(); ctx.fill();
+    }
+    const ink = ready ? '#1a1424' : 'rgba(255,255,255,0.6)';
+    ctx.fillStyle = ink; drawRadSign(p.x, cy - 11, 11, -Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fitText('핵폭탄', r * 2 - 10, 13, true);
+    ctx.fillText('핵폭탄', p.x, cy + 8);
+    ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
+    ctx.fillText(ready ? 'H' : Math.ceil(abomb.cd) + '초', p.x, cy + 20);
+  }
+
   // ===== 그리기 =====
   function cullOut(sx, sy, m) { return sx < -m || sy < -m || sx > W + m || sy > H + m; }
   // 동굴 바닥 위: 최심부 별빛 문양 · 금 간 벽
@@ -8476,6 +8789,10 @@
     const isDashKey = e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.key === 'Shift' ||
       e.code === 'KeyK' || e.key === 'k' || e.key === 'K' || e.key === 'ㅏ';
     if (isDashKey) { if (!e.repeat) tryDash(); e.preventDefault(); return; }
+    const isStompKey = !e.ctrlKey && !e.metaKey && (e.code === 'KeyV' || e.key === 'v' || e.key === 'V' || e.key === 'ㅍ');   // 댓글: 내리찍기
+    if (isStompKey) { if (!e.repeat) tryStomp(); e.preventDefault(); return; }
+    const isAbombKey = !e.ctrlKey && !e.metaKey && (e.code === 'KeyH' || e.key === 'h' || e.key === 'H' || e.key === 'ㅗ');   // 댓글: 핵폭탄 날리기
+    if (isAbombKey) { if (!e.repeat) fireAbomb(); e.preventDefault(); return; }
     const k = keyOf(e);
     if (k) { keys[k] = true; e.preventDefault(); }
   }, true);
@@ -8532,6 +8849,15 @@
     const p = dashBtnPos();
     return Math.hypot(x - p.x, y - p.y) <= DASH.btnR + 10;
   }
+  // ===== 댓글: 내리찍기 버튼 (대쉬 버튼 왼쪽 · 아래쪽 피버 게이지와 겹치지 않는 높이) =====
+  function stompBtnPos() {
+    const p = dashBtnPos();
+    return { x: p.x - 73, y: p.y + 20 };
+  }
+  function onStompBtn(x, y) {
+    const p = stompBtnPos();
+    return Math.hypot(x - p.x, y - p.y) <= STOMP.btnR + 7;
+  }
 
   canvas.addEventListener('pointerdown', e => {
     if (pick.open) {
@@ -8582,6 +8908,16 @@
     }
     if (onDashBtn(e.clientX, e.clientY)) {
       tryDash();
+      e.preventDefault();
+      return;
+    }
+    if (onStompBtn(e.clientX, e.clientY)) {   // 댓글: 내리찍기 버튼
+      tryStomp();
+      e.preventDefault();
+      return;
+    }
+    if (onAbombBtn(e.clientX, e.clientY)) {   // 댓글: 핵폭탄 버튼
+      fireAbomb();
       e.preventDefault();
       return;
     }
@@ -8658,7 +8994,7 @@
       }
       dash.t -= dt;
       dash.ghostT -= dt;
-      if (dash.ghostT <= 0) { dash.ghostT = 0.03; dashGhosts.push({ x: player.x, y: player.y, t: 0 }); }
+      if (dash.ghostT <= 0) { dash.ghostT = 0.03; dashGhosts.push({ x: player.x, y: player.y, t: 0, up: stompLift() }); }
     } else if (player.moving) {
       player.x += inp.x * player.speed * dt;
       player.y += inp.y * player.speed * dt;
@@ -8691,13 +9027,15 @@
     player.x = Math.max(player.r, Math.min(WORLD.w - player.r, player.x));
     player.y = Math.max(player.r, Math.min(WORLD.h - player.r, player.y));
 
+    updateStomp(dt);   // 댓글: 내리찍기 (뛰어오름 → 바닥을 찍음)
     // 공격 (무기 공격 타입에 따라 투사체 · 산탄 · 레이저 · 파동)
-    const firing = (keys.fire || fireBtn.pressed) && !(pstat.stagger > 0);   // 댓글: 휘청이는 동안은 공격 못 함
+    const firing = (keys.fire || fireBtn.pressed) && !(pstat.stagger > 0) && !stomp.on;   // 댓글: 휘청이는 동안은 공격 못 함 · 댓글: 내리찍으려고 떠 있는 동안도
+    if (firing) stomp.poseT = 0;
     updateAim(firing);   // 댓글: 자동 타겟팅 (공격하는 동안 가장 가까운 적을 조준)
     gun.cooldown = Math.max(firing ? -1 : 0, gun.cooldown - dt);
     gun.recoil = Math.max(0, gun.recoil - dt * 6);
     laser.on = firing && equip.weapon.def.kind === 'laser';
-    if (equip.weapon.def.kind === 'bow') updateBow(dt, firing);   // 댓글: 용암 활 — 누르는 동안 장전, 떼면 발사
+    if (equip.weapon.def.kind === 'bow') { if (!stomp.on) updateBow(dt, firing); }   // 댓글: 용암 활 — 누르는 동안 장전, 떼면 발사 (댓글: 내리찍는 동안은 장전이 멈춰 있음)
     else for (let n = 0; firing && gun.cooldown <= 0 && n < 4; n++) {
       gun.cooldown += fireRate();
       fireWeapon();
@@ -8708,6 +9046,7 @@
     updateFever(dt);   // 댓글: 피버타임 남은 시간
     updateBuffs(dt);   // 댓글: 음식 버프 · 황금 사과 체력
     updatePBombs(dt);   // 댓글: 던진 폭탄꽃 · 소형 화염 폭탄
+    updateAbombs(dt);   // 댓글: 핵폭탄 (솟아오름 → 떨어짐 → 폭발)
     skill.fx = Math.max(0, skill.fx - dt * 3);
     weapon.fx = Math.max(0, weapon.fx - dt * 1.2);
 
@@ -9073,6 +9412,8 @@
     cam.x = Math.round(player.x - W / 2);
     cam.y = Math.round(player.y - H / 2);
     cam.x += nuke.shakeX; cam.y += nuke.shakeY;   // 댓글: 세상 파괴 — 화면 흔들림
+    if (stomp.fx > 0) cam.y += Math.round(Math.sin(stomp.fx * 25) * 6 * stomp.fx);   // 댓글: 내리찍기 — 바닥을 찍은 순간 살짝 흔들림
+    if (abombs.length) abombShake();   // 댓글: 핵폭탄이 터지면 흔들림
   }
 
   // ===== 입체 그래픽 도우미 (빛은 왼쪽 위에서 비춤) =====
@@ -9224,7 +9565,7 @@
   function playerFrame() {
     const sp = curPlayerSprite();
     if (player.hurt > 0.2) return sp.hit;   // 피격: 흰색 번쩍임
-    if (dash.t > 0) return sp.move[1];
+    if (dash.t > 0 || stomp.on) return sp.move[1];   // 댓글: 내리찍기 — 뛰어오른 자세
     if (player.moving && !riding.cur) return sp.move[Math.floor(player.walkTime / 1.6) % 4];   // 댓글: 탈것을 타면 걷지 않음
     return sp.idle[Math.floor(performance.now() / 450) % 2];
   }
@@ -9243,7 +9584,7 @@
   }
   function drawPlayer() {
     if (player.invuln > 0 && Math.floor(player.invuln * 14) % 2 === 1) ctx.globalAlpha = 0.45;
-    const lift = rideLift();   // 댓글: 탈것 위로 올라간 높이 (안 타면 0)
+    const up = stompLift(), lift = rideLift() + up;   // 댓글: 탈것 위로 올라간 높이 (안 타면 0) · 댓글: 내리찍기로 뛰어오른 높이
     const sx = Math.round(player.x - cam.x), sy = Math.round(player.y - cam.y) - lift, feet = sy + Math.round(player.r * 0.75);
     // 대쉬 무적 중: 몸 주위 하늘색 빛
     if (dash.inv > 0) {
@@ -9270,11 +9611,11 @@
       ctx.fillStyle = `rgba(255,110,40,${0.2 + 0.1 * Math.sin(performance.now() / 50)})`;
       ctx.beginPath(); ctx.arc(sx, sy - 6, player.r + 8, 0, Math.PI * 2); ctx.fill();
     }
-    const q = aimQuarter(), flip = q === 2 || (q !== 0 && aim.x < -0.2);
-    if (riding.cur && !riding.cur.def.cover) drawRidden(sx, feet + lift);   // 댓글: 서서 타는 것 (킥보드 · 스케이트보드 · 양탄자)은 발밑에
+    const q = stompPose() ? (stompDown() > 0 ? 1 : 3) : aimQuarter(), flip = q === 2 || (q !== 0 && aim.x < -0.2);   // 댓글: 내리찍기 — 무기를 위로 들었다가 아래로
+    if (riding.cur && !riding.cur.def.cover) drawRidden(sx, feet + lift - up);   // 댓글: 서서 타는 것 (킥보드 · 스케이트보드 · 양탄자)은 발밑에
     if (q === 3) drawGun(q, sx, feet);   // 위를 보면 총이 몸 뒤
     drawPx(playerFrame(), sx, feet, flip);
-    if (riding.cur && riding.cur.def.cover) drawRidden(sx, feet + lift);   // 댓글: 앉아서 타는 것은 다리 앞에
+    if (riding.cur && riding.cur.def.cover) drawRidden(sx, feet + lift - up);   // 댓글: 앉아서 타는 것은 다리 앞에
     if (q !== 3) drawGun(q, sx, feet);
     drawWarmGlow(sx, sy);   // 댓글: 몸이 따뜻함 (따끈따끈한 열매 · 바나나 · 구운 화염의 열매)
     // 댓글: 화염 곤충 독 · 좀비 감염 중: 몸 주위 초록 빛
@@ -9318,8 +9659,8 @@
     for (const g of dashGhosts) {
       const k = g.t / 0.25;
       ctx.globalAlpha = 0.4 * (1 - k);
-      if (riding.cur) drawRideCv(riding.cur, g.x - cam.x, g.y - cam.y + 12);   // 댓글: 탈것 잔상
-      drawPx(sp.hit, g.x - cam.x, g.y - cam.y + player.r * 0.75 - rideLift(), flip);
+      if (riding.cur) drawRideCv(riding.cur, g.x - cam.x, g.y - cam.y + 12 - g.up);   // 댓글: 탈것 잔상
+      drawPx(sp.hit, g.x - cam.x, g.y - cam.y + player.r * 0.75 - rideLift() - g.up, flip);
     }
     ctx.globalAlpha = 1;
   }
@@ -9710,7 +10051,7 @@
     {
       const sx = player.x - cam.x, sy = player.y - cam.y;
       if (riding.cur) rideShadow(riding.cur, sx + riding.hx * riding.hopT / RIDE.hop, sy + riding.hy * riding.hopT / RIDE.hop);   // 댓글: 타고 있는 탈것
-      else shadowAt(sx + player.r * 0.15, sy + player.r * 0.7, player.r * 0.95, player.r * 0.45, 0.24);
+      else { const k = 1 - 0.35 * stompLift() / STOMP.high; shadowAt(sx + player.r * 0.15, sy + player.r * 0.7, player.r * 0.95 * k, player.r * 0.45 * k, 0.24); }   // 댓글: 내리찍기 — 높이 뜰수록 그림자가 작아짐
     }
     if (!pet.dead) {
       // 강아지 코코 (폴짝 뛰면 그림자가 작아짐) — 쓰러져 있는 동안은 없음
@@ -9771,11 +10112,13 @@
     }
     if (!walled()) for (const r of rides) if (r !== riding.cur && !cullOut(r.x - cam.x, r.y - cam.y, 130)) actors.push(r);   // 댓글: 세워 둔 탈것
     actors.push(player);
+    for (const b of abombs) if (b.t >= ABOMB.boom) actors.push({ cloud: b, y: b.y + ABOMB.front, r: 0 });   // 댓글: 핵폭탄 버섯구름
     if (!pet.dead) actors.push(pet);   // 쓰러져 있는 동안은 안 보임 (부활하면 다시 나타남)
     actors.sort((a, b) => (a.y + a.r) - (b.y + b.r));
     for (const a of actors) {
       if (a === player) drawPlayer();
       else if (a === pet) drawPet();
+      else if (a.cloud) drawAbombCloud(a.cloud, a.cloud.t - ABOMB.boom);   // 댓글: 핵폭탄 버섯구름
       else if (a.supply) drawSupply(a);
       else if (a.ride) drawRide(a);   // 댓글: 탈것
       else drawMonsterBody(a);
@@ -10557,6 +10900,7 @@
     const hy = feet - 9 * PX, s = slashes[slashes.length - 1];
     let a = Math.atan2(aim.y, aim.x) - 0.8;   // 평소: 조준 방향보다 조금 치켜듦
     if (s && s.t < SLASH_T) a = s.a - s.arc / 2 + s.arc * Math.min(1, s.t / SLASH_T * 1.4);
+    if (stompPose()) { a = -2 + 3.2 * stompDown(); if (aim.x < -0.2) a = Math.PI - a; }   // 댓글: 내리찍기
     ctx.save();
     ctx.translate(Math.round(sx + Math.cos(a) * 8), Math.round(hy + Math.sin(a) * 8)); ctx.rotate(a);
     ctx.drawImage(cv, -gx * PX - PX / 2, -gy * PX - PX / 2, cv.width * PX, cv.height * PX);
@@ -10630,6 +10974,24 @@
     ctx.fillStyle = `rgba(${color},0.12)`; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = `rgba(${color},0.3)`; ctx.beginPath(); ctx.arc(x, y, R * Math.min(1, k), 0, Math.PI * 2); ctx.fill();
     ctx.setLineDash([7, 5]); ctx.strokeStyle = `rgba(${color},0.9)`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 댓글: 내리찍기 — 떠 있는 동안 때릴 범위 원 · 찍은 자리에서 사방으로 갈라진 금 (0.9초 동안 옅어짐)
+  function drawStompGround() {
+    if (stomp.on) teleCircle(player.x - cam.x, player.y - cam.y, STOMP.R * TILE, stomp.t / STOMP.dur, STOMP.color);
+    for (const f of cfx) {
+      if (f.kind !== 'gcrack') continue;
+      const sx = f.x - cam.x, sy = f.y - cam.y, k = f.t / f.T, grow = Math.min(1, k * 8);
+      if (cullOut(sx, sy, f.R + 20)) continue;
+      ctx.fillStyle = `rgba(20,14,10,${0.75 * (1 - k)})`;
+      ctx.beginPath(); ctx.ellipse(sx, sy + 8, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 9; i++) {
+        const a0 = i / 9 * Math.PI * 2 + Math.sin(f.x + i * 5.3) * 0.25, L = f.R * (0.65 + 0.35 * Math.abs(Math.sin(f.y + i * 2.7))) * grow;
+        for (let d = 14; d < L; d += PX) {
+          const a = a0 + 0.16 * Math.sin(d * 0.13 + i * 1.9), w = PX * (d < L * 0.35 ? 3 : d < L * 0.7 ? 2 : 1);
+          ctx.fillRect(Math.round((sx + Math.cos(a) * d) / PX) * PX - w / 2, Math.round((sy + 8 + Math.sin(a) * d) / PX) * PX - w / 2, w, w);
+        }
+      }
+    }
   }
   function teleLane(x, y, a, len, hw, k) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -11944,6 +12306,43 @@
     ctx.fillText('Shift / K', p.x, p.y + r + BTN_DEPTH + 9);
   }
 
+  // 댓글: 내리찍기 버튼
+  function drawStompBtn() {
+    if (pick.open || menu.open || gacha.open) return;
+    const p = stompBtnPos(), r = STOMP.btnR, ready = stomp.cd <= 0;
+    const down = stomp.on ? BTN_DEPTH - 1 : 0, cy = p.y + down;
+    roundBtnBase(p.x, p.y, r, down, ready ? 'rgba(110,65,15,0.65)' : 'rgba(25,30,40,0.6)');
+    ctx.save();
+    ctx.translate(p.x, cy);
+    ctx.fillStyle = ready ? btnGrad('stomp', r, 'rgba(255,205,120,0.6)', 'rgba(205,125,40,0.5)') : btnGrad('stompCd', r, 'rgba(90,100,115,0.5)', 'rgba(50,58,70,0.45)');
+    ctx.strokeStyle = ready ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    btnShine(r);
+    ctx.restore();
+    if (!ready) {
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.moveTo(p.x, cy);
+      ctx.arc(p.x, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (stomp.cd / STOMP.cd));
+      ctx.closePath(); ctx.fill();
+    }
+    // 바닥을 찍는 화살표
+    ctx.strokeStyle = ready ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p.x, cy - 21); ctx.lineTo(p.x, cy - 9);
+    ctx.moveTo(p.x - 5, cy - 13); ctx.lineTo(p.x, cy - 8); ctx.lineTo(p.x + 5, cy - 13);
+    ctx.moveTo(p.x - 10, cy - 4); ctx.lineTo(p.x + 10, cy - 4);
+    ctx.stroke();
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fitText('내리찍기', r * 2 - 6, 11, true);
+    ctx.fillStyle = ready ? '#ffffff' : 'rgba(255,255,255,0.6)';
+    ctx.fillText('내리찍기', p.x, cy + 6);
+    ctx.font = 'bold 10px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillText(ready ? 'V' : Math.ceil(stomp.cd) + '초', p.x, cy + 18);
+  }
+
   function drawStick() {
     if (!stick.active) return;
     let dx = stick.x - stick.ox;
@@ -11980,6 +12379,8 @@
     drawSpikes();
     drawCaveNewGround();   // 댓글: 떨어질 자리 · 솟구칠 자리 예고 · 천장의 마그마 괴수 그림자
     drawPalaceGround();    // 댓글: 용왕 소용돌이
+    drawStompGround();     // 댓글: 내리찍기 범위 · 갈라진 바닥
+    drawAbombGround();     // 댓글: 핵폭탄 떨어질 자리 · 그을린 자국
     drawBossTelegraphs();
     drawHitboxes();
     drawShadows();
@@ -12013,6 +12414,7 @@
     drawBolts();
     drawBlades();
     drawNukeFx();      // 댓글: 세상 파괴 — 파편 · 불덩이 · 충격파 · 탄
+    drawAbombTop();    // 댓글: 핵미사일 · 충격파
     drawSmokeVeil();   // 댓글: 화산 거북 연막 안 — 화면이 뿌옇게
     drawPortalArrow();
     drawAreaArrows();  // 댓글: 화면 밖 동굴 입구 · 출구 방향
@@ -12021,9 +12423,12 @@
     drawWarn();
     drawBanner();
     drawNukeFlash();   // 댓글: 세상 파괴 — 번쩍임 · 글자
+    drawAbombFlash();  // 댓글: 핵폭탄 번쩍임
     drawStick();
     drawFireBtn();
     drawDashBtn();
+    drawStompBtn();    // 댓글: 내리찍기 버튼
+    drawAbombBtn();    // 댓글: 핵폭탄 버튼
     drawSkillBtn();
     drawNukeBtn();     // 댓글: 세상 파괴 버튼
     drawThrowBtn();    // 댓글: 던지기 버튼 (폭탄꽃 · 소형 화염 폭탄이 있을 때)
