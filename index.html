@@ -3011,6 +3011,7 @@
   function killPet() {
     pet.dead = true; pet.hp = 0; pet.reviveT = PET.revive;
     pet.target = null; pet.holdT = 0; pet.happy = 0;
+    poop.push = 0;   // 댓글: 똥 싸다가 쓰러지면 그만둠 (부활하고 나서 다시)
     poofs.push({ x: pet.x, y: pet.y, t: 0 });
     corpses.push({ sp: cocoSprite(), x: pet.x, y: pet.y, r: PET.r, flip: pet.dirX < 0, t: 0 });   // 쓰러지는 3프레임
     floats.push({ x: pet.x, y: pet.y - PET.r - 56, t: 0, text: '코코가 쓰러졌다!', color: '255,120,100' });
@@ -3055,6 +3056,7 @@
       pet.target = null;
       poofs.push({ x: pet.x, y: pet.y, t: 0 });
     }
+    if (cocoPoop(dt)) return;   // 댓글: 똥 싸는 동안은 제자리
     // 물어 올 코인 고르기 (바닥에 내려앉은 코인 중 가장 가까운 것)
     const t = pet.target;
     if (t && (!loots.includes(t) || Math.hypot(t.x - player.x, t.y - player.y) > PET.leash + 60)) pet.target = null;
@@ -3105,6 +3107,187 @@
       pet.target = null;
       pet.happy = 0.45;
     }
+  }
+
+  // ===== 댓글: 똥 — 강아지 코코가 따라다니다가 이따금 멈춰 서서 똥을 쌈 · 밟으면 납작해지고 한동안 발자국과 냄새가 남음 =====
+  //   처음은 시작하고 8초 뒤, 그다음부터 30초마다 (물어 올 전리품이 있으면 다 물어 온 뒤에 · 용암 웅덩이 위에서는 참음)
+  //   싸는 1.4초 동안 코코는 제자리에 있음 — 적의 공격은 그동안에도 예전 그대로 막아 줌 · 쓰러지면 싸던 것은 그만둠
+  //   안 밟은 똥은 그 자리에 그대로 남음 (한 지역에 30개까지 · 넘으면 가장 오래된 것부터 사라짐) · 다음 스테이지로 가면 없어짐
+  //   밟아도 체력 · 속도 · 공격력은 그대로 (댓글에 효과가 없어서) · 걷기 · 대쉬 · 내리찍기 착지 · 탈것 바퀴로 밟힘 — 떠다니는 양탄자와 공중에 뜬 동안은 안 밟힘
+  //   용암 동굴 · 용궁 · 설원 안에서도 싸고, 지역마다 따로 남아 있음 · 게임의 Math.random은 쓰지 않음
+  const POOP = {
+    first: 8, every: 30, push: 1.4,   // 처음 · 그다음 간격 · 힘주는 시간 (초)
+    max: 30, flat: 15, print: 6,      // 남는 개수 · 밟힌 자국 · 발자국이 남는 시간 (초)
+    foul: 5, step: 20,                // 밟은 뒤 발에 묻어 있는 시간 (초) · 발자국 간격 (px)
+    rx: 20, ry: 13                    // 밟히는 범위 (px · 발밑 기준)
+  };
+  const poops = [], poopPrints = [];
+  const poop = { cd: POOP.first, push: 0, foul: 0, n: 0, dist: 0, side: 1, lx: player.x, ly: player.y };
+  // 코코가 똥을 싸는 중이면 true (그동안은 따라가기 · 물어 오기를 쉼)
+  function cocoPoop(dt) {
+    if (poop.push > 0) {
+      poop.push -= dt;
+      pet.moving = false; pet.walk = 0; pet.wag += dt * 22;
+      if (poop.push <= 0) dropPoop();
+      return true;
+    }
+    poop.cd = Math.max(0, poop.cd - dt);
+    if (poop.cd > 0 || pet.target || pet.happy > 0) return false;
+    if (walled() ? caveSolidAt(pet.x, pet.y) : stageTheme().lava && inLava(pet.x, pet.y)) return false;
+    poop.push = POOP.push;
+    if (Math.abs(player.x - pet.x) > 4) { pet.dirX = player.x > pet.x ? 1 : -1; pet.dirY = 0; }
+    pet.moving = false; pet.walk = 0;
+    floats.push({ x: pet.x, y: pet.y - PET.r - 46, t: 0, text: '끙…', color: '255,230,190' });
+    return true;
+  }
+  function dropPoop() {
+    const n = poop.n++;
+    // 한자리에 계속 서 있어도 똑같은 점에 겹치지 않게 조금씩 비켜서
+    let x = pet.x + (pet.dirX < 0 ? 22 : -22) + (n * 7 % 5 - 2) * 3, y = pet.y + 9 + (n * 5 % 3 - 1) * 4;
+    if (walled() && caveSolidAt(x, y)) { x = pet.x; y = pet.y + 9; }
+    poops.push({ poop: true, x: Math.max(18, Math.min(WORLD.w - 18, x)), y: Math.max(30, Math.min(WORLD.h - 6, y)), r: 4, t: 0, flat: 0 });
+    if (poops.length > POOP.max) poops.shift();
+    poop.push = 0; poop.cd = POOP.every;
+    pet.happy = 0.45;   // 시원해서 폴짝
+    floats.push({ x: pet.x, y: pet.y - PET.r - 46, t: 0, text: '뿌직!', color: '225,165,95' });
+  }
+  function updatePoop(dt) {
+    for (let i = poops.length - 1; i >= 0; i--) {
+      const p = poops[i];
+      p.t += dt;
+      if (p.flat > 0) p.flat += dt;
+      if (p.flat > POOP.flat || (lavaBlock.size && !walled() && lavaBlock.has(tileIdx(p.x, p.y)))) poops.splice(i, 1);   // 막힌 용암에 덮이면 타 버림
+    }
+    for (let i = poopPrints.length - 1; i >= 0; i--) { poopPrints[i].t += dt; if (poopPrints[i].t > POOP.print) poopPrints.splice(i, 1); }
+    poop.foul = Math.max(0, poop.foul - dt);
+    // 지난 프레임 발 자리 → 지금 발 자리 사이에 똥이 걸치면 밟음 (대쉬로 빠르게 지나가도 건너뛰지 않게)
+    const x = player.x, y = player.y + 12;
+    let lx = poop.lx, ly = poop.ly;
+    poop.lx = x; poop.ly = y;
+    if (Math.hypot(x - lx, y - ly) > 120) { lx = x; ly = y; }   // 다른 곳으로 옮겨진 것
+    if (stomp.on || (riding.cur && riding.cur.def.fly)) return;
+    const rx = POOP.rx * (riding.cur ? 1.5 : 1), ry = POOP.ry;
+    for (const p of poops) {
+      if (p.flat > 0) continue;
+      const ax = (lx - p.x) / rx, ay = (ly - p.y) / ry, bx = (x - lx) / rx, by = (y - ly) / ry, L = bx * bx + by * by;
+      const k = L > 0 ? Math.max(0, Math.min(1, -(ax * bx + ay * by) / L)) : 0;
+      if (Math.hypot(ax + bx * k, ay + by * k) < 1) stepPoop(p);
+    }
+    // 발에 묻은 동안 걸으면 발자국 (탈것이면 바퀴 자국)
+    const d = Math.hypot(x - lx, y - ly);
+    if (poop.foul <= 0 || d <= 0) return;
+    poop.dist += d;
+    if (poop.dist < POOP.step) return;
+    poop.dist = 0; poop.side = -poop.side;
+    const ux = (x - lx) / d, uy = (y - ly) / d, o = riding.cur ? 0 : poop.side * 6;
+    poopPrints.push({ x: x - uy * o, y: y + ux * o * 0.7, ux, uy, ride: !!riding.cur, a: 0.35 + 0.55 * poop.foul / POOP.foul, t: 0 });
+  }
+  function stepPoop(p) {
+    p.flat = 1e-6; poop.foul = POOP.foul; poop.dist = 0;
+    floats.push({ x: player.x, y: player.y - player.r - 44 - rideLift(), t: 0, text: '으악! 똥 밟았다!', color: '240,180,105' });
+  }
+
+  // ----- 그리기 -----
+  const ART_POOP = pgrid([
+    '................',
+    '........B.......',
+    '.......BB.......',
+    '......BBBB......',
+    '.....BcBBBB.....',
+    '.....BBBBBd.....',
+    '....dddddddd....',
+    '...BBccBBBBBB...',
+    '...BBBBBBBBBd...',
+    '..dddddddddddd..',
+    '.BBBccBBBBBBBBB.',
+    '.BBBBBBBBBBBBBd.',
+    '..dBBBBBBBBBdd..',
+    '................'
+  ]);
+  const ART_POOP_FLAT = pgrid([
+    '......................',
+    '....BB......BBB....B..',
+    '..BBBBBBBBBBBBBBBB....',
+    '.BBBccBBBddBBBccBBBB..',
+    '.BBBBBBdBBBBdBBBBBBBB.',
+    '..BBBBBBBBBBBBBBBBBB..',
+    '.B...BBBBB...BBBB.....',
+    '......................'
+  ]);
+  // 쪼그려 앉아 눈을 질끈 감고 힘주는 코코
+  const ART_COCO_POOP = pgrid([
+    '................',
+    '................',
+    '................',
+    '..........dd....',
+    '.........dYYd...',
+    '.........YYYYY..',
+    '.........YkkYYd.',
+    '.c.......YYYYY..',
+    '.c......YYYYS...',
+    '.cc....YYYYY....',
+    '..cYYYYYYYYY....',
+    '...YYYYYYYYY....',
+    '..YYYYYYYY.Y....',
+    '..YYYYY..Y.Y....',
+    '...BBB...B.B....',
+    '................'
+  ]);
+  let poopCv = null, poopFlatCv = null, cocoPoopCv = null;
+  function poopArt() { if (!poopCv) { poopCv = finishG(ART_POOP); poopFlatCv = finishG(ART_POOP_FLAT); cocoPoopCv = finishG(ART_COCO_POOP); } }
+  // 바닥: 발자국 · 밟혀서 납작해진 똥 (밟은 순간에는 옆으로 튐)
+  function drawPoopGround() {
+    if (!poops.length && !poopPrints.length) return;
+    poopArt();
+    for (const q of poopPrints) {
+      const sx = q.x - cam.x, sy = q.y - cam.y;
+      if (cullOut(sx, sy, 20)) continue;
+      ctx.fillStyle = `rgba(85,50,24,${q.a * Math.min(1, (POOP.print - q.t) / 2)})`;
+      const L = q.ride ? 9 : 5;   // 바퀴 자국은 길게 이어짐
+      ctx.fillRect(Math.round(sx + q.ux * L) - 3, Math.round(sy + q.uy * L * 0.7) - 3, 6, 6);
+      ctx.fillRect(Math.round(sx - q.ux * L * 0.6) - 3, Math.round(sy - q.uy * L * 0.5) - 2, 6, 5);
+      if (q.ride) ctx.fillRect(Math.round(sx) - 3, Math.round(sy) - 3, 6, 6);
+    }
+    for (const p of poops) {
+      if (!(p.flat > 0)) continue;
+      const sx = p.x - cam.x, sy = p.y - cam.y;
+      if (cullOut(sx, sy, 60)) continue;
+      ctx.globalAlpha = Math.min(1, (POOP.flat - p.flat) / 3);
+      drawPx(poopFlatCv, sx, sy + 9);
+      if (p.flat < 0.35) {
+        const k = p.flat / 0.35;
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4 + 0.3, d = 14 + 26 * k;
+          ctx.fillStyle = i % 2 ? PAL.B : PAL.d;
+          ctx.fillRect(Math.round(sx + Math.cos(a) * d) - 3, Math.round(sy + Math.sin(a) * d * 0.5 - Math.sin(k * Math.PI) * 14) - 3, 6, 6);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  // 모락모락 올라오는 냄새
+  function drawStink(x, y, a, seed) {
+    const now = performance.now() / 1000;
+    for (let i = 0; i < 3; i++) {
+      const k = (now * 0.55 + seed + i / 3) % 1;
+      ctx.fillStyle = `rgba(214,226,110,${a * Math.sin(k * Math.PI)})`;
+      for (let j = 0; j < 4; j++) ctx.fillRect(Math.round(x + (i - 1) * 11 + Math.sin(now * 4 + j * 1.3 + i * 2) * 3) - 1, Math.round(y - k * 20 - j * 4), PX, 4);
+    }
+  }
+  // 아직 안 밟은 똥 (냄새 · 둘레를 도는 파리)
+  function drawPoop(p) {
+    poopArt();
+    const sx = p.x - cam.x, sy = p.y - cam.y, now = performance.now() / 1000;
+    const up = p.t < 0.16 ? Math.round((1 - p.t / 0.16) * 9) : 0;   // 싸는 순간 툭 떨어짐
+    drawPx(poopCv, sx, sy + 6 - up);
+    drawStink(sx, sy - 30, 0.75, p.x * 0.013 % 1);
+    const a = now * 3.2 + p.x, fx = Math.round(sx + Math.cos(a) * 21), fy = Math.round(sy - 24 + Math.sin(a * 1.7) * 9);
+    ctx.fillStyle = PAL.k; ctx.fillRect(fx - 2, fy - 1, 4, 3);
+    ctx.fillStyle = 'rgba(246,242,234,0.85)'; ctx.fillRect(fx - 3 + Math.floor(now * 20) % 2 * 4, fy - 3, 2, 2);
+  }
+  // 밟은 뒤 내 발밑에서 올라오는 냄새
+  function drawPoopFoul() {
+    if (poop.foul > 0) drawStink(player.x - cam.x, player.y - cam.y + 4, Math.min(0.8, poop.foul * 0.6), 0);
   }
 
   // ===== 아이템 뽑기 (코인을 내고 무작위 아이템 하나) =====
@@ -3352,6 +3535,7 @@
     dash.t = 0; dashGhosts.length = 0; stompStop();
     abombs.length = 0;   // 댓글: 핵폭탄 (쿨타임은 그대로 이어짐)
     kalStop();   // 댓글: 다섯 기술 필살기도
+    poops.length = 0; poopPrints.length = 0; poop.push = 0;   // 댓글: 똥도 새 세계에서는 없음
     rebuildFloorTiles(); spawner.t = 1;   // 새 스테이지 바닥 기준으로 바로 출현
     riding.hopT = 0; placeRides();   // 댓글: 새 세계 곳곳에 탈것을 다시 놓음 (타고 있던 것은 그대로)
     const th = stageTheme();
@@ -4611,7 +4795,7 @@
   }
 
   // ----- 바깥 세계 ↔ 용암 동굴 (지역마다 몬스터 · 탄 · 전리품 · 구슬 목록을 따로 보관) -----
-  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs, abombs, palWaves, vortexes }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
+  function areaLists() { return { monsters, enemyShots, bullets, items, loots, pools, rootSpikes, monRings, golemWaves, lavaTrail, corpses, poofs, waves, shocks, bolts, steams, supplies, swarms, slashes, smashFx, lobs, erupts, smokes, cfx, pbombs, abombs, palWaves, vortexes, poops, poopPrints }; }   // 댓글: 파이어 스매쉬 불기둥도 바깥 · 동굴 따로
   function stashArea() { const L = areaLists(), s = { portal }; for (const k in L) s[k] = L[k].splice(0); return s; }
   function loadArea(s) { const L = areaLists(); for (const k in L) { L[k].length = 0; if (s && s[k]) for (const o of s[k]) L[k].push(o); } portal = s ? s.portal : null; }
   function areaReset() {
@@ -9704,6 +9888,7 @@
     // 강아지 코코
     updatePet(dt);
     if (!pet.dead) lavaPush(pet, PET.r);   // 댓글: 코코도 막힌 용암을 지나가지 못함
+    updatePoop(dt);   // 댓글: 똥 (밟기 · 발자국)
     wallet.fx = Math.max(0, wallet.fx - dt * 3);
     // 포탈에 들어가면 다음 스테이지
     if (portal) {
@@ -9992,6 +10177,7 @@
     const jump = pet.happy > 0 ? Math.sin(pet.happy / 0.45 * Math.PI) * 7 : 0;
     const fr = pet.hurt > 0.12 ? cocoSp.hit   // 공격을 막아서 맞은 순간: 흰색 번쩍임
       : pet.moving ? cocoSp.move[Math.floor(pet.walk / 2) % 4] : cocoSp.idle[Math.floor(performance.now() / 500) % 2];
+    if (poop.push > 0 && !(pet.hurt > 0.12)) { poopArt(); drawPx(cocoPoopCv, sx + (Math.floor(performance.now() / 55) % 2 ? 1 : -1), sy + PET.r * 0.75, pet.dirX < 0); return; }   // 댓글: 똥 — 쪼그려 앉아 부들부들
     drawPx(fr, sx, sy + PET.r * 0.75 - jump, pet.dirX < 0);
   }
   function monFrame(m) {
@@ -10373,6 +10559,7 @@
       if (riding.cur) rideShadow(riding.cur, sx + riding.hx * riding.hopT / RIDE.hop, sy + riding.hy * riding.hopT / RIDE.hop);   // 댓글: 타고 있는 탈것
       else { const k = 1 - 0.35 * stompLift() / STOMP.high; shadowAt(sx + player.r * 0.15, sy + player.r * 0.7, player.r * 0.95 * k, player.r * 0.45 * k, 0.24); }   // 댓글: 내리찍기 — 높이 뜰수록 그림자가 작아짐
     }
+    for (const p of poops) if (!(p.flat > 0) && !cullOut(p.x - cam.x, p.y - cam.y, 50)) shadowAt(p.x - cam.x + 2, p.y - cam.y + 2, 20, 6, 0.24);   // 댓글: 똥
     if (!pet.dead) {
       // 강아지 코코 (폴짝 뛰면 그림자가 작아짐) — 쓰러져 있는 동안은 없음
       const sx = pet.x - cam.x, sy = pet.y - cam.y, k = pet.happy > 0 ? 0.8 : 1;
@@ -10435,6 +10622,7 @@
     for (const b of abombs) if (b.t >= ABOMB.boom) actors.push({ cloud: b, y: b.y + ABOMB.front, r: 0 });   // 댓글: 핵폭탄 버섯구름
     if (kal.on && kal.i >= 3) for (const p of kal.spots) if (kal.u >= p.t) actors.push({ kal: p, y: p.y, r: 0 });   // 댓글: 지옥불 기둥 · 솟은 얼음
     if (!pet.dead) actors.push(pet);   // 쓰러져 있는 동안은 안 보임 (부활하면 다시 나타남)
+    for (const p of poops) if (!(p.flat > 0) && !cullOut(p.x - cam.x, p.y - cam.y, 50)) actors.push(p);   // 댓글: 안 밟은 똥
     actors.sort((a, b) => (a.y + a.r) - (b.y + b.r));
     for (const a of actors) {
       if (a === player) drawPlayer();
@@ -10442,6 +10630,7 @@
       else if (a.cloud) drawAbombCloud(a.cloud, a.cloud.t - ABOMB.boom);   // 댓글: 핵폭탄 버섯구름
       else if (a.kal) drawKalSpot(a.kal);   // 댓글: 지옥불 기둥 · 솟은 얼음
       else if (a.supply) drawSupply(a);
+      else if (a.poop) drawPoop(a);   // 댓글: 똥
       else if (a.ride) drawRide(a);   // 댓글: 탈것
       else drawMonsterBody(a);
     }
@@ -12696,6 +12885,7 @@
     drawWorld();
     drawNukeGround();  // 댓글: 세상 파괴 — 타오르는 바닥
     drawLavaTrail();   // 댓글: 용암 골렘이 남긴 용암 장판
+    drawPoopGround();  // 댓글: 밟힌 똥 · 똥 묻은 발자국
     drawPortal();
     drawPools();
     drawSpikes();
@@ -12713,6 +12903,7 @@
     drawLoots();
     drawDashGhosts();
     drawActors();      // 몬스터 + 캐릭터 (아래쪽에 있는 것이 앞에)
+    drawPoopFoul();    // 댓글: 똥 밟은 냄새
     drawPoofs();
     drawSteams();      // 댓글: 물총 · 얼음 활로 용암이 사라지는 김 · 서리
     drawMining();      // 댓글: 용암 광물 이름 · 채굴
